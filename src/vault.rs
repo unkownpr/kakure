@@ -200,13 +200,13 @@ impl Vault {
         *self.released.borrow_mut() = q;
     }
 
-    /// Kayitlari ve degerleri siler (arena zeroize edilir); anahtar kalir. Ucustaki `Flight`lar gecersiz olur: yalniz bos vault'ta cagir.
+    /// Kayitlari ve degerleri siler (arena zeroize edilir); anahtar kalir. Ucustaki `Flight`lar etkisiz kalir (eski kuyruga yazar).
     pub fn clear(&mut self) {
         self.ents.clear();
         self.map.clear();
         self.free.clear();
         self.touched.clear();
-        self.released.borrow_mut().clear();
+        self.released = Rc::new(RefCell::new(Vec::new())); // eski Flight'lar eski kuyruga yazar: bos birakilir
         self.dead_bytes = 0;
         self.arena = Zeroizing::new(Vec::new());
     }

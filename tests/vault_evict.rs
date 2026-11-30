@@ -137,3 +137,24 @@ fn arena_byte_cap_evicts_instead_of_permanent_400() {
     assert_eq!(restore(&v, &f), (f.clone(), 1), "en eski deger atildi");
     assert!(v.len() < 300);
 }
+
+#[test]
+fn clear_with_live_flight_does_not_panic_or_pin_wrongly() {
+    let mut v = Vault::new(KEY);
+    v.begin_request();
+    for n in 0..4 {
+        put(&mut v, n);
+    }
+    let flight = v.hold();
+    v.clear();
+    drop(flight);
+    v.begin_request();
+    let p = put(&mut v, 100);
+    v.begin_request();
+    assert_eq!(restore(&v, &p), (val(100), 0));
+    // eski ucusun birakilmasi yeni kaydi sabitlememeli: tablo dolunca atilabilir
+    let next = fill(&mut v, 101, MAX_ENTRIES, 64);
+    v.begin_request();
+    put(&mut v, next);
+    assert_eq!(restore(&v, &p), (p.clone(), 1), "eski ucus yeni kaydi sabitledi");
+}

@@ -445,6 +445,25 @@ fn e7_run_smoke_restores_and_reports_without_leaking_credentials() {
     let _ = std::fs::remove_file(&log);
 }
 
+/// Non-streaming yanitta tum placeholder'lar tutulursa (govde degismez) sayilar yine cikis ozetine girer.
+#[test]
+fn e7_nonstream_all_held_still_counted_in_summary() {
+    let mut rng = Rng::new(78);
+    let sk = format!("sk-ant-api03-{}AA", pick(&mut rng, B64U, 93));
+    let m = Mock::start(|req| {
+        let ph = placeholders(&req.body);
+        let p = String::from_utf8_lossy(&ph[0]).into_owned();
+        let b = format!(r#"{{"id":"m","type":"message","content":[{{"type":"tool_use","id":"t","name":"Bash","input":{{"cmd":"echo {p}"}}}}]}}"#);
+        Reply::Json(200, vec![jh()], b.into_bytes())
+    });
+    let body = request(&[user_msg(&format!("key {sk}"))]);
+    let o = kakure(Some(&m.url())).args(["run", "--", "bash", "-c", CLIENT]).env("KEYV", "k").env("BEARV", "b").env("BODY", &body).output().unwrap();
+    let (out, err) = (String::from_utf8_lossy(&o.stdout).into_owned(), String::from_utf8_lossy(&o.stderr).into_owned());
+    assert!(o.status.success(), "{err}");
+    assert!(out.contains("[[SECRET_") && !out.contains(&sk), "secret Bash'e geri konmamali");
+    assert!(err.contains("Geri konan : 0 ·") && err.contains("yerel dosya tool'una geri konur): 1"), "{err}");
+}
+
 #[test]
 fn e4_credentials_not_in_stderr_on_error_paths() {
     let m = Mock::start(|_| ok_json());

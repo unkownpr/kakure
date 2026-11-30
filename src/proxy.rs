@@ -307,8 +307,10 @@ async fn inner(st: &Rc<State>, req: Request<Incoming>, flight: &mut Option<Fligh
     let mut out = Zeroizing::new(Vec::new());
     let mut c = Counts::default();
     let res = restore::restore_body(st.redactor.borrow().vault(), &raw, &mut out, &mut c);
+    if res.is_ok() {
+        st.report.borrow_mut().add_restore(&c); // govde degismese de (hepsi tutuldu) sayilar ozete girer
+    }
     let body = if matches!(res, Ok(true)) {
-        st.report.borrow_mut().add_restore(&c);
         Bytes::from(std::mem::take(&mut *out)) // ponytail: hyper'a giden Bytes sifirlanamaz
     } else {
         Bytes::from(raw)
