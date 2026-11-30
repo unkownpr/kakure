@@ -68,9 +68,9 @@ fn med_min(mut v: Vec<f64>) -> (f64, f64) {
 fn bench() {
     let neg = std::fs::read_to_string("tests/data/bench_negatives_200k.txt").unwrap();
     let corp = std::fs::read_to_string("tests/data/bench_corpus_200k.txt").unwrap();
-    let inputs = [("kod-benzeri (gen.py negatives)", body_of(&neg), 0.85), ("isabet-yogun (Rust uretimi)", body_of(&hit_dense()), 2.5), ("corpus metni (gen.py corpus)", body_of(&corp), 2.5)];
+    let inputs = [("kod-benzeri (gen.py negatives)", body_of(&neg), 0.85), ("isabet-yogun (Rust uretimi)", body_of(&hit_dense()), 0.0), ("corpus metni (gen.py corpus)", body_of(&corp), 2.5)];
     eprintln!("yuk basta: {}", load());
-    eprintln!("| girdi | govde | maske/istek | sicak vault ms/100KB med [min] | soguk vault ms/100KB med [min] | tahsis/istek (sicak) | tahsis/istek (soguk) | butce ms/100KB |");
+    eprintln!("| girdi | govde | maske/istek | sicak vault ms/100KB med [min] | soguk vault ms/100KB med [min] | tahsis/istek (sicak) | tahsis/istek (soguk) | butce | isabet/100KB | us/isabet (soguk, taban 0.85 ustune) |");
     let mut r = Redactor::new(KEY);
     for (name, body, budget) in &inputs {
         let n = 300;
@@ -102,7 +102,14 @@ fn bench() {
         let callocs = (ALLOCS.load(Relaxed) - c0) as f64 / n as f64;
         let (wm, wn) = med_min(warm);
         let (cm, cn) = med_min(cold);
-        eprintln!("| {name} | {} B | {masked} | {wm:.3} [{wn:.3}] | {cm:.3} [{cn:.3}] | {allocs:.1} | {callocs:.1} | <= {budget} |", body.len());
+        // isabet-yogun (SPEC §7 ii): kapi isabet basina ek maliyet <= 2 us (taban 0.85 ms/100KB ustune); butce 0.0 = bu satir
+        let hits100k = masked as f64 / (body.len() as f64 / 100_000.0);
+        let (bud, per_hit) = if *budget == 0.0 {
+            ("<= 2 us/isabet".to_string(), if hits100k > 0.0 { format!("{:.3}", (cm - 0.85) * 1000.0 / hits100k) } else { "n/a".into() })
+        } else {
+            (format!("<= {budget}"), "-".to_string())
+        };
+        eprintln!("| {name} | {} B | {masked} | {wm:.3} [{wn:.3}] | {cm:.3} [{cn:.3}] | {allocs:.1} | {callocs:.1} | {bud} | {hits100k:.1} | {per_hit} |", body.len());
     }
     // HMAC + sozluk aramasi maliyeti (isabet basina): isabet-yogun govdedeki gercek degerlerle
     let mut rng = Rng::new(5);

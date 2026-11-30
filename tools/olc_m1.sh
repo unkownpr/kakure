@@ -77,16 +77,18 @@ grep '^| ' $RAW/all.txt
 echo
 echo "### Tarama hızı (süreç-içi, \`cargo test --release --test bench -- --ignored\`, 5 çalıştırma; her çalıştırma 300 örnek medyanı)"
 echo
-echo "| Girdi | Gate (ms/100 KB) | Ölçülen: soğuk vault medyan-of-5 [min, max] / sıcak vault medyan-of-5 | Karar (soğuk vault, tutucu) | loadavg |"
+echo "| Girdi | Gate | Ölçülen: soğuk vault ms/100 KB medyan-of-5 [min, max] / sıcak vault medyan-of-5 | Karar (soğuk vault, tutucu) | loadavg |"
 echo "|---|---|---|---|---|"
 for k in "kod-benzeri" "isabet-yogun" "corpus"; do
   grep "^| $k" $RAW/scan.txt | awk -F'|' -v k="$k" -v L="$L" '
     function num(s){ sub(/^ +/,"",s); split(s,a," "); return a[1]+0 }
-    { w[NR]=num($5); c[NR]=num($6); g=$9; gsub(/[^0-9.]/,"",g); name=$2; size=$3 }
+    { w[NR]=num($5); c[NR]=num($6); g=$9; dense=(g ~ /us\/isabet/); gsub(/[^0-9.]/,"",g); name=$2; size=$3; h[NR]=num($10) }
     function med(arr,n,  i,j,t,b){ for(i=1;i<=n;i++)b[i]=arr[i]; for(i=1;i<=n;i++)for(j=i+1;j<=n;j++)if(b[j]<b[i]){t=b[i];b[i]=b[j];b[j]=t}; return (n%2)?b[(n+1)/2]:(b[n/2]+b[n/2+1])/2 }
     END{ n=NR; if(!n){print "| " k " | — | ÖLÇÜLEMEDİ | — | " L " |"; exit}
       mc=med(c,n); mw=med(w,n); mn=c[1]; mx=c[1]; for(i=1;i<=n;i++){ if(c[i]<mn)mn=c[i]; if(c[i]>mx)mx=c[i] }
-      printf "| %s,%s | ≤ %s | soğuk %.3f [%.3f, %.3f] / sıcak %.3f (n=%d) | %s | %s |\n", name, size, g, mc, mn, mx, mw, n, (mc<=g)?"GEÇTİ":"KALDI", L }'
+      if(dense){ mh=med(h,n); uh=(mh>0)?(mc-0.85)*1000/mh:1e9
+        printf "| %s,%s | ≤ 2 µs/isabet (taban 0.85 ms/100 KB üstüne) | soğuk %.3f [%.3f, %.3f] ms/100 KB / sıcak %.3f (n=%d); %.1f isabet/100 KB → %.3f µs/isabet | %s | %s |\n", name, size, mc, mn, mx, mw, n, mh, uh, (uh<=2)?"GEÇTİ":"KALDI", L; exit }
+      printf "| %s,%s | ≤ %s ms/100 KB | soğuk %.3f [%.3f, %.3f] / sıcak %.3f (n=%d) | %s | %s |\n", name, size, g, mc, mn, mx, mw, n, (mc<=g)?"GEÇTİ":"KALDI", L }'
 done
 echo
 echo "### opt-level z ile gecikme (200 KB; maskesiz vekil ikilisi yok → oran satırı yok)"
