@@ -156,14 +156,14 @@ fn i2_round_trip_json_escaping() {
         // yanit: ayni (kacisli) metin text blogunda geri gelir
         let resp = format!(r#"{{"id":"m","type":"message","role":"assistant","content":[{{"type":"text","text":"{}"}}]}}"#, String::from_utf8(text_leaf_raw(&out)).unwrap());
         let mut o = Vec::new();
-        assert!(restore_body(r.vault(), resp.as_bytes(), &mut o).unwrap());
+        assert!(restore_body(r.vault(), resp.as_bytes(), &mut o, &mut Default::default()).unwrap());
         let v: Value = serde_json::from_slice(&o).expect("restore sonrasi gecerli JSON");
         assert_eq!(v["content"][0]["text"].as_str().unwrap(), text);
     }
 }
 
 #[test]
-fn i2_tool_args_inert_only() {
+fn i2_tool_args_sink_rules() {
     let mut rng = Rng::new(5);
     let mut r = Redactor::new(KEY);
     let (pem, mail, tok) = (secret(&mut rng, 12), email(&mut rng), secret(&mut rng, 2));
@@ -171,25 +171,27 @@ fn i2_tool_args_inert_only() {
     let ph = placeholders(&out);
     assert_eq!(ph.len(), 3);
     let s = |i: usize| String::from_utf8(ph[i].clone()).unwrap();
-    // yanit tool_use: email (inert) geri gelir; PEM (satir sonu, bosluk) ve ghp_ (inert) -> ghp_ inert, PEM degil
-    let resp = format!(r#"{{"type":"message","content":[{{"type":"tool_use","id":"t","name":"Bash","input":{{"a":"x {} y","b":"{}","c":{{"d":["{}"]}},"{}":"k"}}}}]}}"#, s(0), s(1), s(2), s(0));
-    let mut o = Vec::new();
-    assert!(restore_body(r.vault(), resp.as_bytes(), &mut o).unwrap());
-    let v: Value = serde_json::from_slice(&o).unwrap();
-    let inp = &v["content"][0]["input"];
     let vals = [pem.as_str(), mail.as_str(), tok.as_str()];
-    for (field, ix) in [("a", 0usize), ("b", 1)] {
-        let got = inp[field].as_str().unwrap();
-        let want = vals[ix];
-        let inert = !want.contains('\n');
-        assert_eq!(got.contains(want), inert, "alan {field}");
-        if !inert {
-            assert!(got.contains(&s(ix)), "inert olmayan placeholder kalmali");
+    // LOCAL (Write): hepsi geri gelir (PEM dahil); LOCAL olmayan (Bash/WebFetch/mcp): PII (email, inert) gelir, SECRET placeholder olarak kalir (M1: B = tut)
+    for (name, local) in [("Write", true), ("Bash", false), ("WebFetch", false), ("mcp__a__b", false), ("Mystery", false)] {
+        let resp = format!(r#"{{"type":"message","content":[{{"type":"tool_use","id":"t","name":"{name}","input":{{"a":"x {} y","b":"{}","c":{{"d":["{}"]}},"{}":"k"}}}}]}}"#, s(0), s(1), s(2), s(0));
+        let mut o = Vec::new();
+        let mut c = kakure::restore::Counts::default();
+        assert!(restore_body(r.vault(), resp.as_bytes(), &mut o, &mut c).unwrap());
+        let v: Value = serde_json::from_slice(&o).unwrap();
+        let inp = &v["content"][0]["input"];
+        let (a, b, d) = (inp["a"].as_str().unwrap(), inp["b"].as_str().unwrap(), inp["c"]["d"][0].as_str().unwrap());
+        assert_eq!(b, vals[1], "{name}: email her sink'te geri gelir");
+        if local {
+            assert_eq!((a, d), (format!("x {} y", vals[0]).as_str(), vals[2]), "{name}");
+            assert_eq!(c.held, 0);
+        } else {
+            assert_eq!((a, d), (format!("x {} y", s(0)).as_str(), s(2).as_str()), "{name}: secret tutulmali");
+            assert_eq!(c.held, 2, "{name}");
         }
+        // key konumunda placeholder asla restore edilmez
+        assert!(inp.as_object().unwrap().keys().any(|k| k == &s(0)), "{name}");
     }
-    assert!(inp["c"]["d"][0].as_str().unwrap() == vals[2] || inp["c"]["d"][0].as_str().unwrap() == s(2));
-    // key konumunda placeholder asla restore edilmez
-    assert!(inp.as_object().unwrap().keys().any(|k| k == &s(0)));
 }
 
 // ---------------------------------------------------------------- I3

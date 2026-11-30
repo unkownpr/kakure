@@ -1,20 +1,90 @@
 // SPDX-License-Identifier: Apache-2.0
 //! Restore (SPEC §3.11-§3.13): placeholder gramer DFA'si, SSE framer, Anthropic akis olaylari, JSON govde yuruyusu.
-//! M1: text_delta restore; tool_use bloklari stop'a kadar tutulur, yalniz `inert` degerler geri konur (inert olmayan placeholder kalir);
-//! thinking_delta / signature_delta ve tum reasoning alanlari dokunulmaz.
+//! M1: text_delta restore; tool_use bloklari stop'a kadar tutulur, argumanlar `Sink` tablosuna gore geri konur (SPEC §3.13:
+//! SECRET yalniz LOCAL tool'a; digerleri "tut" = placeholder kalir); thinking_delta / signature_delta ve tum reasoning alanlari dokunulmaz.
+//! Zeroize: restore edilmis duz metin tasiyan tamponlar (`Zeroizing`/`wipe`) birakilirken sifirlanir.
+//! ponytail: (1) `Vec` buyurken eski blok sifirlanmadan serbest kalir; (2) hyper'a verilen `Bytes` sifirlanamaz;
+//! (3) cagiranin `out` Vec'i cagiranin sorumlulugunda. Tavan: allocator'a geri giden eski bloklar; cozum = sabit arena (M3).
 use crate::{
     error::Error,
     vault::{b32_val, Type, Vault, L_MAX, TYPES, TYPE_NAMES},
-    walk::{self, escape_into, unescape_into, Walker, F_ARR, NONE},
+    walk::{self, escape_into, unescape_into, Walker, F_ARR, F_BS, NONE},
 };
+use zeroize::{Zeroize, Zeroizing};
 use memchr::{memchr, memchr_iter, memmem};
 
 /// Tam eslesme / gecerli onek / eslesmez.
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+#[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Parsed {
     Full { len: usize, ty: Type, id: u64 },
     Prefix,
     No,
+}
+// `id` Debug ciktisina girmez (AGENTS.md: id/vault/deger basilmaz).
+impl core::fmt::Debug for Parsed {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        match self {
+            Parsed::Full { len, ty, .. } => write!(f, "Full {{ len: {len}, ty: {ty:?}, id: .. }}"),
+            Parsed::Prefix => f.write_str("Prefix"),
+            Parsed::No => f.write_str("No"),
+        }
+    }
+}
+
+/// Tool argumaninin gidecegi yer (SPEC §3.13). Tool argumani restore eden her yol bunu zorunlu alir; varsayilan yok.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Sink {
+    Local,
+    Shell,
+    Net,
+    Mcp,
+    Unknown,
+}
+
+impl Sink {
+    /// Tam eslesme, buyuk/kucuk harf duyarli; tablo disi her ad `Unknown`.
+    pub fn from_tool_name(n: &[u8]) -> Sink {
+        const LOCAL: [&str; 16] = ["Edit", "Write", "MultiEdit", "NotebookEdit", "Read", "Grep", "Glob", "Task", "Agent", "TodoWrite", "apply_patch", "write_file", "replace", "read_file", "edit", "write"];
+        const SHELL: [&str; 5] = ["Bash", "shell", "local_shell", "exec_command", "run_shell_command"];
+        const NET: [&str; 5] = ["WebFetch", "WebSearch", "web_fetch", "google_web_search", "web_search"];
+        let is = |l: &[&str]| l.iter().any(|x| x.as_bytes() == n);
+        if is(&LOCAL) || n == b"patch" {
+            Sink::Local
+        } else if is(&SHELL) {
+            Sink::Shell
+        } else if is(&NET) {
+            Sink::Net
+        } else if n.starts_with(b"mcp__") {
+            Sink::Mcp
+        } else {
+            Sink::Unknown
+        }
+    }
+}
+
+/// Restore hedefi: assistant metni ya da bir tool argumani.
+#[derive(Clone, Copy)]
+enum Dest {
+    Text,
+    Tool(Sink),
+}
+
+impl Dest {
+    /// SPEC §3.13 tablosu, M1: B = tut, izin istemi hep kapali (SECRET -> SHELL tut). `inert`: vault girisindeki bit.
+    fn allows(self, ty: Type, inert: bool) -> bool {
+        match self {
+            Dest::Text | Dest::Tool(Sink::Local) => true,
+            Dest::Tool(_) if ty == Type::Secret => false,
+            Dest::Tool(Sink::Net) => true,
+            Dest::Tool(_) => inert,
+        }
+    }
+}
+
+/// Kullanilan kismi sifirla ve temizle (yalniz uzunluk kadar: bos kapasiteyi her seferinde sifirlamak O(kapasite) olur).
+fn wipe(v: &mut Vec<u8>) {
+    v.as_mut_slice().zeroize();
+    v.clear();
 }
 
 /// `s[0] == '['` icin `[[TYPE_id]]` gramerine gore ayristirma. TYPE tablodan (SPEC §3.11); id = `[a-z2-7]{10}`.
@@ -81,15 +151,15 @@ pub struct Counts {
     pub restored: u64,
     /// Gramere uyan ama bu vault'ta olmayan (bozuk/yabanci id).
     pub unknown: u64,
-    /// Vault'ta var ama inert olmadigi icin tool argumaninda birakilan.
-    pub not_inert: u64,
+    /// Vault'ta var ama sink kurali (SPEC §3.13, M1: B = tut) yuzunden tool argumaninda birakilan.
+    pub held: u64,
     /// `[`'siz, tutulan durum yokken oldugu gibi gecen event sayisi.
     pub zero_copy_events: u64,
 }
 
 /// `d` uzerinde DFA: tam, vault'ta bilinen placeholder'lar `out`'a deger olarak yazilir (`json`: bir kat JSON-escape);
 /// donus = tasinacak onekin (carry) basladigi indeks (`d.len()` = yok). Carry'den once her sey `out`'a yazilmistir.
-fn restore_run(v: &Vault, d: &[u8], out: &mut Vec<u8>, json: bool, inert_only: bool, c: &mut Counts) -> usize {
+fn restore_run(v: &Vault, d: &[u8], out: &mut Vec<u8>, json: bool, dest: Dest, c: &mut Counts) -> usize {
     let mut i = 0;
     loop {
         let Some(p) = memchr(b'[', &d[i..]) else {
@@ -101,7 +171,7 @@ fn restore_run(v: &Vault, d: &[u8], out: &mut Vec<u8>, json: bool, inert_only: b
         match parse_placeholder(&d[j..]) {
             Parsed::Full { len, ty, id } => {
                 match v.lookup(ty, id) {
-                    Some((val, inert)) if !inert_only || inert => {
+                    Some((val, inert)) if dest.allows(ty, inert) => {
                         if json {
                             escape_into(val, out);
                         } else {
@@ -110,7 +180,7 @@ fn restore_run(v: &Vault, d: &[u8], out: &mut Vec<u8>, json: bool, inert_only: b
                         c.restored += 1;
                     }
                     Some(_) => {
-                        c.not_inert += 1;
+                        c.held += 1;
                         out.extend_from_slice(&d[j..j + len]);
                     }
                     None => {
@@ -132,7 +202,7 @@ fn restore_run(v: &Vault, d: &[u8], out: &mut Vec<u8>, json: bool, inert_only: b
 /// Duz metin restore (tam girdi; sonda tamamlanmamis onek aynen kalir). `json = false`: deger ham baytlari.
 pub fn restore_text(v: &Vault, input: &[u8], out: &mut Vec<u8>) -> Counts {
     let mut c = Counts::default();
-    let k = restore_run(v, input, out, false, false, &mut c);
+    let k = restore_run(v, input, out, false, Dest::Text, &mut c);
     out.extend_from_slice(&input[k..]);
     c
 }
@@ -152,38 +222,53 @@ struct TEv {
 
 #[derive(Default)]
 pub struct StreamRestorer {
-    buf: Vec<u8>,
+    buf: Zeroizing<Vec<u8>>,
+    /// `buf`'ta event sonu aramasinin kaldigi yer (tamamlanmamis event her feed'de baştan taranmaz).
+    scan: Scan,
     carry: [u8; L_MAX],
     clen: usize,
     has_pend: bool,
     pidx: u32,
-    ph: Vec<u8>,
-    pt: Vec<u8>,
+    ph: Zeroizing<Vec<u8>>,
+    pt: Zeroizing<Vec<u8>>,
     tool_idx: Option<u32>,
-    th: Vec<u8>,
+    tool_sink: Option<Sink>,
+    th: Zeroizing<Vec<u8>>,
     tevs: Vec<TEv>,
     w: Walker,
     wj: Walker,
-    tmp: Vec<u8>,
-    tmp2: Vec<u8>,
+    tmp: Zeroizing<Vec<u8>>,
+    tmp2: Zeroizing<Vec<u8>>,
     /// Gozlenen en buyuk carry (SPEC: <= L_MAX - 1).
     pub max_carry: usize,
     pub counts: Counts,
+    /// Tarama + tampon kopyasi bayt sayaci (SPEC §7 lineerlik kapisi; ~ <= 3 x toplam girdi).
+    pub work: u64,
 }
 
-/// Event sonunu (bos satir dahil) bulur; `\n` ve `\r\n` satir sonlari.
-fn event_end(d: &[u8]) -> Option<usize> {
-    let mut ls = 0;
-    for p in memchr_iter(b'\n', d) {
+/// Event sonu aramasinin durumu: `ls` = gecerli satirin basi, `from` = buraya kadar `\n` aranmis.
+#[derive(Default, Clone, Copy)]
+struct Scan {
+    ls: usize,
+    from: usize,
+}
+
+/// Event sonunu (bos satir dahil) bulur; `\n` ve `\r\n` satir sonlari. `s` ile kaldigi yerden surer;
+/// `work` taranan bayt sayisina eklenir.
+fn event_end(d: &[u8], s: &mut Scan, work: &mut u64) -> Option<usize> {
+    *work += (d.len() - s.from) as u64;
+    for p in memchr_iter(b'\n', &d[s.from..]) {
+        let p = p + s.from;
         let mut e = p;
-        if e > ls && d[e - 1] == b'\r' {
+        if e > s.ls && d[e - 1] == b'\r' {
             e -= 1;
         }
-        if e == ls {
+        if e == s.ls {
             return Some(p + 1);
         }
-        ls = p + 1;
+        s.ls = p + 1;
     }
+    s.from = d.len();
     None
 }
 
@@ -234,21 +319,32 @@ impl StreamRestorer {
 
     /// Upstream'den gelen bir parcayi isler; cikti `out`'a eklenir. Bolme noktasindan bagimsiz: `concat(feed...) + finish == feed(tum) + finish`.
     pub fn feed(&mut self, v: &Vault, chunk: &[u8], out: &mut Vec<u8>) {
+        self.work += chunk.len() as u64;
         if self.buf.is_empty() {
-            let used = self.process(v, chunk, out);
+            let (used, sc) = self.process(v, chunk, out, Scan::default());
             self.buf.extend_from_slice(&chunk[used..]);
+            self.scan = sc;
         } else {
             let mut data = core::mem::take(&mut self.buf);
             data.extend_from_slice(chunk);
-            let used = self.process(v, &data, out);
-            data.drain(..used);
+            let (used, sc) = self.process(v, &data, out, self.scan);
+            if used > 0 {
+                // kalan (tamamlanmamis event) basa kayar; eski kuyruk sifirlanir
+                let n = data.len();
+                self.work += (n - used) as u64;
+                data.copy_within(used.., 0);
+                data[n - used..].zeroize();
+                data.truncate(n - used);
+            }
             self.buf = data;
+            self.scan = sc;
         }
         if self.buf.len() > MAX_EVENT {
             // ponytail: listener (M1b) event siniri asimini keser; kutuphane yalniz restore'u birakip gecirir.
             self.flush_all(out);
             out.extend_from_slice(&self.buf);
-            self.buf.clear();
+            wipe(&mut self.buf);
+            self.scan = Scan::default();
         }
     }
 
@@ -256,16 +352,19 @@ impl StreamRestorer {
     pub fn finish(&mut self, out: &mut Vec<u8>) {
         self.flush_all(out);
         out.extend_from_slice(&self.buf);
-        self.buf.clear();
+        wipe(&mut self.buf);
+        self.scan = Scan::default();
     }
 
-    fn process(&mut self, v: &Vault, data: &[u8], out: &mut Vec<u8>) -> usize {
+    /// `sc`: `data`'nin basindaki (tamamlanmamis) event icin onceki arama durumu. Doner: islenen bayt, kalan icin durum.
+    fn process(&mut self, v: &Vault, data: &[u8], out: &mut Vec<u8>, mut sc: Scan) -> (usize, Scan) {
         let mut pos = 0;
-        while let Some(n) = event_end(&data[pos..]) {
+        while let Some(n) = event_end(&data[pos..], &mut sc, &mut self.work) {
             self.event(v, &data[pos..pos + n], out);
             pos += n;
+            sc = Scan::default();
         }
-        pos
+        (pos, sc)
     }
 
     fn flush_pending(&mut self, out: &mut Vec<u8>) {
@@ -273,6 +372,8 @@ impl StreamRestorer {
             out.extend_from_slice(&self.ph);
             out.extend_from_slice(&self.carry[..self.clen]);
             out.extend_from_slice(&self.pt);
+            wipe(&mut self.ph);
+            wipe(&mut self.pt);
             self.has_pend = false;
         }
         self.clen = 0;
@@ -281,8 +382,9 @@ impl StreamRestorer {
     fn flush_tool(&mut self, out: &mut Vec<u8>) {
         if self.tool_idx.take().is_some() {
             out.extend_from_slice(&self.th);
-            self.th.clear();
+            wipe(&mut self.th);
             self.tevs.clear();
+            self.tool_sink = None;
         }
     }
 
@@ -336,7 +438,19 @@ impl StreamRestorer {
                 match (is_tool, self.w.index) {
                     (true, Some(ix)) => {
                         self.flush_all(out);
-                        self.th.clear();
+                        let name = child_obj(&self.w, walk::CONTENT_BLOCK).map(|o| self.w.objs[o].name).filter(|&n| n != NONE);
+                        let sink = name.map_or(Sink::Unknown, |n| {
+                            let l = &self.w.leaves[n as usize];
+                            let raw = &payload[l.range()];
+                            if l.flags & F_BS != 0 {
+                                let mut t = Vec::new();
+                                unescape_into(raw, &mut t);
+                                Sink::from_tool_name(&t)
+                            } else {
+                                Sink::from_tool_name(raw)
+                            }
+                        });
+                        self.tool_sink = Some(sink);
                         self.th.extend_from_slice(ev);
                         self.tevs.clear();
                         self.tevs.push(TEv { start: 0, end: ev.len(), pj: None });
@@ -371,15 +485,17 @@ impl StreamRestorer {
             self.counts.zero_copy_events += 1;
             return;
         }
-        self.tmp.clear();
+        wipe(&mut self.tmp);
         self.tmp.extend_from_slice(&self.carry[..self.clen]);
         self.tmp.extend_from_slice(content);
-        self.tmp2.clear();
-        let cstart = restore_run(v, &self.tmp, &mut self.tmp2, true, false, &mut self.counts);
+        wipe(&mut self.tmp2);
+        let cstart = restore_run(v, &self.tmp, &mut self.tmp2, true, Dest::Text, &mut self.counts);
         if self.has_pend {
             // onceki event carry'siz (cozulmus kismiyla) gider; carry bu event'e tasinir
             out.extend_from_slice(&self.ph);
             out.extend_from_slice(&self.pt);
+            wipe(&mut self.ph);
+            wipe(&mut self.pt);
             self.has_pend = false;
         }
         self.clen = 0;
@@ -392,14 +508,16 @@ impl StreamRestorer {
             self.carry[..nc].copy_from_slice(&self.tmp[cstart..cstart + nc]);
             self.clen = nc;
             self.max_carry = self.max_carry.max(nc);
-            self.ph.clear();
+            wipe(&mut self.ph);
             self.ph.extend_from_slice(&ev[..cs]);
             self.ph.extend_from_slice(&self.tmp2);
-            self.pt.clear();
+            wipe(&mut self.pt);
             self.pt.extend_from_slice(&ev[ce..]);
             self.has_pend = true;
             self.pidx = index;
         }
+        wipe(&mut self.tmp);
+        wipe(&mut self.tmp2);
     }
 
     fn tool_delta(&mut self, ev: &[u8], a: usize, b: usize, index: u32, out: &mut Vec<u8>) {
@@ -416,7 +534,8 @@ impl StreamRestorer {
     }
 
     fn finish_tool(&mut self, v: &Vault, stop: &[u8], out: &mut Vec<u8>) {
-        self.tmp.clear();
+        let dest = Dest::Tool(self.tool_sink.unwrap_or(Sink::Unknown));
+        wipe(&mut self.tmp);
         for e in &self.tevs {
             if let Some((a, b)) = e.pj {
                 unescape_into(&self.th[a..b], &mut self.tmp);
@@ -424,7 +543,7 @@ impl StreamRestorer {
         }
         let mut rewrite = false;
         if memmem::find(&self.tmp, b"[[").is_some() && self.wj.walk(&self.tmp).is_ok() {
-            self.tmp2.clear();
+            wipe(&mut self.tmp2);
             let mut pos = 0;
             for l in &self.wj.leaves {
                 let r = l.range();
@@ -434,7 +553,7 @@ impl StreamRestorer {
                 }
                 self.tmp2.extend_from_slice(&self.tmp[pos..r.start]);
                 let before = self.tmp2.len();
-                let k = restore_run(v, raw, &mut self.tmp2, true, true, &mut self.counts);
+                let k = restore_run(v, raw, &mut self.tmp2, true, dest, &mut self.counts);
                 self.tmp2.extend_from_slice(&raw[k..]);
                 rewrite |= self.tmp2[before..] != *raw;
                 pos = r.end;
@@ -455,28 +574,46 @@ impl StreamRestorer {
                     }
                 }
             }
-            self.th.clear();
+            wipe(&mut self.th);
+            wipe(&mut self.tmp2);
             self.tevs.clear();
             self.tool_idx = None;
+            self.tool_sink = None;
         } else {
             self.flush_tool(out);
         }
+        wipe(&mut self.tmp);
         out.extend_from_slice(stop);
     }
 }
 
 // ---------------------------------------------------------------- non-streaming govde
 
-/// Non-streaming Messages yaniti: `text` bloklari tam restore, `tool_use.input` yalniz inert restore; thinking/signature dokunulmaz.
+/// Non-streaming Messages yaniti: `text` bloklari tam restore, `tool_use.input` `name`'den turetilen `Sink`'e gore (SPEC §3.13); thinking/signature dokunulmaz.
 /// Degisiklik varsa `out`'a yeni govdeyi yazar ve `true` doner; ayristirilamazsa ya da degismediyse `false` (govde aynen).
-pub fn restore_body(v: &Vault, body: &[u8], out: &mut Vec<u8>) -> Result<bool, Error> {
+pub fn restore_body(v: &Vault, body: &[u8], out: &mut Vec<u8>, c: &mut Counts) -> Result<bool, Error> {
     let mut w = Walker::new();
     if w.walk(body).is_err() || !w.top_obj {
         return Ok(false);
     }
     let is_tag = |o: u32, t: &[u8]| o != NONE && w.objs[o as usize].ty != NONE && &body[w.leaves[w.objs[o as usize].ty as usize].range()] == t;
-    let mut c = Counts::default();
-    let mut tmp = Vec::new();
+    // `tool_use` nesnesinin `name` alani -> Sink (yok/okunamaz = Unknown)
+    let sink_of = |o: u32| {
+        let n = w.objs[o as usize].name;
+        if n == NONE {
+            return Sink::Unknown;
+        }
+        let l = &w.leaves[n as usize];
+        let raw = &body[l.range()];
+        if l.flags & F_BS != 0 {
+            let mut t = Vec::new();
+            unescape_into(raw, &mut t);
+            Sink::from_tool_name(&t)
+        } else {
+            Sink::from_tool_name(raw)
+        }
+    };
+    let mut tmp = Zeroizing::new(Vec::new());
     let mut pos = 0;
     let start = out.len();
     let mut changed = false;
@@ -485,40 +622,48 @@ pub fn restore_body(v: &Vault, body: &[u8], out: &mut Vec<u8>) -> Result<bool, E
         if memmem::find(raw, b"[[").is_none() {
             continue;
         }
-        let mode = if l.key == walk::TEXT && l.flags & F_ARR == 0 && is_tag(l.obj, b"text") {
-            1
+        let dest = if l.key == walk::TEXT && l.flags & F_ARR == 0 && is_tag(l.obj, b"text") {
+            Dest::Text
         } else if l.key == walk::INPUT && l.flags & F_ARR == 0 && is_tag(l.obj, b"tool_use") {
-            2
+            Dest::Tool(sink_of(l.obj))
         } else {
             let mut o = l.obj;
-            let mut m = 0;
+            let mut d = None;
             while o != 0 && o != NONE {
                 let ob = &w.objs[o as usize];
                 if ob.holder == walk::INPUT && is_tag(ob.parent, b"tool_use") {
-                    m = 2;
+                    d = Some(Dest::Tool(sink_of(ob.parent)));
                     break;
                 }
                 o = ob.parent;
             }
-            m
+            match d {
+                Some(d) => d,
+                None => continue,
+            }
         };
-        if mode == 0 {
-            continue;
-        }
-        tmp.clear();
-        let k = restore_run(v, raw, &mut tmp, true, mode == 2, &mut c);
+        wipe(&mut tmp);
+        let k = restore_run(v, raw, &mut tmp, true, dest, c);
         tmp.extend_from_slice(&raw[k..]);
-        if tmp != raw {
+        if tmp[..] != *raw {
             out.extend_from_slice(&body[pos..l.start as usize]);
             out.extend_from_slice(&tmp);
             pos = l.range().end;
             changed = true;
         }
+        wipe(&mut tmp);
     }
     if changed {
         out.extend_from_slice(&body[pos..]);
     } else {
+        out[start..].zeroize();
         out.truncate(start);
     }
     Ok(changed)
+}
+
+impl Drop for StreamRestorer {
+    fn drop(&mut self) {
+        self.carry.zeroize();
+    }
 }

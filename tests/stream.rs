@@ -236,3 +236,37 @@ fn crlf_and_garbage_pass_through() {
     let want = s.replace(&fx.p_email, &fx.email);
     assert_eq!(String::from_utf8(out).unwrap(), want);
 }
+
+/// SPEC §7 lineerlik kapisi (sure degil, sayac): tamamlanmamis event her feed'de bastan taranmaz.
+fn big_event(n: usize) -> Vec<u8> {
+    let mut e = b"event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"".to_vec();
+    e.resize(e.len() + n, b'a');
+    e.extend_from_slice(b"\"}}\n\n");
+    e
+}
+
+fn work(v: &Vault, ev: &[u8], chunk: usize) -> u64 {
+    let mut sr = StreamRestorer::new();
+    let mut out = Vec::new();
+    for p in ev.chunks(chunk) {
+        sr.feed(v, p, &mut out);
+    }
+    sr.finish(&mut out);
+    assert_eq!(out, ev, "cikti ozdes olmali");
+    sr.work
+}
+
+#[test]
+fn restorer_is_linear_in_event_size() {
+    let fx = fixture();
+    let n = if quick() { 256 << 10 } else { 2 << 20 };
+    let (e1, e2) = (big_event(n), big_event(2 * n));
+    let (whole, small, small2) = (work(fx.r.vault(), &e1, e1.len()), work(fx.r.vault(), &e1, 64), work(fx.r.vault(), &e2, 64));
+    let len = e1.len() as u64;
+    assert!(whole <= 3 * len, "tek parca: {whole} bayt, girdi {len}");
+    assert!(small <= 3 * len, "64 B parca: {small} bayt, girdi {len}");
+    assert!(small2 * 10 <= small * 22, "n iki katina cikinca {small} -> {small2} (> 2.2x)");
+    // parca boyutu kuculunce is artmaz
+    let (c1, c2) = (work(fx.r.vault(), &e1, 1024), work(fx.r.vault(), &e1, 16));
+    assert!(c2 <= c1 + c1 / 10 + 1024, "parca 1024 -> 16: {c1} -> {c2}");
+}

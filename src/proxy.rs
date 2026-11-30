@@ -6,12 +6,13 @@ use crate::{
     decode::{self, DecodeError},
     listener::{self, Fail, Kind},
     report::Report,
-    restore::{self, Counts, Parsed, StreamRestorer},
+    restore::{self, Counts, StreamRestorer},
     upstream::{Client, Target, UpError},
     walk::MAX_BODY,
     Redactor,
 };
 use bytes::Bytes;
+use zeroize::{Zeroize, Zeroizing};
 use http_body_util::{BodyExt, Full};
 use hyper::{
     body::{Body, Frame, Incoming, SizeHint},
@@ -116,7 +117,8 @@ pub struct RestoreBody {
     inner: Incoming,
     rs: StreamRestorer,
     st: Rc<State>,
-    out: Vec<u8>,
+    // ponytail: `Bytes::from(take(out))` hyper'a gider ve sifirlanamaz (hyper API'si); yalniz degismeyen/bos yolda out sifirlanir.
+    out: Zeroizing<Vec<u8>>,
     done: bool,
 }
 impl Body for RestoreBody {
@@ -125,7 +127,7 @@ impl Body for RestoreBody {
     fn poll_frame(mut self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<Option<Result<Frame<Bytes>, hyper::Error>>> {
         let s = &mut *self;
         loop {
-            s.out.clear();
+            wipe_out(&mut s.out);
             match ready!(Pin::new(&mut s.inner).poll_frame(cx)) {
                 Some(Ok(f)) => match f.into_data() {
                     Ok(d) => {
@@ -144,7 +146,7 @@ impl Body for RestoreBody {
                 }
             }
             if !s.out.is_empty() {
-                return Poll::Ready(Some(Ok(Frame::data(Bytes::from(std::mem::take(&mut s.out))))));
+                return Poll::Ready(Some(Ok(Frame::data(Bytes::from(std::mem::take(&mut *s.out))))));
             }
             if s.done {
                 return Poll::Ready(None);
@@ -156,6 +158,11 @@ impl Drop for RestoreBody {
     fn drop(&mut self) {
         self.st.report.borrow_mut().add_restore(&self.rs.counts);
     }
+}
+
+fn wipe_out(v: &mut Vec<u8>) {
+    v.as_mut_slice().zeroize();
+    v.clear();
 }
 
 fn fail_resp(f: Fail) -> Response<Out> {
@@ -193,20 +200,6 @@ fn listed(h: &HeaderMap) -> Vec<String> {
         .map(|t| t.trim().to_ascii_lowercase())
         .filter(|t| !t.is_empty() && t != "keep-alive" && t != "close")
         .collect()
-}
-
-fn placeholders(b: &[u8]) -> u64 {
-    let (mut n, mut i) = (0, 0);
-    while let Some(p) = memchr::memchr(b'[', &b[i..]) {
-        match restore::parse_placeholder(&b[i + p..]) {
-            Parsed::Full { len, .. } => {
-                n += 1;
-                i += p + len;
-            }
-            _ => i += p + 1,
-        }
-    }
-    n
 }
 
 pub async fn handle(st: Rc<State>, req: Request<Incoming>) -> Result<Response<Out>, Infallible> {
@@ -277,7 +270,7 @@ async fn inner(st: &Rc<State>, req: Request<Incoming>) -> Result<Response<Out>, 
     }
     if sse {
         rp.headers.remove(CONTENT_LENGTH);
-        let rb = RestoreBody { inner: inc, rs: StreamRestorer::new(), st: st.clone(), out: Vec::new(), done: false };
+        let rb = RestoreBody { inner: inc, rs: StreamRestorer::new(), st: st.clone(), out: Zeroizing::new(Vec::new()), done: false };
         return Ok(Response::from_parts(rp, Out::Restore(Box::new(rb))));
     }
     // JSON (non-stream): tamponla, restore_body
@@ -296,12 +289,12 @@ async fn inner(st: &Rc<State>, req: Request<Incoming>) -> Result<Response<Out>, 
             Err(_) => return Err(Fail::new(502, "api_error", "upstream response was interrupted")),
         }
     }
-    let mut out = Vec::new();
-    let res = restore::restore_body(st.redactor.borrow().vault(), &raw, &mut out);
+    let mut out = Zeroizing::new(Vec::new());
+    let mut c = Counts::default();
+    let res = restore::restore_body(st.redactor.borrow().vault(), &raw, &mut out, &mut c);
     let body = if matches!(res, Ok(true)) {
-        let c = Counts { restored: placeholders(&raw).saturating_sub(placeholders(&out)), ..Counts::default() };
         st.report.borrow_mut().add_restore(&c);
-        Bytes::from(out)
+        Bytes::from(std::mem::take(&mut *out)) // ponytail: hyper'a giden Bytes sifirlanamaz
     } else {
         Bytes::from(raw)
     };
