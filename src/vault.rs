@@ -7,8 +7,8 @@ use ring::{
     hmac,
     rand::{SecureRandom, SystemRandom},
 };
-use std::{collections::HashMap, hash::BuildHasherDefault};
-use zeroize::Zeroizing;
+use std::{cell::RefCell, collections::HashMap, hash::BuildHasherDefault, rc::Rc};
+use zeroize::{Zeroize, Zeroizing};
 
 /// Placeholder TYPE kumesi (SPEC §3.11). PERSON/ADDRESS rezerve, uretilmez.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -89,13 +89,33 @@ impl std::hash::Hasher for IdHasher {
 
 struct Entry {
     id: u64,
+    /// Bu girisi en son goren request'in sayaci (u64: tasma yok).
+    gen: u64,
     off: u32,
     len: u32,
+    unit: u32,
+    /// Yaniti hala akan (ucusta) kac request bu girisi gordu.
+    pins: u32,
     ty: Type,
     inert: bool,
-    gen: u32,
-    unit: u32,
+    /// Atilmis, yuva `free`de.
+    dead: bool,
 }
+
+/// Bir request'in gordugu girisler: yaniti bitene (ya da `Drop`) kadar atilmazlar. `Redactor::hold` uretir.
+/// Birakilinca yuva listesi vault'un kuyruguna girer; vault sonraki `begin_request`/atmada isler (Drop vault'a dokunmaz).
+pub struct Flight {
+    slots: Vec<u32>,
+    q: Rc<RefCell<Vec<Vec<u32>>>>,
+}
+impl Drop for Flight {
+    fn drop(&mut self) {
+        self.q.borrow_mut().push(std::mem::take(&mut self.slots));
+    }
+}
+
+/// Tablo doluyken bir seferde atilan en eski kayit sayisi (amortize: her atma O(n log n) bir kez).
+const EVICT_BATCH: usize = MAX_ENTRIES / 8;
 
 pub struct Vault {
     key: hmac::Key,
@@ -104,7 +124,15 @@ pub struct Vault {
     arena: Zeroizing<Vec<u8>>,
     ents: Vec<Entry>,
     map: HashMap<u64, u32, BuildHasherDefault<IdHasher>>,
-    gen: u32,
+    gen: u64,
+    /// Atilmis yuvalar (yeniden kullanilir: canli girislerin indeksi hic kaymaz).
+    free: Vec<u32>,
+    /// Arenada atilmis (sifirlanmis) bayt; sikistirma `off`'lari degistirir, yuva indekslerini degil.
+    dead_bytes: usize,
+    /// Mevcut request'in ilk kez gordugu yuvalar (`hold` bunlari sabitler).
+    touched: Vec<u32>,
+    released: Rc<RefCell<Vec<Vec<u32>>>>,
+    scratch: Vec<u32>,
 }
 
 /// SPEC §3.13 "inert": yalniz `[A-Za-z0-9_.@:/+=,%-]`, bosluk ve ASCII-disi harf; ilk bayt `-` degil; SECRET ise bosluk yok.
@@ -123,7 +151,16 @@ fn is_inert(ty: Type, v: &[u8]) -> bool {
 impl Vault {
     pub fn new(key: [u8; 32]) -> Self {
         let raw = Zeroizing::new(key);
-        Self { key: hmac::Key::new(hmac::HMAC_SHA256, &raw[..]), _raw: raw, arena: Zeroizing::new(Vec::new()), ents: Vec::new(), map: HashMap::default(), gen: 1 }
+        Self { key: hmac::Key::new(hmac::HMAC_SHA256, &raw[..]), _raw: raw, arena: Zeroizing::new(Vec::new()),
+            ents: Vec::new(),
+            map: HashMap::default(),
+            gen: 1,
+            free: Vec::new(),
+            dead_bytes: 0,
+            touched: Vec::new(),
+            released: Rc::default(),
+            scratch: Vec::new(),
+        }
     }
 
     /// OS CSPRNG'den 256-bit anahtar; process omurlu, diske yazilmaz.
@@ -135,21 +172,96 @@ impl Vault {
 
     /// Yeni request: vault-pass'in `first_unit` bilgisi bu request'e ozgudur (kayitlar restore icin kalir).
     pub fn begin_request(&mut self) {
-        self.gen = self.gen.wrapping_add(1).max(1);
+        self.apply_released();
+        self.touched.clear();
+        self.gen += 1;
+        if self.dead_bytes >= 1 << 20 && self.dead_bytes * 2 > self.arena.len() {
+            self.compact();
+        }
     }
 
-    /// Kayitlari ve degerleri siler (arena zeroize edilir); anahtar kalir.
+    /// Bu request'in gordugu girisleri, donen `Flight` birakilana kadar atilmaz. `redact`ten sonra (yanit akarken tutulacaksa) cagrilir.
+    pub fn hold(&mut self) -> Flight {
+        let slots = std::mem::take(&mut self.touched);
+        for &ix in &slots {
+            self.ents[ix as usize].pins += 1;
+        }
+        Flight { slots, q: self.released.clone() }
+    }
+
+    fn apply_released(&mut self) {
+        let mut q = std::mem::take(&mut *self.released.borrow_mut());
+        for v in q.drain(..) {
+            for ix in v {
+                let e = &mut self.ents[ix as usize];
+                e.pins = e.pins.saturating_sub(1);
+            }
+        }
+        *self.released.borrow_mut() = q;
+    }
+
+    /// Kayitlari ve degerleri siler (arena zeroize edilir); anahtar kalir. Ucustaki `Flight`lar gecersiz olur: yalniz bos vault'ta cagir.
     pub fn clear(&mut self) {
         self.ents.clear();
         self.map.clear();
+        self.free.clear();
+        self.touched.clear();
+        self.released.borrow_mut().clear();
+        self.dead_bytes = 0;
         self.arena = Zeroizing::new(Vec::new());
     }
 
+    /// Canli kayit sayisi.
     pub fn len(&self) -> usize {
-        self.ents.len()
+        self.ents.len() - self.free.len()
     }
     pub fn is_empty(&self) -> bool {
-        self.ents.is_empty()
+        self.len() == 0
+    }
+
+    /// Atilabilir (bu request'in gormedigi, ucusta olmayan) en eski <= `EVICT_BATCH` girisi atar; degerleri yerinde sifirlanir.
+    /// Doner: atilan sayi. Mevcut request'in girisleri (`gen`) ve sabitlenmisler (`pins`) asla atilmaz.
+    fn evict(&mut self) -> usize {
+        self.apply_released();
+        let mut c = std::mem::take(&mut self.scratch);
+        c.clear();
+        c.extend((0..self.ents.len() as u32).filter(|&i| {
+            let e = &self.ents[i as usize];
+            !e.dead && e.pins == 0 && e.gen != self.gen
+        }));
+        let n = c.len().min(EVICT_BATCH);
+        if n > 0 {
+            let key = |&i: &u32| (self.ents[i as usize].gen, i);
+            if n < c.len() {
+                c.select_nth_unstable_by_key(n - 1, key);
+            }
+            for &i in &c[..n] {
+                let (id, off, len) = {
+                    let e = &mut self.ents[i as usize];
+                    e.dead = true;
+                    (e.id, e.off as usize, e.len as usize)
+                };
+                self.arena[off..off + len].zeroize();
+                self.dead_bytes += len;
+                self.map.remove(&id);
+                self.free.push(i);
+            }
+        }
+        self.scratch = c;
+        n
+    }
+
+    /// Canli degerleri yeni (sifirlanan eskisi birakilan) arenaya tasir.
+    fn compact(&mut self) {
+        let live = self.arena.len() - self.dead_bytes;
+        let mut n = Zeroizing::new(Vec::with_capacity(live.max(4096)));
+        for e in self.ents.iter_mut().filter(|e| !e.dead) {
+            let off = n.len() as u32;
+            n.extend_from_slice(&self.arena[e.off as usize..(e.off + e.len) as usize]);
+            e.off = off;
+        }
+        self.arena = n;
+        self.dead_bytes = 0;
     }
 
     fn id_of(&self, ty: Type, value: &[u8]) -> u64 {
@@ -172,13 +284,18 @@ impl Vault {
     }
 
     fn push_value(&mut self, v: &[u8]) -> Result<u32, Error> {
-        let len = self.arena.len();
-        if len + v.len() > MAX_ARENA {
-            return Err(Error::VaultFull);
+        while self.arena.len() + v.len() > MAX_ARENA {
+            // birikim kalici 400 uretemez: eskiyi at, sikistir; atilacak kalmadiysa bu request tek basina sigmiyor
+            if self.evict() == 0 && self.dead_bytes == 0 {
+                return Err(Error::VaultFull);
+            }
+            self.compact();
         }
+        let len = self.arena.len();
         if self.arena.capacity() - len < v.len() {
             // buyurken eski tampon zeroize edilsin: yeni Zeroizing'e tasi, eskisi dusunce sifirlanir
-            let mut n = Zeroizing::new(Vec::with_capacity((self.arena.capacity() * 2).max(len + v.len()).max(4096)));
+            let cap = (self.arena.capacity() * 2).max(len + v.len()).clamp(4096, MAX_ARENA);
+            let mut n = Zeroizing::new(Vec::with_capacity(cap));
             n.extend_from_slice(&self.arena);
             self.arena = n;
         }
@@ -201,18 +318,29 @@ impl Vault {
             if e.gen != g {
                 e.gen = g;
                 e.unit = unit;
+                self.touched.push(ix);
             } else if unit < e.unit {
                 e.unit = unit;
             }
             return Ok(ix);
         }
-        if self.ents.len() >= MAX_ENTRIES {
-            return Err(Error::VaultFull);
+        if self.len() >= MAX_ENTRIES && self.evict() == 0 {
+            return Err(Error::VaultFull); // yalniz bu request (ve ucustakiler) tabloyu dolduruyor
         }
         let off = self.push_value(value)?;
-        let ix = self.ents.len() as u32;
-        self.ents.push(Entry { id, off, len: value.len() as u32, ty, inert: is_inert(ty, value), gen: self.gen, unit });
+        let e = Entry { id, gen: self.gen, off, len: value.len() as u32, unit, pins: 0, ty, inert: is_inert(ty, value), dead: false };
+        let ix = match self.free.pop() {
+            Some(ix) => {
+                self.ents[ix as usize] = e;
+                ix
+            }
+            None => {
+                self.ents.push(e);
+                (self.ents.len() - 1) as u32
+            }
+        };
         self.map.insert(id, ix);
+        self.touched.push(ix);
         Ok(ix)
     }
 

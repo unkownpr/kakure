@@ -265,11 +265,11 @@ fn i6_fail_closed_with_anthropic_400() {
         (r#"{"model":"m","messages":[],}"#.into(), Error::InvalidJson),
         (r#"{"model":"m","messages":[{"role":"user","role":"assistant","content":"x"}]}"#.into(), Error::DuplicateKey),
         (r#"{"model":"m","messages":[{"role":"user","content":[{"type":"text","type":"image","text":"x"}]}]}"#.into(), Error::DuplicateKey),
-        (r#"{"model":"m","messages":[{"role":"user","content":[{"type":"hologram","text":"x"}]}]}"#.into(), Error::UnknownBlockType),
+        (r#"{"model":"m","messages":[{"role":"user","content":[{"type":"text\u0021","text":"x"}]}]}"#.into(), Error::UnknownBlockType), // escape'li tip (bilinmeyen tip artik 400 degil: tests/block_types.rs)
         (r#"{"model":"m","messages":[{"role":"user","content":[{"text":"x"}]}]}"#.into(), Error::UnknownBlockType),
         (r#"{"model":"m","messages":[{"role":"system","content":"x"}]}"#.into(), Error::UnknownRole),
         (r#"{"model":"m","messages":[{"content":"x"}]}"#.into(), Error::UnknownRole),
-        (r#"{"model":"m","system":[{"type":"image"}],"messages":[]}"#.into(), Error::UnknownBlockType),
+        (r#"{"model":"m","system":[{"type":"image"}],"messages":[]}"#.into(), Error::UnknownBlockType), // system'de bilinen ama gecersiz tip
         (r#"[1,2]"#.into(), Error::BadShape),
         (r#""str""#.into(), Error::BadShape),
         (r#"{"model":"m","messages":[{"role":"user","content":"bad \q escape"}]}"#.into(), Error::BadEscape),
@@ -338,7 +338,6 @@ fn i7_no_value_leaks() {
     // degerli govdelerle uretilen hatalar: mesajlarda deger/id yok
     let bad = [
         format!(r#"{{"model":"m","messages":[{{"role":"user","role":"user","content":"{tok} {mail}"}}]}}"#),
-        format!(r#"{{"model":"m","messages":[{{"role":"user","content":[{{"type":"{tok}","text":"{mail}"}}]}}]}}"#),
         format!(r#"{{"model":"m","messages":[{{"role":"{mail}","content":"{tok}"}}]}}"#),
         format!(r#"{{"model":"m","messages":[{{"role":"user","content":"{tok} \q {mail}"}}]}}"#),
         format!(r#"{{"model":"m","messages":[{{"role":"user","content":"{tok} {mail}"}}]"#),
@@ -347,6 +346,13 @@ fn i7_no_value_leaks() {
         let e = r.redact(b.as_bytes()).expect_err("hata beklenir");
         texts.push(format!("{e:?} {e} {}", String::from_utf8(e.body()).unwrap()));
     }
+    // secret/e-posta `type` konumunda: bilinmeyen tip artik 400 degil; sayac/ozet adi basmaz
+    let odd = format!(r#"{{"model":"m","messages":[{{"role":"user","content":[{{"type":"{tok}","text":"{mail}"}},{{"type":"{mail}","x":"1"}}]}}]}}"#);
+    r.redact(odd.as_bytes()).expect("bilinmeyen tip 400 degil");
+    let mut rep = kakure::report::Report::new(None);
+    rep.scanned = 1;
+    texts.push(format!("{:?}", r.stats()));
+    texts.push(rep.summary("x", std::time::Duration::from_secs(1), r.stats(), None));
     for e in [Error::InvalidJson, Error::IdCollision, Error::VaultFull, Error::WorkBudget] {
         texts.push(format!("{e:?} {e}"));
     }

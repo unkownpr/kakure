@@ -18,8 +18,9 @@ pub mod walk;
 use detect::{scan::Scratch, Budget, Detector, Span};
 use dialect::{anthropic, Class, LeafInfo};
 pub use error::Error;
-pub use vault::{Type, Vault};
+pub use vault::{Flight, Type, Vault};
 use walk::{unescape_into, Walker};
+use zeroize::Zeroize;
 
 /// Istek basina sayaclar (deger ve id icermez).
 #[derive(Default, Clone, Copy, Debug)]
@@ -30,6 +31,46 @@ pub struct Stats {
     pub masked: [u64; 7],
     /// Assistant leaf'inde gorulen ama daha sonraki bir birimde ilk tespit edilen deger (maskelenmedi; SPEC §3.10 LATE-DETECT).
     pub late_detect: u64,
+    /// Bilinmeyen tipli block sayisi (SPEC §3.2 (3)); tip adlari `unknown_types`ta (ilk `UNK_TYPES` farkli ad).
+    pub unknown_blocks: u64,
+    pub unknown_types: [UnkType; UNK_TYPES],
+}
+
+pub const UNK_TYPES: usize = 4;
+const UNK_NAME: usize = 32;
+
+/// Bilinmeyen block tip adi (upstream verisi: sinirli, yalniz yazdirilabilir ASCII; digerleri `?`).
+#[derive(Default, Clone, Copy, Debug)]
+pub struct UnkType {
+    name: [u8; UNK_NAME],
+    len: u8,
+    pub n: u64,
+}
+impl UnkType {
+    pub fn name(&self) -> &str {
+        std::str::from_utf8(&self.name[..self.len as usize]).unwrap_or("?") // yalniz ASCII yazilir
+    }
+}
+
+impl Stats {
+    fn note_unknown(&mut self, raw: &[u8]) {
+        self.unknown_blocks += 1;
+        let mut name = [0u8; UNK_NAME];
+        let len = raw.len().min(UNK_NAME);
+        for (d, &c) in name.iter_mut().zip(raw) {
+            *d = if c.is_ascii_graphic() { c } else { b'?' };
+        }
+        for t in self.unknown_types.iter_mut() {
+            if t.n == 0 {
+                *t = UnkType { name, len: len as u8, n: 1 };
+                return;
+            }
+            if t.len as usize == len && t.name == name {
+                t.n += 1;
+                return;
+            }
+        }
+    }
 }
 
 struct Hit {
@@ -51,6 +92,7 @@ pub struct Redactor {
     vbuf: Vec<u8>,
     out: Vec<u8>,
     stats: Stats,
+    strict: bool,
 }
 
 impl Redactor {
@@ -74,6 +116,7 @@ impl Redactor {
             vbuf: Vec::new(),
             out: Vec::new(),
             stats: Stats::default(),
+            strict: false,
         }
     }
     pub fn vault(&self) -> &Vault {
@@ -85,6 +128,22 @@ impl Redactor {
     pub fn stats(&self) -> Stats {
         self.stats
     }
+    /// `--strict` (M1: yalniz bilinmeyen block tipi -> 400, SPEC §3.2).
+    pub fn set_strict(&mut self, on: bool) {
+        self.strict = on;
+    }
+    /// Son `redact`in gordugu vault girislerini yanit bitene kadar sabitler (atma bunlara dokunmaz); donen `Flight` birakilinca serbest.
+    pub fn hold(&mut self) -> Flight {
+        self.vault.hold()
+    }
+    /// Orijinal duz metin tasiyabilen tamponlari (decode scratch, deger tamponu, maskeli govde) sifirlar. `redact` sonucu kopyalandiktan sonra cagir.
+    // ponytail: yalniz bu yapinin tamponlari; hyper `Bytes` kopyalari, `Vec` buyurken kalan eski blok ve kernel/soket tamponlari kapsam disi.
+    pub fn wipe(&mut self) {
+        self.out.as_mut_slice().zeroize();
+        self.out.clear();
+        self.vbuf.zeroize();
+        self.scratch.dec.zeroize();
+    }
 
     /// Anthropic Messages / `count_tokens` govdesini maskeler. `Ok(None)` = hicbir sey eslesmedi: govde bayt-ozdes, cagiran
     /// orijinali aynen gonderir (kopya yok). `Ok(Some(b))` = yeni govde (`Content-Length` cagirana ait).
@@ -92,7 +151,15 @@ impl Redactor {
         self.stats.requests += 1;
         self.vault.begin_request();
         self.walker.walk(body)?;
+        self.classifier.set_strict(self.strict);
         self.classifier.classify(&self.walker, body, &mut self.cls)?;
+        for &t in self.classifier.unknown() {
+            // tip adi upstream/istemci verisi: secret gibi gorunen ad cikis ozetine girmez
+            let (l, mut bud) = (self.walker.leaves[t as usize], Budget::new(body.len()));
+            let raw = &body[l.range()];
+            detect::scan::scan_leaf(&self.det, raw, false, &mut self.scratch, &mut bud)?;
+            self.stats.note_unknown(if self.scratch.spans.is_empty() { raw } else { b"?" });
+        }
         let mut bud = Budget::new(body.len());
         self.hits.clear();
         self.deferred.clear();
@@ -149,6 +216,12 @@ impl Redactor {
         }
         self.out.extend_from_slice(&body[pos..]);
         Ok(Some(&self.out))
+    }
+}
+
+impl Drop for Redactor {
+    fn drop(&mut self) {
+        self.wipe();
     }
 }
 

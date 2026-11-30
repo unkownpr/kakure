@@ -275,7 +275,7 @@ fn e5_fail_closed_no_upstream_request() {
         ("kesik json + secret", secret_prefix.into_bytes(), None, 400),
         ("nesne degil", b"[1,2]".to_vec(), None, 400),
         ("bos govde", vec![], None, 400),
-        ("bilinmeyen blok", request(&[r#"{"role":"user","content":[{"type":"hologram","text":"x"}]}"#.to_string()]).into_bytes(), None, 400),
+        ("tipsiz blok", request(&[r#"{"role":"user","content":[{"text":"x"}]}"#.to_string()]).into_bytes(), None, 400),
         ("yinelenen key", br#"{"model":"a","model":"b","messages":[]}"#.to_vec(), None, 400),
         ("bilinmeyen rol", request(&[r#"{"role":"robot","content":"x"}"#.to_string()]).into_bytes(), None, 400),
         ("gzip bombasi", zeros, Some("gzip"), 415),
@@ -490,9 +490,13 @@ fn e7_cli_surface() {
     let v = kakure(None).arg("--version").output().unwrap();
     assert!(String::from_utf8_lossy(&v.stdout).starts_with("kakure "));
     assert!(kakure(None).arg("--help").output().unwrap().status.success());
-    for args in [vec!["run"], vec!["run", "--"], vec!["run", "--mask", "x", "--", "true"], vec!["run", "--strict", "--", "true"], vec!["serve"], vec!["nope"]] {
+    for args in [vec!["run"], vec!["run", "--"], vec!["run", "--mask", "x", "--", "true"], vec!["run", "--strict"], vec!["serve"], vec!["nope"]] {
         assert_eq!(kakure(None).args(&args).output().unwrap().status.code(), Some(2), "{args:?}");
     }
+    // `--strict` kabul edilir; yardim metni M1'deki tek etkisini soyler
+    assert_eq!(kakure(None).args(["run", "--strict", "--", "true"]).output().unwrap().status.code(), Some(0));
+    let help = String::from_utf8_lossy(&kakure(None).arg("--help").output().unwrap().stdout).into_owned();
+    assert!(help.contains("M1: yalnız bilinmeyen block tipi → 400"), "{help}");
     assert_eq!(kakure(None).args(["run", "--", "/nonexistent/cmd-xyz"]).output().unwrap().status.code(), Some(127));
     let bad = kakure(Some("http://example.com")).args(["run", "--", "true"]).output().unwrap();
     assert_eq!(bad.status.code(), Some(2), "loopback disi duz http reddedilmeli");

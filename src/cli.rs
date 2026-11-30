@@ -13,19 +13,21 @@ use std::{ffi::OsString, io::Write, os::unix::{fs::OpenOptionsExt, process::Exit
 const HELP: &str = "kakure — LLM API'lerine giden isteklerde secret/e-postayi placeholder'la değiştiren yerel vekil
 
 Kullanım:
-  kakure run [--log <dosya>] -- <komut> [argümanlar…]   komutu vekil üzerinden çalıştırır; komut çıkınca vekil de çıkar
+  kakure run [--log <dosya>] [--strict] -- <komut> [argümanlar…]   komutu vekil üzerinden çalıştırır; komut çıkınca vekil de çıkar
   kakure --version | --help
 
 Ortam (yalnız kakure sürecinde okunur):
   ANTHROPIC_BASE_URL   upstream (yalnız https ya da loopback http); yoksa api.anthropic.com
   NODE_EXTRA_CA_CERTS, SSL_CERT_FILE   gömülü köklere EKLENECEK PEM
 
-Bu sürüm (M1): yalnız Anthropic Messages. --mask, --strict, serve ve scan henüz yok.";
+  --strict   M1: yalnız bilinmeyen block tipi → 400 (varsayılan: bilinmeyen tip taranır ve geçer)
+
+Bu sürüm (M1): yalnız Anthropic Messages. --mask, serve ve scan henüz yok.";
 
 enum Cmd {
     Help,
     Version,
-    Run { log: Option<OsString>, cmd: Vec<OsString> },
+    Run { log: Option<OsString>, strict: bool, cmd: Vec<OsString> },
 }
 
 fn parse(args: Vec<OsString>) -> Result<Cmd, String> {
@@ -34,13 +36,14 @@ fn parse(args: Vec<OsString>) -> Result<Cmd, String> {
         None | Some("--help" | "-h" | "help") => Ok(Cmd::Help),
         Some("--version" | "-V") => Ok(Cmd::Version),
         Some("run") => {
-            let mut log = None;
+            let (mut log, mut strict) = (None, false);
             loop {
                 let Some(a) = it.next() else { return Err("`--` ve ardından komut gerekli: kakure run -- <komut>".into()) };
                 match a.to_str() {
                     Some("--") => break,
                     Some("--log") => log = Some(it.next().ok_or("--log bir dosya yolu ister")?),
-                    Some("--mask" | "--strict") => return Err(format!("{} bu sürümde (M1) yok", a.to_string_lossy())),
+                    Some("--strict") => strict = true,
+                    Some("--mask") => return Err(format!("{} bu sürümde (M1) yok", a.to_string_lossy())),
                     _ => return Err(format!("bilinmeyen bayrak: {}", a.to_string_lossy())),
                 }
             }
@@ -48,7 +51,7 @@ fn parse(args: Vec<OsString>) -> Result<Cmd, String> {
             if cmd.is_empty() {
                 return Err("`--` sonrasında komut yok".into());
             }
-            Ok(Cmd::Run { log, cmd })
+            Ok(Cmd::Run { log, strict, cmd })
         }
         Some(c @ ("serve" | "scan")) => Err(format!("`{c}` bu sürümde (M1) yok")),
         Some(c) => Err(format!("bilinmeyen komut: {c}")),
@@ -73,7 +76,7 @@ pub fn main() -> ExitCode {
             println!("kakure {}", env!("CARGO_PKG_VERSION"));
             ExitCode::SUCCESS
         }
-        Ok(Cmd::Run { log, cmd }) => run(log, cmd),
+        Ok(Cmd::Run { log, strict, cmd }) => run(log, strict, cmd),
         Err(e) => {
             say(&format!("kakure: {e}\n\n{HELP}"));
             ExitCode::from(2)
@@ -81,7 +84,7 @@ pub fn main() -> ExitCode {
     }
 }
 
-fn run(log: Option<OsString>, cmd: Vec<OsString>) -> ExitCode {
+fn run(log: Option<OsString>, strict: bool, cmd: Vec<OsString>) -> ExitCode {
     sys::harden();
     let (target, from_env) = match std::env::var("ANTHROPIC_BASE_URL").ok().filter(|v| !v.is_empty()) {
         Some(u) => match Target::parse(&u) {
@@ -122,7 +125,7 @@ fn run(log: Option<OsString>, cmd: Vec<OsString>) -> ExitCode {
         None => None,
     };
     #[allow(unused_mut)]
-    let mut cfg = Config::default();
+    let mut cfg = Config { strict, ..Config::default() };
     #[cfg(feature = "bench-passthrough")]
     {
         cfg.passthrough = std::env::var_os("KAKURE_BENCH_PASSTHROUGH").is_some();

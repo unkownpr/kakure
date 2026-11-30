@@ -18,13 +18,13 @@ pub enum Error {
     BadEscape,
     /// Beklenen govde sekli degil (ust duzey nesne degil, rolsuz mesaj, ...).
     BadShape,
-    /// Tanimadigimiz icerik blok tipi (fail-closed).
+    /// `type` eksik / string degil / escape'li, system'de gecersiz tip; `--strict` altinda bilinmeyen tip (SPEC §3.2).
     UnknownBlockType,
     /// `user` / `assistant` disinda rol.
     UnknownRole,
     /// Validator is butcesi (8 x govde) asildi.
     WorkBudget,
-    /// Vault kayit siniri (65 536) ya da bellek siniri.
+    /// Tek bir request kendi basina vault kayit (65 536) ya da bellek sinirini asiyor (birikim bunu uretmez: eskiler atilir, SPEC §3.11).
     VaultFull,
     /// Ayni id, farkli deger.
     IdCollision,
@@ -45,7 +45,7 @@ impl Error {
             Error::UnknownBlockType => "unknown content block type",
             Error::UnknownRole => "unknown message role",
             Error::WorkBudget => "request is too expensive to scan",
-            Error::VaultFull => "redaction table is full",
+            Error::VaultFull => "redaction table is full: one request has too many distinct sensitive values; shrink the context (/compact or /clear)",
             Error::IdCollision => "redaction id collision",
             Error::Rng => "no secure random source",
         }
