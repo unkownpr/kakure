@@ -622,25 +622,30 @@ pub fn restore_body(v: &Vault, body: &[u8], out: &mut Vec<u8>, c: &mut Counts) -
         if memmem::find(raw, b"[[").is_none() {
             continue;
         }
-        let dest = if l.key == walk::TEXT && l.flags & F_ARR == 0 && is_tag(l.obj, b"text") {
-            Dest::Text
-        } else if l.key == walk::INPUT && l.flags & F_ARR == 0 && is_tag(l.obj, b"tool_use") {
-            Dest::Tool(sink_of(l.obj))
+        // Hedef yalniz ust duzey content block'tan (govde kokunun `content` dizisinin dogrudan elemani) turetilir;
+        // baska konumdaki nesneler (ic ice `type`/`name`) hedef belirlemez.
+        let (mut o, mut child) = (l.obj, NONE);
+        while o != NONE && o != 0 && !(w.objs[o as usize].parent == 1 && w.objs[o as usize].holder == walk::CONTENT && w.objs[o as usize].depth == 3) {
+            child = o;
+            o = w.objs[o as usize].parent;
+        }
+        if o == NONE || o == 0 || w.objs[1].parent != 0 {
+            continue;
+        }
+        let dest = if is_tag(o, b"text") {
+            if child == NONE && l.key == walk::TEXT && l.flags & F_ARR == 0 {
+                Dest::Text
+            } else {
+                continue;
+            }
+        } else if is_tag(o, b"tool_use") {
+            if (child == NONE && l.key == walk::INPUT && l.flags & F_ARR == 0) || (child != NONE && w.objs[child as usize].holder == walk::INPUT) {
+                Dest::Tool(sink_of(o))
+            } else {
+                continue;
+            }
         } else {
-            let mut o = l.obj;
-            let mut d = None;
-            while o != 0 && o != NONE {
-                let ob = &w.objs[o as usize];
-                if ob.holder == walk::INPUT && is_tag(ob.parent, b"tool_use") {
-                    d = Some(Dest::Tool(sink_of(ob.parent)));
-                    break;
-                }
-                o = ob.parent;
-            }
-            match d {
-                Some(d) => d,
-                None => continue,
-            }
+            continue;
         };
         wipe(&mut tmp);
         let k = restore_run(v, raw, &mut tmp, true, dest, c);

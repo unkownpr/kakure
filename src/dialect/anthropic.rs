@@ -34,8 +34,10 @@ enum Ctx {
     SysBlock,
     Tools,
     Opaque,
-    /// Bilinmeyen tipli blok ve tum alt agaci: leaf'ler `Strong` (hariclerle).
+    /// Bilinmeyen tipli blogun KENDI seviyesi: leaf'ler `Strong` (hariclerle).
     Unk,
+    /// Bilinmeyen tipli blogun ic nesneleri: adi ne olursa olsun her string leaf `Strong`.
+    UnkIn,
     Block(Bt),
     Source(Bt),
     ToolInput,
@@ -205,7 +207,8 @@ fn classify_into(w: &Walker, body: &[u8], out: &mut Vec<LeafInfo>, oc: &mut Vec<
                 walk::CACHE_CONTROL | walk::METADATA => Ctx::Opaque,
                 _ => Ctx::Other,
             },
-            k @ (Ctx::Opaque | Ctx::Unk | Ctx::Tools | Ctx::ToolInput) => k,
+            Ctx::Unk | Ctx::UnkIn => Ctx::UnkIn,
+            k @ (Ctx::Opaque | Ctx::Tools | Ctx::ToolInput) => k,
         };
         oc.push(c);
     }
@@ -284,6 +287,7 @@ fn classify_into(w: &Walker, body: &[u8], out: &mut Vec<LeafInfo>, oc: &mut Vec<
                 _ => universal(Class::Strong),
             },
             Ctx::Other => universal(Class::Strong),
+            Ctx::UnkIn => Class::Strong, // hariclar yalniz blogun kendi seviyesinde; ic `data`/`id` sizinti olmasin
             // SPEC §3.2 (3): `type`/`id`/`*_id`/`signature`/`data` degerleri disinda her string leaf Strong
             Ctx::Unk => match k {
                 walk::TYPE | walk::ID | walk::TOOL_USE_ID | walk::DATA => Class::Opaque,

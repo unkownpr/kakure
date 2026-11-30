@@ -162,3 +162,22 @@ fn unknown_type_name_is_bounded_and_printable_in_summary() {
     assert_eq!(Redactor::new(KEY).redact(esc.as_bytes()).err(), Some(Error::InvalidJson));
     assert!(!t.contains(&"a".repeat(40)), "tip adi sinirsiz");
 }
+
+#[test]
+fn unknown_type_exclusions_apply_only_at_own_level() {
+    let mut rng = Rng::new(9);
+    let (own, inner) = (secret(&mut rng, 2), secret(&mut rng, 2));
+    let blk = format!(
+        r#"{{"type":"file","data":"{own}","id":"{own}","tool_use_id":"{own}","signature":"{own}","source":{{"type":"text","data":"tok {inner}","id":"{inner}","foo_id":"{inner}","signature":"{inner}"}}}}"#
+    );
+    let out = run(false, &body(&blk)).unwrap().unwrap();
+    let b = block0(&out);
+    for k in ["type", "data", "id", "tool_use_id", "signature"] {
+        assert_eq!(b[k], serde_json::from_str::<Value>(&blk).unwrap()[k], "kendi seviye {k} bayt-ozdes");
+    }
+    assert_eq!(count(&out, inner.as_bytes()), 0, "ic seviye sizdi");
+    assert_eq!(count(&out, own.as_bytes()), 4);
+    for k in ["data", "id", "foo_id", "signature"] {
+        assert!(b["source"][k].as_str().unwrap().contains("[[SECRET_"), "ic {k}");
+    }
+}

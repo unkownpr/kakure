@@ -163,3 +163,99 @@ fn parsed_debug_hides_id() {
     let id = &fx.p_tok["[[SECRET_".len()..fx.p_tok.len() - 2];
     assert!(!format!("{p:?}").contains(id));
 }
+
+// ---- hedef yalniz ust duzey content block'tan turetilir (ic ice type/name sink'i baypas edemez)
+
+fn nonstream(v: &kakure::Vault, resp: &str) -> String {
+    let mut o = Vec::new();
+    let mut c = Counts::default();
+    let ch = restore_body(v, resp.as_bytes(), &mut o, &mut c).unwrap();
+    if ch { String::from_utf8(o).unwrap() } else { resp.to_string() }
+}
+
+fn stream_args(v: &kakure::Vault, name: &str, input: &str, chunk: usize) -> String {
+    let mut s = ev("content_block_start", &format!(r#"{{"type":"content_block_start","index":0,"content_block":{{"type":"tool_use","id":"toolu_1","name":"{name}","input":{{}}}}}}"#));
+    let cs: Vec<char> = input.chars().collect();
+    for p in cs.chunks(chunk) {
+        let p: String = p.iter().collect();
+        s += &ev("content_block_delta", &format!(r#"{{"type":"content_block_delta","index":0,"delta":{{"type":"input_json_delta","partial_json":{}}}}}"#, js(&p)));
+    }
+    s += &ev("content_block_stop", r#"{"type":"content_block_stop","index":0}"#);
+    let mut sr = StreamRestorer::new();
+    let mut out = Vec::new();
+    sr.feed(v, s.as_bytes(), &mut out);
+    sr.finish(&mut out);
+    let mut args = String::new();
+    for e in String::from_utf8(out).unwrap().split("\n\n").filter(|e| !e.is_empty()) {
+        let v: Value = serde_json::from_str(e.lines().find_map(|l| l.strip_prefix("data: ")).unwrap()).unwrap();
+        args += v["delta"]["partial_json"].as_str().unwrap_or("");
+    }
+    args
+}
+
+#[test]
+fn embedded_blocks_cannot_bypass_sink() {
+    let fx = fixture();
+    let p = &fx.p_tok;
+    let t = |ty: &str, nm: &str, inner: &str| format!(r#"{{"x":{{"type":"{ty}","name":"{nm}","input":{{"a":"{inner}"}},"text":"{inner}"}}}}"#);
+    let blocks = |inner: &str| format!(r#"{{"blocks":[{{"type":"text","text":"{inner}"}}]}}"#);
+    // (dis tool adi, input, restore beklenir mi)
+    let mut cases: Vec<(&str, String, bool)> = vec![
+        ("mcp__slack__post", blocks(p), false),
+        ("Bash", t("tool_use", "Write", p), false),
+        ("Write", t("tool_use", "Bash", p), true),
+    ];
+    for n in ["Bash", "WebFetch", "mcp__a__b", "unknown_tool", "Write"] {
+        cases.push((n, t("text", "", p), n == "Write"));
+    }
+    for (name, inp, local) in &cases {
+        let resp = format!(r#"{{"content":[{{"type":"tool_use","id":"t","name":"{name}","input":{inp}}}]}}"#);
+        let o = nonstream(fx.r.vault(), &resp);
+        assert_eq!(o.contains(&fx.tok), *local, "nonstream {name} {inp}: {o}");
+        assert_eq!(o.contains(p.as_str()), !*local, "nonstream {name} {inp}: {o}");
+        for chunk in [inp.len(), 5] {
+            let a = stream_args(fx.r.vault(), name, inp, chunk);
+            assert_eq!(a.contains(&fx.tok), *local, "stream {name} {inp}: {a}");
+            assert_eq!(a.contains(p.as_str()), !*local, "stream {name} {inp}: {a}");
+        }
+    }
+}
+
+#[test]
+fn only_top_level_blocks_are_destinations() {
+    let fx = fixture();
+    let p = &fx.p_tok;
+    for resp in [
+        format!(r#"{{"error":{{"content":[{{"type":"text","text":"{p}"}}]}}}}"#),
+        format!(r#"{{"content":[{{"type":"tool_result","content":[{{"type":"text","text":"{p}"}}]}}]}}"#),
+        format!(r#"{{"content":[{{"type":"text","meta":{{"type":"text","text":"{p}"}}}}]}}"#),
+        format!(r#"{{"content":[[{{"type":"text","text":"{p}"}}]]}}"#),
+    ] {
+        let o = nonstream(fx.r.vault(), &resp);
+        assert_eq!(o, resp, "dokunulmamali");
+    }
+}
+
+#[test]
+fn non_inert_pii_follows_sink_table() {
+    let mut v = kakure::Vault::new(KEY);
+    v.begin_request();
+    for val in ["foo; rm -rf x", "-rf", "say \"hi\" now"] {
+        let ix = v.intern(kakure::Type::Term, val.as_bytes(), 1).unwrap();
+        let mut ph = Vec::new();
+        v.write_placeholder(ix, &mut ph);
+        let ph = String::from_utf8(ph).unwrap();
+        let inp = format!(r#"{{"a":"{ph}"}}"#);
+        // SPEC §3.13: SHELL/UNKNOWN/MCP tut; LOCAL ve NET (WebFetch) geri koy
+        for (name, restored) in [("Bash", false), ("unknown_tool", false), ("mcp__a__b", false), ("Write", true), ("WebFetch", true)] {
+            let resp = format!(r#"{{"content":[{{"type":"tool_use","id":"t","name":"{name}","input":{inp}}}]}}"#);
+            let o = nonstream(&v, &resp);
+            let got: Value = serde_json::from_str(&o).unwrap();
+            let a = got["content"][0]["input"]["a"].as_str().unwrap().to_string();
+            assert_eq!(a, if restored { val.to_string() } else { ph.clone() }, "nonstream {name} {val}");
+            let a = stream_args(&v, name, &inp, 4);
+            let a: Value = serde_json::from_str(&a).unwrap();
+            assert_eq!(a["a"].as_str().unwrap(), if restored { val } else { ph.as_str() }, "stream {name} {val}");
+        }
+    }
+}
