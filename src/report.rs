@@ -85,6 +85,11 @@ impl Report {
         let names = ["secret", "email", "phone", "iban", "kart", "NATID", "listendeki kelime"];
         let m: Vec<String> = st.masked.iter().zip(names).filter(|(n, _)| **n > 0).map(|(n, k)| format!("{n} {k}")).collect();
         let _ = writeln!(o, "Maskelenen : {}", if m.is_empty() { "yok".into() } else { m.join(" · ") });
+        if st.unknown_blocks > 0 {
+            let names: Vec<&str> = st.unknown_types.iter().filter(|t| t.n > 0).map(|t| t.name()).collect();
+            let more = if st.unknown_types.iter().map(|t| t.n).sum::<u64>() < st.unknown_blocks { ", …" } else { "" };
+            let _ = writeln!(o, "bilinmeyen block tipi: {} ({}{more})", st.unknown_blocks, names.join(", "));
+        }
         let c = &self.counts;
         let _ = writeln!(o, "Geri konan : {} · bilinmeyen etiket: {} · tool argümanında tutulan (secret yalnız yerel dosya tool'una geri konur): {}", c.restored, c.unknown, c.held);
         let f = |x: Option<f32>| x.map_or("-".into(), |v| format!("{v:.2}"));

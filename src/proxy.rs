@@ -9,7 +9,7 @@ use crate::{
     restore::{self, Counts, StreamRestorer},
     upstream::{Client, Target, UpError},
     walk::MAX_BODY,
-    Redactor,
+    Flight, Redactor,
 };
 use bytes::Bytes;
 use zeroize::{Zeroize, Zeroizing};
@@ -19,6 +19,7 @@ use hyper::{
     header::{HeaderMap, HeaderName, HeaderValue, ACCEPT_ENCODING, CONNECTION, CONTENT_ENCODING, CONTENT_LENGTH, CONTENT_TYPE, HOST},
     Method, Request, Response, Uri,
 };
+use zeroize::Zeroize;
 use std::{
     cell::{Cell, RefCell},
     convert::Infallible,
@@ -38,6 +39,8 @@ pub struct Config {
     pub max_conns: usize,
     /// Olcum ikilisi: redaksiyon ve restore kapali (yalniz mimari yuk). Urun ikilisi bunu asla set etmez.
     pub passthrough: bool,
+    /// `--strict` (M1: yalniz bilinmeyen block tipi -> 400).
+    pub strict: bool,
 }
 impl Default for Config {
     fn default() -> Self {
@@ -48,6 +51,7 @@ impl Default for Config {
             upstream_header_timeout: Duration::from_secs(600),
             max_conns: 64,
             passthrough: false,
+            strict: false,
         }
     }
 }
@@ -67,10 +71,12 @@ impl State {
     pub fn new(cfg: Config, port: u16, token: String, target: Target, tls: Option<tokio_rustls::TlsConnector>, report: Report) -> Result<Rc<Self>, crate::Error> {
         let host_up = HeaderValue::from_str(&target.host_header()).expect("host");
         let client = Client::new(target, tls, cfg.connect_timeout, cfg.upstream_header_timeout);
+        let mut red = Redactor::with_random_key()?;
+        red.set_strict(cfg.strict);
         Ok(Rc::new(Self {
             host: format!("127.0.0.1:{port}"),
             token,
-            redactor: RefCell::new(Redactor::with_random_key()?),
+            redactor: RefCell::new(red),
             client,
             report: RefCell::new(report),
             conns: Cell::new(0),
@@ -85,6 +91,8 @@ pub enum Out {
     Full(Full<Bytes>),
     Inc(Incoming),
     Restore(Box<RestoreBody>),
+    /// Yanit govdesi + bu request'in vault girislerini sabitleyen `Flight`: govde bitince / baglanti kopunca (Drop) birakilir.
+    Held(Box<Out>, Flight),
 }
 impl Body for Out {
     type Data = Bytes;
@@ -94,6 +102,7 @@ impl Body for Out {
             Out::Full(b) => Pin::new(b).poll_frame(cx).map_err(|e| match e {}),
             Out::Inc(b) => Pin::new(b).poll_frame(cx),
             Out::Restore(b) => Pin::new(&mut **b).poll_frame(cx),
+            Out::Held(b, _) => Pin::new(&mut **b).poll_frame(cx),
         }
     }
     fn is_end_stream(&self) -> bool {
@@ -101,6 +110,7 @@ impl Body for Out {
             Out::Full(b) => b.is_end_stream(),
             Out::Inc(b) => b.is_end_stream(),
             Out::Restore(_) => false,
+            Out::Held(b, _) => b.is_end_stream(),
         }
     }
     fn size_hint(&self) -> SizeHint {
@@ -108,6 +118,7 @@ impl Body for Out {
             Out::Full(b) => b.size_hint(),
             Out::Inc(b) => b.size_hint(),
             Out::Restore(_) => SizeHint::default(),
+            Out::Held(b, _) => b.size_hint(),
         }
     }
 }
@@ -203,13 +214,17 @@ fn listed(h: &HeaderMap) -> Vec<String> {
 }
 
 pub async fn handle(st: Rc<State>, req: Request<Incoming>) -> Result<Response<Out>, Infallible> {
-    Ok(match inner(&st, req).await {
-        Ok(r) => r,
+    let mut flight = None;
+    Ok(match inner(&st, req, &mut flight).await {
+        Ok(r) => match flight {
+            Some(f) => r.map(|b| Out::Held(Box::new(b), f)),
+            None => r,
+        },
         Err(f) => fail_resp(f),
     })
 }
 
-async fn inner(st: &Rc<State>, req: Request<Incoming>) -> Result<Response<Out>, Fail> {
+async fn inner(st: &Rc<State>, req: Request<Incoming>, flight: &mut Option<Flight>) -> Result<Response<Out>, Fail> {
     let (parts, body) = req.into_parts();
     let route = listener::check(&parts, &st.host, &st.token)?;
     st.report.borrow_mut().seen += 1;
@@ -222,7 +237,7 @@ async fn inner(st: &Rc<State>, req: Request<Incoming>) -> Result<Response<Out>, 
 
     // ---- istek yonu
     let (fwd_body, masked, in_len) = if rewrite {
-        let r = prepare(st, &parts, body).await;
+        let r = prepare(st, &parts, body, flight).await;
         let mut rep = st.report.borrow_mut();
         rep.scanned += r.is_ok() as u64;
         rep.rejected += r.is_err() as u64;
@@ -230,6 +245,7 @@ async fn inner(st: &Rc<State>, req: Request<Incoming>) -> Result<Response<Out>, 
     } else {
         (Bytes::new(), 0, 0)
     };
+    let fwd_body = Wipe(fwd_body);
     let mut hdrs = HeaderMap::with_capacity(parts.headers.len() + 2);
     let ex = listed(&parts.headers);
     for (k, v) in parts.headers.iter() {
@@ -252,7 +268,7 @@ async fn inner(st: &Rc<State>, req: Request<Incoming>) -> Result<Response<Out>, 
     }
 
     // ---- upstream
-    let resp = st.client.send(&method, &uri, &hdrs, &fwd_body).await.map_err(up_fail)?;
+    let resp = st.client.send(&method, &uri, &hdrs, &fwd_body.0).await.map_err(up_fail)?;
     let (mut rp, inc) = resp.into_parts();
     let ex = listed(&rp.headers);
     let names: Vec<HeaderName> = rp.headers.keys().filter(|k| hop(k, &ex)).cloned().collect();
@@ -302,30 +318,66 @@ async fn inner(st: &Rc<State>, req: Request<Incoming>) -> Result<Response<Out>, 
     Ok(Response::from_parts(rp, Out::Full(Full::new(body))))
 }
 
+/// `b` tek sahipliyse icerigini sifirlar.
+// ponytail: `Bytes` baska bir kopyayla paylasiliyorsa (hyper/upstream havuzu) sifirlanmaz; hyper'dan gelen kare tamponlari ve
+// `Vec` buyurken birakilan eski blok da kapsam disi. Tavan: bu kopyalar bellekten bosaltilana kadar duz metin kalir.
+fn wipe(b: Bytes) {
+    if let Ok(mut m) = b.try_into_mut() {
+        m.as_mut().zeroize();
+    }
+}
+
+/// Upstream'e giden govde: `inner` bitince (her cikis yolunda) sifirlanir.
+struct Wipe(Bytes);
+impl Drop for Wipe {
+    fn drop(&mut self) {
+        wipe(std::mem::take(&mut self.0));
+    }
+}
+
 /// Govdeyi oku -> decode -> redakte et. Donus: (upstream govdesi, bu istekte maskelenen sayi, okunan bayt).
-async fn prepare(st: &Rc<State>, parts: &hyper::http::request::Parts, body: Incoming) -> Result<(Bytes, u64, usize), Fail> {
+/// Basarida `flight`: yanit bitene kadar bu istegin vault girislerini sabitler (SPEC §3.11).
+async fn prepare(st: &Rc<State>, parts: &hyper::http::request::Parts, body: Incoming, flight: &mut Option<Flight>) -> Result<(Bytes, u64, usize), Fail> {
     let raw = Bytes::from(listener::read_body(parts, body, st.cfg.body_gap).await?);
     let n = raw.len();
     let t = Instant::now();
     let mut ces = parts.headers.get_all(CONTENT_ENCODING).iter();
     let ce = match (ces.next(), ces.next()) {
-        (None, _) => None,
-        (Some(v), None) => Some(v.to_str().map_err(|_| decode_fail(DecodeError::Unsupported))?),
-        _ => return Err(decode_fail(DecodeError::Unsupported)),
+        (None, _) => Ok(None),
+        (Some(v), None) => v.to_str().map(Some).map_err(|_| decode_fail(DecodeError::Unsupported)),
+        _ => Err(decode_fail(DecodeError::Unsupported)),
     };
-    let body = decode::decode(raw, ce).map_err(decode_fail)?;
+    let body = match ce.and_then(|ce| decode::decode(raw.clone(), ce).map_err(decode_fail)) {
+        Ok(b) => b,
+        Err(f) => {
+            wipe(raw);
+            return Err(f);
+        }
+    };
+    drop(raw); // duz govdede `body` ile ayni tampon: tek sahip kalir
     if st.cfg.passthrough {
         return Ok((body, 0, n));
     }
     let mut r = st.redactor.borrow_mut();
     let before: u64 = r.stats().masked.iter().sum();
-    let out = match r.redact(&body) {
-        Ok(None) => body,
-        Ok(Some(b)) => Bytes::copy_from_slice(b),
-        Err(e) => return Err(Fail::core(e)),
-    };
+    let res = r.redact(&body).map(|o| o.map(Bytes::copy_from_slice));
+    if res.is_ok() {
+        *flight = Some(r.hold());
+    }
+    r.wipe();
     let masked = r.stats().masked.iter().sum::<u64>() - before;
     drop(r);
+    let out = match res {
+        Ok(None) => body,
+        Ok(Some(b)) => {
+            wipe(body);
+            b
+        }
+        Err(e) => {
+            wipe(body);
+            return Err(Fail::core(e));
+        }
+    };
     st.report.borrow_mut().sample_scan(n, t.elapsed());
     Ok((out, masked, n))
 }
