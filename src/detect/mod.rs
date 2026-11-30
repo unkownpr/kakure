@@ -63,10 +63,51 @@ impl Detector {
     pub fn scan(&self, t: &[u8], out: &mut Vec<Span>, bud: &mut Budget) -> Result<(), Error> {
         self.sec.scan(t, out, bud)?;
         email::scan(t, out, bud)?;
+        drop_open_material(t, out);
         resolve(out);
         drop_placeholder_overlaps(t, out);
         Ok(())
     }
+}
+
+/// SPEC §3.5 acik materyal (ref.py `_open_spans`): `ssh-rsa `/`ssh-ed25519 `/`pk_live_`/`pk_test_` + b64 run, PUBLIC KEY / CERTIFICATE
+/// bloklari. Bunlarla kesisen aday atilir (maskelenmez). Literal yoksa tahsis yok (sicak yol).
+fn drop_open_material(t: &[u8], sp: &mut Vec<Span>) {
+    const RUN: [&[u8]; 4] = [b"ssh-rsa ", b"ssh-ed25519 ", b"pk_live_", b"pk_test_"];
+    const BLK: [(&[u8], &[u8], usize); 2] = [(b"-----BEGIN PUBLIC KEY-----", b"-----END PUBLIC KEY-----", 10 + 10 + 5), (b"-----BEGIN CERTIFICATE-----", b"-----END CERTIFICATE-----", 10 + 11 + 5)];
+    if sp.is_empty() || !(RUN.iter().any(|l| memchr::memmem::find(t, l).is_some()) || BLK.iter().any(|b| memchr::memmem::find(t, b.0).is_some())) {
+        return;
+    }
+    let n = t.len();
+    let mut om: Vec<(usize, usize)> = Vec::new();
+    for lit in RUN {
+        let mut i = memchr::memmem::find(t, lit);
+        while let Some(a) = i {
+            let mut j = a + lit.len();
+            while j < n && (t[j].is_ascii_alphanumeric() || matches!(t[j], b'+' | b'/' | b'=' | b'_')) {
+                j += 1;
+            }
+            om.push((a, j));
+            i = memchr::memmem::find(&t[j..], lit).map(|x| x + j);
+        }
+    }
+    for (begin, end, extra) in BLK {
+        let mut from = 0;
+        while let Some(x) = memchr::memmem::find(&t[from..], begin) {
+            let a = from + x;
+            let j = memchr::memmem::find(&t[a..], end).map_or(n, |y| (a + y + extra).min(n)); // ref: END + 1 bayt (`j + 10 + len(k) + 5`)
+            om.push((a, j));
+            from = j;
+        }
+    }
+    om.sort_unstable();
+    for k in 1..om.len() {
+        om[k].1 = om[k].1.max(om[k - 1].1); // kosan maksimum bitis: kesisim sorgusu O(log)
+    }
+    sp.retain(|s| {
+        let k = om.partition_point(|&(a, _)| a < s.end as usize);
+        !(k > 0 && om[k - 1].1 > s.start as usize)
+    });
 }
 
 /// SPEC §3.9: tam kapsanan dusuk oncelikli atilir; kismi kesisimde BIRLESIM, tip = yuksek oncelikli; esitlikte sabit `rule` sirasi.

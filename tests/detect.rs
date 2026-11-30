@@ -2,6 +2,7 @@
 //! Tespit: kural basina 1 pozitif + 1 negatif, escape esitligi (ham / ensure_ascii / dusmanca kacis), ofset haritasi, fold, birlesim, is butcesi.
 mod common;
 use common::*;
+use kakure::detect::secrets::{JWT_CAP, PEM_CAP, PREFIX_CAP, URL_CAP};
 use kakure::detect::{detect_text, scan::scan_leaf, scan::Scratch, Budget, Detector};
 use kakure::walk::unescape_into;
 use kakure::{Error, Redactor, Type};
@@ -57,12 +58,15 @@ fn secret_rules_negative() {
 
 #[test]
 fn db_url_bearer_and_priority() {
-    let t = "postgres://app:s3cretPw9@db.internal/x";
-    let sp = spans(t);
-    // parola span'i + email adayi ("s3cretPw9@db.internal") kismi kesisir -> birlesim, tip SECRET (SPEC §3.9)
-    assert_eq!(sp.len(), 1);
-    assert_eq!(sp[0].2, Type::Secret);
-    assert_eq!((sp[0].0, sp[0].1), (15, 36));
+    // SPEC §3.9 URL userinfo kurali: userinfo'yu host'tan ayiran `@` email adayi uretmez; noktali ve noktasiz host'ta yalniz parola
+    let (a, b) = ("postgres://app:s3cretPw9@db.internal/x", "postgres://app:s3cretPw9@host.example.io/x");
+    assert_eq!(spans(a), vec![(15, 24, Type::Secret)]);
+    assert_eq!(spans(b), vec![(15, 24, Type::Secret)]);
+    assert_eq!(spans("postgres://app:s3cretPw9@db/x"), spans(a));
+    // parolasiz userinfo / baska sema: email yok; yetki alani disindaki '@' hala email
+    assert_eq!(spans("https://user@host.example.io/x"), vec![]);
+    assert_eq!(spans("see http://a.io/ then bob@corp.io"), vec![(22, 33, Type::Email)]);
+    assert_eq!(spans("ssh://git@corp.io:22/x bob@corp.io"), vec![(23, 34, Type::Email)]);
     let tok = "Zk3pQ9rT5vXw8mLc2dNf7a";
     assert_eq!(spans(&format!("Authorization: Bearer {tok}\n")), vec![(22, 22 + tok.len(), Type::Secret)]);
     // prefix secret + yapisik email: tek birlesik span, tip SECRET
@@ -83,7 +87,7 @@ fn email_rules() {
 #[test]
 fn work_budget_is_enforced() {
     // her olusum run'in sonuna kadar yuruyup entropide dusen kalip: O(n^2) -> 8x butce asilir
-    let evil = "sk-ant-aaaaaaaaaaaaaa".repeat(2000);
+    let evil = "sk-proj-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa".repeat(3000); // entropi tabaninda duser, her olusum 512 B yurur
     assert_eq!(detect_text(evil.as_bytes()).err(), Some(Error::WorkBudget));
     let mut r = Redactor::new(KEY);
     assert_eq!(r.redact(request(&[user_msg(&evil)]).as_bytes()).err(), Some(Error::WorkBudget));
@@ -163,11 +167,11 @@ fn fold_and_offset_map() {
     let det = Detector::new();
     let mut sc = Scratch::default();
     // tam genislik harf ve U+2010 tire: fold sonrasi run uzar; span ham ofsetlerde, deger orijinal (fold'suz) baytlar
-    let body = "x \u{1f600} ghp_\u{ff21}B3dE5gH7jK9mN1pQ3sT5vW7yZ9bD1fH3jL5 tail sk-ant-abcdefghij\u{2010}klmnopqrstuvwxyz \\ud83d\\ude00 a@b.co";
+    let body = "x \u{1f600} ghp_\u{ff21}B3dE5gH7jK9mN1pQ3sT5vW7yZ9bD1fH3jL5 tail sk-ant-api03-abcdefghij\u{2010}klmnopqrstuvwxyz \\ud83d\\ude00 a@b.co";
     let raw = body.as_bytes();
     scan_leaf(&det, raw, true, &mut sc, &mut Budget::new(raw.len())).unwrap();
     let got: Vec<&str> = sc.spans.iter().map(|s| &body[s.start as usize..s.end as usize]).collect();
-    assert_eq!(got, vec!["ghp_\u{ff21}B3dE5gH7jK9mN1pQ3sT5vW7yZ9bD1fH3jL5", "sk-ant-abcdefghij\u{2010}klmnopqrstuvwxyz", "a@b.co"]);
+    assert_eq!(got, vec!["ghp_\u{ff21}B3dE5gH7jK9mN1pQ3sT5vW7yZ9bD1fH3jL5", "sk-ant-api03-abcdefghij\u{2010}klmnopqrstuvwxyz", "a@b.co"]);
     // ayni belge round trip: deger orijinal baytlarla geri gelir
     let b = request(&[user_msg(&body.replace("\\ud83d\\ude00", "\u{1f600}"))]);
     let mut r = Redactor::new(KEY);
@@ -184,4 +188,160 @@ fn existing_placeholder_partial_overlap_is_rejected() {
     let t = "x [[EMAIL_abcdefghij]]@corp.io y";
     let sp = spans(t);
     assert!(sp.iter().all(|s| s.1 <= 2 || s.0 >= 22 || (s.0 <= 2 && s.1 >= 22)), "{sp:?}");
+}
+
+// ---- SPEC §3.4/§3.5 hizalama (m1-detect): 43 onek kurali, cap'ler, userinfo, belge allowlist'i ----
+
+const HEXL: &[u8] = b"0123456789abcdef";
+const UPDIG: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+const AN_DASH: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-";
+const AN_U: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_";
+const AN_SLASH: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+const ID_DOT: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_.";
+const ID_SLASH: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_/";
+
+/// (literal, govde alfabesi, min govde, tam govde (0 = yok)): ref.py PFX'ten ELLE yazildi; tabloyu koddan turetmez.
+const RULES: [(&str, &[u8], usize, usize); 43] = [
+    ("sk-ant-api03-", B64U, 20, 0),
+    ("sk-ant-admin01-", B64U, 20, 0),
+    ("sk-ant-oat01-", B64U, 20, 0),
+    ("sk-proj-", B64U, 20, 0),
+    ("sk-svcacct-", B64U, 20, 0),
+    ("sk-admin-", B64U, 20, 0),
+    ("sk-", ALN, 32, 0),
+    ("ghp_", ALN, 30, 0),
+    ("gho_", ALN, 30, 0),
+    ("ghu_", ALN, 30, 0),
+    ("ghs_", ALN, 30, 0),
+    ("ghr_", ALN, 30, 0),
+    ("github_pat_", AN_U, 20, 0),
+    ("AKIA", UPDIG, 16, 16),
+    ("ASIA", UPDIG, 16, 16),
+    ("ABIA", UPDIG, 16, 16),
+    ("ACCA", UPDIG, 16, 16),
+    ("A3T", UPDIG, 17, 17),
+    ("xoxb-", AN_DASH, 10, 0),
+    ("xoxp-", AN_DASH, 10, 0),
+    ("xoxa-", AN_DASH, 10, 0),
+    ("xoxr-", AN_DASH, 10, 0),
+    ("xoxs-", AN_DASH, 10, 0),
+    ("xapp-", AN_DASH, 10, 0),
+    ("hooks.slack.com/services/", AN_SLASH, 20, 0),
+    ("hooks.slack.com/workflows/", AN_SLASH, 20, 0),
+    ("hooks.slack.com/triggers/", AN_SLASH, 20, 0),
+    ("AIza", B64U, 35, 35),
+    ("glpat-", B64U, 20, 0),
+    ("glrt-", B64U, 20, 0),
+    ("npm_", ALN, 36, 0),
+    ("hf_", ALN, 30, 0),
+    ("sk_live_", ALN, 20, 0),
+    ("rk_live_", ALN, 20, 0),
+    ("sk_test_", ALN, 20, 0),
+    ("rk_test_", ALN, 20, 0),
+    ("whsec_", ALN, 20, 0),
+    ("sq0atp-", B64U, 22, 0),
+    ("SG.", ID_DOT, 60, 0),
+    ("dop_v1_", HEXL, 64, 64),
+    ("shpat_", HEXL, 32, 32),
+    ("pypi-AgEIcHlwaS5vcmc", B64U, 50, 0),
+    ("discord.com/api/webhooks/", ID_SLASH, 40, 0),
+];
+
+#[test]
+fn every_prefix_rule_has_positive_and_negative() {
+    for (k, &(lit, alpha, min, exact)) in RULES.iter().enumerate() {
+        let mut rng = Rng::new(100 + k as u64);
+        let blen = if exact > 0 { exact } else { min + 6 };
+        let body = pick(&mut rng, alpha, blen);
+        let t = format!("x {lit}{body} end");
+        assert_eq!(spans(&t), vec![(2, 2 + lit.len() + blen, Type::Secret)], "pozitif: {lit}");
+        let short = pick(&mut rng, alpha, min - 1);
+        assert_eq!(spans(&format!("x {lit}{short} end")), vec![], "negatif (min alti): {lit}");
+        if exact > 0 {
+            let long = pick(&mut rng, alpha, exact + 1);
+            assert_eq!(spans(&format!("x {lit}{long} end")), vec![], "negatif (tam uzunluk asimi): {lit}");
+        }
+        if lit.len() < 6 {
+            assert_eq!(spans(&format!("x{lit}{body} end")), vec![], "negatif (kisa onek sol sinir): {lit}");
+        } else {
+            assert_eq!(spans(&format!("x{lit}{body} end")).len(), 1, "uzun onekte sol sinir yok: {lit}");
+        }
+    }
+    assert_eq!(RULES.len(), 43);
+}
+
+#[test]
+fn walk_caps_are_enforced() {
+    assert_eq!((PREFIX_CAP, URL_CAP, JWT_CAP, PEM_CAP), (512, 256, 8192, 16384));
+    let mut rng = Rng::new(200);
+    // onek: govde 512'de kesilir (ref.py ile ayni: kesik span, span yok degil); tam uzunluklu kuralda cap asimi = span yok
+    let body = pick(&mut rng, ALN, 600);
+    assert_eq!(spans(&format!("ghp_{body}")), vec![(0, 4 + PREFIX_CAP, Type::Secret)]);
+    assert_eq!(spans(&format!("AKIA{}", pick(&mut rng, UPDIG, 600))), vec![]);
+    assert_eq!(spans(&format!("Bearer {}1", pick(&mut rng, ALN, 600))), vec![(7, 7 + PREFIX_CAP, Type::Secret)]);
+    // DB-URL: yetki alani 256 B; '@' cap'in icindeyse parola maskelenir, disindaysa span yok
+    let pw = |n| pick(&mut Rng::new(201), ALN, n);
+    let url = |n| format!("postgres://u:{}@h/x", pw(n));
+    assert_eq!(spans(&url(URL_CAP - 3)), vec![(13, 13 + URL_CAP - 3, Type::Secret)]); // '@' = yetki alani indeksi 255
+    assert_eq!(spans(&url(URL_CAP - 2)), vec![]); // '@' = indeks 256
+    assert_eq!(spans(&url(300)), vec![]);
+    // JWT: run 8 KB'ta kesilir (ref.py ile ayni)
+    let h = b64url(br#"{"alg":"HS256","typ":"JWT"}"#);
+    let jwt = |n| format!("{h}.{}.{}", b64url(br#"{"sub":"1234567890"}"#), pick(&mut Rng::new(202), B64U, n));
+    let ok = format!("t {}", jwt(100));
+    assert_eq!(spans(&ok).len(), 1);
+    let long = format!("t {}", jwt(JWT_CAP + 900));
+    assert_eq!(spans(&long), vec![(2, 2 + JWT_CAP, Type::Secret)]);
+    // PEM: END <= 16 KB
+    let pem = |n| format!("-----BEGIN RSA PRIVATE KEY-----{}-----END RSA PRIVATE KEY-----", "A".repeat(n));
+    assert_eq!(spans(&pem(9000)).len(), 1);
+    assert_eq!(spans(&pem(PEM_CAP + 1000)), vec![]);
+}
+
+#[test]
+fn prefix_success_advances_cursor_and_spends_budget() {
+    // basarili eslesme cursor'i govdenin sonuna tasir (SPEC §3.5, ref.py `find(lit, j)`): govde `ghp` ile biter ve run'a katilir (`_` alfabe disi);
+    // run icinde baslayan ikinci `ghp_` atlanir -> tek span (0, 47)
+    let b = pick(&mut Rng::new(300), ALN, 40);
+    assert_eq!(spans(&format!("ghp_{b}ghp_{b}")), vec![(0, 47, Type::Secret)]);
+    // her yeni yuruyus butceden harcanir: kucuk butce asilinca WorkBudget
+    let det = Detector::new();
+    let mut out = Vec::new();
+    let mut bud = Budget::new(0); // 4096 taban
+    let evil = "sk-proj-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa".repeat(40);
+    assert_eq!(det.scan(evil.as_bytes(), &mut out, &mut bud).err(), Some(Error::WorkBudget));
+}
+
+#[test]
+fn documented_values_are_allowlisted_by_exact_match() {
+    let mut rng = Rng::new(400);
+    let aws = "AKIAIOSFODNN7EXAMPLE";
+    let jwt_io = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c";
+    let gh = format!("ghp_{}", pick(&mut rng, ALN, 36));
+    let b = pick(&mut rng, ALN, 24);
+    let neg = [
+        format!("AWS {aws}"),
+        "AWS ASIAIOSFODNN7EXAMPLE".to_string(),
+        format!("jwt {jwt_io}"),
+        "a@example.com a@example.org a@example.net x@foo.test x@foo.example x@foo.invalid x@foo.localhost".to_string(),
+        "noreply@corp.io no-reply@corp.io git@corp.io 123+bot@users.noreply.github.com".to_string(),
+        format!("key=pk_live_{b} pk_test_{b}"),
+        format!("ssh-rsa AAAAB3NzaC1yc2E{gh} ali"),
+        format!("ssh-ed25519 AAAAC3NzaC1lZDI1NTE5{gh} ali"),
+        format!("ssh-rsa {gh}"), // aday acik-materyal run'inin icinde
+        format!("-----BEGIN PUBLIC KEY-----\n{gh}\n-----END PUBLIC KEY-----"),
+        format!("-----BEGIN CERTIFICATE-----\n{gh}\n-----END CERTIFICATE-----"),
+    ];
+    for t in &neg {
+        assert_eq!(spans(t), vec![], "maskelenmemeli: {t}");
+    }
+    // tam eslesme: belge degeri degil -> maskelenir; sk_test_/rk_test_ maskelenir; alt alan maskelenir; acik materyal disindaki aday maskelenir
+    assert_eq!(spans("AKIAIOSFODNN7EXAMPLF").len(), 1);
+    assert_eq!(spans(&format!("{jwt_io}AA")).len(), 1);
+    assert_eq!(spans(&format!("sk_test_{b}")).len(), 1);
+    assert_eq!(spans(&format!("rk_test_{b}")).len(), 1);
+    assert_eq!(spans("a@sub.example.org"), vec![(0, 17, Type::Email)]);
+    assert_eq!(spans("ali@corp.io"), vec![(0, 11, Type::Email)]);
+    assert_eq!(spans("ssh-rsa AAAA ali@corp.io"), vec![(13, 24, Type::Email)]);
+    assert_eq!(spans(&format!("-----BEGIN PUBLIC KEY-----\nMFww\n-----END PUBLIC KEY-----\n{gh}")).len(), 1);
 }

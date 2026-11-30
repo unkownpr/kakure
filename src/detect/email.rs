@@ -2,7 +2,7 @@
 //! Email adaylari (SPEC §3.4 `memchr('@')`, §3.5 belge degerleri). Semantik ref.py `_cands` email dongusu + SPEC allowlist.
 use super::{Budget, Span, P_EMAIL};
 use crate::{error::Error, vault::Type};
-use memchr::memchr_iter;
+use memchr::{memchr_iter, memmem};
 
 const fn tbl(extra: &[u8]) -> [bool; 256] {
     let mut t = [false; 256];
@@ -36,7 +36,28 @@ fn documented(local: &[u8], dom: &[u8]) -> bool {
 
 pub fn scan(t: &[u8], out: &mut Vec<Span>, bud: &mut Budget) -> Result<(), Error> {
     let n = t.len();
+    // SPEC §3.9 URL userinfo kurali: `scheme://` yetki alaninda userinfo'yu host'tan ayiran (SON) `@` email adayi uretmez.
+    // `://` olusumlari ve '@'lar soldan saga tek gecis (lineer): (ucur = `://` arama cursor'i, aend = guncel yetki alani sonu, at = onun son '@'i).
+    let (mut ucur, mut aend, mut at) = (0usize, 0usize, usize::MAX);
     for p in memchr_iter(b'@', t) {
+        while aend <= p && ucur < n {
+            match memmem::find(&t[ucur..], b"://") {
+                None => {
+                    ucur = n;
+                    break;
+                }
+                Some(x) => {
+                    let a0 = ucur + x + 3;
+                    aend = super::secrets::authority_end(t, a0);
+                    bud.spend(aend - a0 + 1)?;
+                    at = t[a0..aend].iter().rposition(|&c| c == b'@').map_or(usize::MAX, |r| a0 + r);
+                    ucur = a0;
+                }
+            }
+        }
+        if p == at {
+            continue;
+        }
         let mut a = p;
         while a > 0 && LOC[t[a - 1] as usize] {
             a -= 1;

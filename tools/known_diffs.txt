@@ -1,8 +1,9 @@
 # Bilinen farklar: "<belge indeksi>\t<gerekce>" (SEED/N tools/diff_ref.sh icinde sabit). Her satir gerekcelidir; bos gerekce reddedilir.
-# REF HATASI satirlari: ref.py SPEC'e uymuyor, Rust SPEC'e uyuyor (ref'e dokunulmaz).
+# Belge satiri yok: corpus'ta (seed 20261201 n 6000; seed 3 n 20000) fark 0, bilinen fark 0 (m1-detect hizalamasindan sonra olculdu).
 #
-# Corpus'ta (seed 20261201 n 6000; seed 3 n 20000) fark 0: asagidakiler corpus'ta gorulmeyen, kodla/ref.selftest ile bilinen ref<->SPEC sapmalaridir.
-# REF HATASI (ref.py SPEC'e uymuyor; Rust SPEC'e uyuyor; ref'e dokunulmadi):
-#  - SPEC §3.5 belge degerleri maskelenmez: ref.selftest `ty("AWS AKIAIOSFODNN7EXAMPLE x") == ["SECRET_PREFIXED"]` bekler; Rust AKIAIOSFODNN7EXAMPLE ve jwt.io ornegini maskelemez (tests/detect.rs secret_rules_negative).
-#  - SPEC §3.9 kismi kesisimde BIRLESIM: ref `resolve` dusuk oncelikliyi atar. Ornek `postgres://app:s3cretPw9@db.internal/x`: ref = yalniz parola span'i; Rust = `s3cretPw9@db.internal` birlesimi, tip SECRET (tests/detect.rs db_url_bearer_and_priority).
-# Rust'in ref'ten bilerek ayrildigi diger yerler (VARSAYIM, REF HATASI degil): ref disi ~15 ek prefix kurali; JWT <= 8 KB, DB-URL yetki alani <= 256 B, PEM <= 16 KB cap'leri; validator is butcesi (8 x govde); SPEC §3.5 email belge degerleri.
+# Eski "REF HATASI" maddeleri kapandi: belge degerleri allowlist'i (ref ALLOW ile ayni) ve prefix tablosu (ref PFX 43 kural) hizalandi.
+# Kalan, corpus'ta gorulmeyen tek ref<->SPEC sapmasi (ref'e dokunulmaz; Rust SPEC'e uyar):
+#  - SPEC §3.9 URL userinfo kurali: ref._email_spans `scheme://user:pw@host.example.io` icindeki `pw@host.example.io`'yu email sayar ve birlesim host'u da
+#    maskeler (ref.detect = [(15, 40)]); noktasiz host'ta yalniz parola (15, 36). Rust: iki durumda da yalniz parola (tests/detect.rs db_url_bearer_and_priority).
+# Rust'in ref'ten bilerek ayrildigi diger yerler (VARSAYIM): PEM `-----END`'ten sonraki `-----` aramasi 16 KB cap'iyle sinirli (ref sinirsiz: O(n^2) onlemi);
+# validator is butcesi (8 x govde + 4 KB taban); ref'in base64-literal (B64) taramasi M2.
