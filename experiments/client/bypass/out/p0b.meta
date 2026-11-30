@@ -1,0 +1,4 @@
+exit_code=0
+flags=--permission-mode bypassPermissions
+marker=MARKER_P0B EXISTS
+cwd_files=MARKER_P0B 

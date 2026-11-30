@@ -7,3 +7,4 @@ infer davlan-distil rdev: 6834 texts in 139 s, loadavg 8.04
 infer davlan-distil test: 7400 texts in 261 s, loadavg 8.50
 infer davlan-distil rtest: 12926 texts in 467 s, loadavg 11.27
 infer wikineural dev: 5200 texts in 624 s, loadavg 15.43
+infer wikineural rdev: 6834 texts in 519 s, loadavg 14.96

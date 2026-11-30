@@ -63,7 +63,7 @@ class Model:
                 seg = inner[w:w + WINDOW]
                 if seg: items.append((ti, w, head, [enc.ids[i] for i in seg], tail))
         order = sorted(range(len(items)), key=lambda i: len(items[i][3]))
-        if self.batch1: batch = 1
+        if self.batch1 or os.environ.get("K2_BATCH1"): batch = 1  # K2_BATCH1=1: one window per run (what a sidecar would do; keeps the ORT arena small)
         for b in range(0, len(order), batch):
             chunk = [items[i] for i in order[b:b + batch]]; L = max(len(h) + len(x) + len(t) for _, _, h, x, t in chunk)
             ids = np.full((len(chunk), L), self.pad, dtype=np.int64); att = np.zeros_like(ids)
@@ -184,13 +184,14 @@ def score(recs, preds):
             gp = [g for g in r["spans"] if g[2] == "PERSON"]; ga = [g for g in r["spans"] if g[2] == "ADDRESS"]
             c["n_pred"] += len(pp); c["tp_pred"] += sum(any(ov(x, g) for g in gp) for x in pp)
             c["n_gold"] += len(gp); c["tp_gold"] += sum(any(ov(x, g) for x in pp) for g in gp)
+            c["ex"] += sum(any(x[0] == g[0] and x[1] == g[1] for x in pp) for g in gp)  # strict (exact-boundary) matches
             for g in gp: c["g:" + r["carrier"]] += 1; c["hit:" + r["carrier"]] += any(ov(x, g) for x in pp)
             c["a_gold"] += len(ga); c["a_hit"] += sum(any(ov(x, g) for x in ap) for g in ga)
             c["a_cov"] += sum(sum(any(x[0] <= i < x[1] for x in ap) for i in range(g[0], g[1])) / (g[1] - g[0]) for g in ga)
             if r["kind"] == "neg": c["neg"] += 1; c["neg_fp"] += len(pp)
             if r["kind"] == "code": c["code"] += 1; c["code_person"] += len(pp); c["code_addr"] += len(ap)
         p = c["tp_pred"] / c["n_pred"] if c["n_pred"] else 0.0; r_ = c["tp_gold"] / c["n_gold"] if c["n_gold"] else 0.0
-        out[loc] = dict(p=p, r=r_, f1=2 * p * r_ / (p + r_) if p + r_ else 0.0, addr_r=c["a_hit"] / c["a_gold"] if c["a_gold"] else None,
+        out[loc] = dict(p=p, r=r_, f1=2 * p * r_ / (p + r_) if p + r_ else 0.0, exact_f1=2 * c["ex"] / (c["n_pred"] + c["n_gold"]) if c["n_pred"] + c["n_gold"] else 0.0, addr_r=c["a_hit"] / c["a_gold"] if c["a_gold"] else None,
                         addr_cov=c["a_cov"] / c["a_gold"] if c["a_gold"] else None, counts=dict(c))
     return out
 
@@ -209,6 +210,8 @@ def tune(model, route):
     fam = model_fam(model); best = None
     flags = [dict(code_filter=False, stoplist=False, shape=False, rules=False)] if route == "R1" else \
             [dict(code_filter=True, stoplist=st, shape=sh, rules=True, stop_mixed=(route == "R2m")) for st in (False, True) for sh in (False, True)]  # R2m = R2 + mixed-script stoplist match
+    if os.environ.get("TUNE_FIX"):  # e.g. TUNE_FIX="stoplist=1,shape=0": keep filter flags already chosen on dev for a sibling checkpoint, re-tune aggregation + thresholds only
+        fix = {k: v == "1" for k, v in (x.split("=") for x in os.environ["TUNE_FIX"].split(","))}; flags = [f for f in flags if all(f[k] == v for k, v in fix.items())]
     for fl in flags:
         for agg in ("mean", "max", "first"):
             for t_tok in (None, 0.2, 0.35, 0.5):
@@ -248,6 +251,7 @@ def row(res):
     for l in LOCS:
         s, r = res["synth"][l], res["real"][l]; a2 = res.get("synth_addr_loc", {}).get(l, {})
         print(f"| {l} | {f(s)} | {f(r)} | {s['addr_r']:.2f} ({s['addr_cov']:.2f}) | " + (f"{a2['addr_r']:.2f} ({a2['addr_cov']:.2f})" if a2 else "-") + f" | {s['counts'].get('neg_fp',0)}/{s['counts'].get('neg',0)} |")
+    print("exact-boundary F1 synth/real: " + ", ".join(f"{l} {res['synth'][l].get('exact_f1', 0):.2f}/{res['real'][l].get('exact_f1', 0):.2f}" for l in LOCS))
     c = res["synth"]["CODE"]["counts"]; ok_s = all(res["synth"][l]["p"] >= .9 and res["synth"][l]["r"] >= .9 for l in LOCS); ok_r = all(res["real"][l]["p"] >= .9 and res["real"][l]["r"] >= .9 for l in LOCS)
     print(f"code lines: PERSON spans {c.get('code_person',0)}, ADDRESS spans {c.get('code_addr',0)} on {c.get('code',0)} lines | synth P>=0.90 & R>=0.90 all locales: {ok_s} | real: {ok_r} | real F1>=0.85 all: {all(res['real'][l]['f1'] >= .85 for l in LOCS)}")
 
@@ -271,7 +275,7 @@ def lat(model, route=None):
         q = lambda xs, p: xs[min(len(xs) - 1, int(len(xs) * p))]
         res["lat"][name] = dict(n=len(texts), min_of_reps_p50=q(best, .5), min_of_reps_p95=q(best, .95), median_of_reps_p50=q(med, .5), median_of_reps_p95=q(med, .95), loadavg_start=la, loadavg_end=loadavg())
         print(model, name, res["lat"][name], flush=True)
-    res.update(rss_end_mb=status("VmRSS"), rss_peak_mb=status("VmHWM"), loadavg_first=la0)
+    res.update(rss_end_mb=status("VmRSS"), rss_peak_mb=status("VmHWM"), loadavg_first=la0, batch1=bool(m.batch1 or os.environ.get("K2_BATCH1")))
     json.dump(res, open(f"{HERE}/results/{model}.lat.json", "w"), indent=1); print(json.dumps({k: v for k, v in res.items() if k != "lat"}))
 
 def report():
@@ -284,6 +288,7 @@ def report():
         print(f"| {r['model']} | {r['disk_mb']['onnx']:.1f} | {r['disk_mb']['tok']:.1f} | {r['rss_loaded_mb']:.0f} / {r['rss_peak_mb']:.0f} | {r['load_ms']:.0f} | {g(s,'min_of_reps')} (n={s['n']}) | {g(s,'median_of_reps')} | {g(l,'min_of_reps')} (n={l['n']}) | {g(l,'median_of_reps')} | {s['loadavg_start']}-{l['loadavg_end']} |")
 
 def errors(model, route, name, n=5):
+    n = int(n)
     """FP / FN examples per locale. Run only after every config is frozen (looking at test errors forbids further tuning)."""
     cfg = json.load(open(f"{HERE}/configs/{model}.{route}.json"))["cfg"]; fam = model_fam(model); recs, cands = run_set(model, name, cfg, fam); import random
     for loc in LOCS:
@@ -294,6 +299,14 @@ def errors(model, route, name, n=5):
             fp += [(r["text"][x[0]:x[1]], r["text"][:110]) for x in p if not any(ov(x, y) for y in g)]; fn += [(r["text"][y[0]:y[1]], r["text"][:110]) for y in g if not any(ov(x, y) for x in p)]
         R = random.Random(loc); R.shuffle(fp); R.shuffle(fn)
         print(f"\n{loc} {name}: FP {len(fp)}, FN {len(fn)}"); [print("  FP", json.dumps(x, ensure_ascii=False)) for x in fp[:n]]; [print("  FN", json.dumps(x, ensure_ascii=False)) for x in fn[:n]]
+
+def sweep(model, route):
+    """DEV-only threshold curves per script (synthetic dev P/R, real dev P/R) for the frozen flags of a config."""
+    cfg = json.load(open(f"{HERE}/configs/{model}.{route}.json"))["cfg"]; fam = model_fam(model); dv, rd = run_set(model, "dev", cfg, fam), run_set(model, "rdev", cfg, fam)
+    for sc, locs in SCRIPT_LOCS.items():
+        for t in GRID:
+            c = json.loads(json.dumps(cfg)); c["thr"][sc] = t; a = score(dv[0], [finalize(x, c) for x in dv[1]]); b = score(rd[0], [finalize(x, c) for x in rd[1]])
+            print(sc, t, " ".join(f"{l} synth P{a[l]['p']:.3f} R{a[l]['r']:.3f} | real P{b[l]['p']:.3f} R{b[l]['r']:.3f}" for l in locs), flush=True)
 
 def selfcheck():
     assert is_code("lodash==1.2.3 --hash=sha256:" + "ab" * 32) and is_code("request_id=ac4fd053-e95f-e12d-385c-aa7887999718 trace=6ad118e2-0989-2192-ebe7-e3b04542ca93")
@@ -314,3 +327,4 @@ if __name__ == "__main__":
     elif cmd == "lat": lat(*a)
     elif cmd == "report": report()
     elif cmd == "errors": errors(*a)
+    elif cmd == "sweep": sweep(*a)

@@ -536,6 +536,194 @@ def leaf_negatives(seed, n):
         out.append({"key": rng.choice(CTX_BENIGN_KEYS if c else BENIGN_NAMES), "value": rng.choice(vals)(), "ctx": c})
     return out
 
+# ================================================================ tur-11 eklemeleri (yeni alanlar; eski uretecler ve seed'li ciktilari DEGISMEZ)
+# ---- genisletilmis ad havuzlari (>= 150'ser): eski 74/80 havuzun ust kumesi
+_SVC = ("GITHUB", "GITLAB", "BITBUCKET", "SLACK", "STRIPE", "TWILIO", "SENDGRID", "MAILGUN", "AWS", "GCP", "AZURE", "DATADOG", "SENTRY", "NPM", "PYPI", "DOCKERHUB", "HEROKU", "NETLIFY",
+        "VERCEL", "CLOUDFLARE", "OPENAI", "ANTHROPIC", "HUGGINGFACE", "PAGERDUTY", "JIRA", "NOTION", "LINEAR", "FIGMA", "DISCORD", "TELEGRAM", "TWITTER", "FACEBOOK", "SHOPIFY", "PAYPAL",
+        "SQUARE", "ALGOLIA", "MAPBOX", "FIREBASE", "SUPABASE", "MONGODB", "REDIS", "POSTGRES", "RABBITMQ", "KAFKA", "VAULT", "CONSUL", "TERRAFORM", "JENKINS", "CIRCLECI", "TRAVIS")
+SECRET_NAMES2 = SECRET_NAMES + tuple(n for i, s in enumerate(_SVC) for n in (f"{s}_TOKEN", f"{s}_API_KEY", f"{s}_SECRET" if i % 2 else f"{s}_PASSWORD")) + (
+    "SECRET_KEY_BASE", "RAILS_MASTER_KEY", "DJANGO_SECRET_KEY", "FLASK_SECRET_KEY", "NEXTAUTH_SECRET", "SUPABASE_SERVICE_ROLE_KEY", "AWS_SESSION_TOKEN", "kubeconfig_token", "ssh_passphrase",
+    "gpg_passphrase", "keystore_password", "truststore_password", "oauth_client_secret", "webhook_signing_secret", "cookie_secret", "githubToken", "slackBotToken", "stripeSecretKey", "sendgridApiKey",
+    "x-auth-token", "x-access-token", "X-Api-Key", "proxy_password", "ftp_password", "imap_password", "bind_password", "vpn_psk", "wifi_password", "rootPassword", "adminPassword", "userPassword")
+BENIGN_NAMES2 = BENIGN_NAMES + (
+    "PRIMARY_KEY", "FOREIGN_KEY", "NEXT_PAGE_TOKEN", "CONTINUATION_TOKEN", "PAGINATION_TOKEN", "SYNC_TOKEN", "RESUME_TOKEN", "CURSOR_TOKEN", "IDEMPOTENCY_KEY", "PARTITION_KEY", "SORT_KEY",
+    "SHARD_KEY", "CACHE_KEY", "S3_KEY", "OBJECT_KEY", "ROUTE_KEY", "DEDUP_KEY", "LOCK_KEY", "GROUP_KEY", "KEYSPACE", "DEFAULT_TOKEN_TTL", "TOKEN_URL", "TOKEN_ENDPOINT", "AUTH_TOKEN_URL",
+    "AUTH_TOKEN_TYPE", "ACCESS_TOKEN_URL", "ACCESS_TOKEN_EXPIRY", "ACCESS_TOKEN_TTL", "API_KEY_NAME", "API_KEY_PREFIX", "API_KEY_ID", "PRIVATE_KEY_PATH", "PRIVATE_KEY_ID", "PRIVATE_KEY_FILE",
+    "PRIVATE_KEY_ALGORITHM", "SECRET_ARN", "SECRET_VERSION", "SECRET_STORE", "SECRETS_DIR", "SECRET_MOUNT_PATH", "PASSWORD_MIN_LENGTH", "PASSWORD_REGEX", "PASSWORD_RESET_TOKEN_TTL",
+    "PASSWORD_HASH_ALGORITHM", "PASSWORD_SALT_ROUNDS", "PASSWORD_EXPIRY_DAYS", "PASSWD_FILE", "PWD_MAX_AGE", "CREDENTIAL_ID", "CREDENTIALS_FILE", "CREDENTIALS_DIR", "CREDENTIAL_TYPE",
+    "BYPASS_KEY_NAME", "TOKENIZER_NAME", "MAX_TOKENS", "TOKEN_COUNT", "KEYBOARD_LAYOUT", "AUTHORIZATION_URL", "AUTH_MODE", "OAUTH_REDIRECT_URI", "PASS_THROUGH", "COMPASS_API_URL",
+    "PASSENGER_COUNT", "SECRETARY_NAME", "PRIVATE_NETWORK", "PRIVATE_SUBNET_ID", "DEBUG", "LOG_LEVEL", "PORT", "HOST", "DATABASE_URL", "REGION", "TIMEOUT_SECONDS", "NODE_ENV",
+    "continuationToken", "idempotencyKey", "cacheKey", "partitionKey", "s3Key", "objectKey", "routingKey", "dedupKey", "apiKeyHeader", "apiKeyName", "privateKeyPath", "privateKeyId",
+    "secretName", "secretArn", "passwordPolicy", "passwordMinLength", "passwordHashAlgorithm", "credentialsFile", "credentialId", "authTokenType")
+assert len(BENIGN_NAMES2) >= 150 and len(SECRET_NAMES2) >= 150 and len(set(BENIGN_NAMES2)) == len(BENIGN_NAMES2) and not set(BENIGN_NAMES2) & set(SECRET_NAMES2)
+
+# ---- tum onek kurallari icin sekil tablosu (research/02 §3'ten ayri yazildi): (etiket, onek, alfabe, govde uzunlugu | (parcalar...))
+_AZ2 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"; _LC = string.ascii_lowercase + DIG
+PFX_GEN = ([("sk-ant-api03-", "sk-ant-api03-", B64U, 93), ("sk-ant-admin01-", "sk-ant-admin01-", B64U, 93), ("sk-ant-oat01-", "sk-ant-oat01-", B64U, 80),
+            ("sk-proj-", "sk-proj-", ALN, 74), ("sk-svcacct-", "sk-svcacct-", ALN, 74), ("sk-admin-", "sk-admin-", ALN, 74), ("sk-", "sk-", ALN, 48)] +
+           [(p, p, ALN, 36) for p in ("ghp_", "gho_", "ghu_", "ghs_", "ghr_")] + [("github_pat_", "github_pat_", ALN + "_", 82)] +
+           [(p, p, _AZ2, 16) for p in ("AKIA", "ASIA", "ABIA", "ACCA")] + [("A3T", "A3T", UP + DIG, 1), ("xoxb-", "xoxb-", DIG, 12), ("xoxp-", "xoxp-", DIG, 12), ("xoxa-", "xoxa-", DIG, 12),
+            ("xoxr-", "xoxr-", DIG, 12), ("xoxs-", "xoxs-", DIG, 12), ("xapp-", "xapp-", DIG, 12)] +
+           [("hooks.slack.com/" + k + "/", "hooks.slack.com/" + k + "/", ALN, 43) for k in ("services", "workflows", "triggers")] +
+           [("AIza", "AIza", B64U, 35), ("glpat-", "glpat-", B64U, 20), ("glrt-", "glrt-", B64U, 20), ("npm_", "npm_", _LC, 36), ("hf_", "hf_", string.ascii_letters, 34)] +
+           [(p, p, ALN, 24) for p in ("sk_live_", "rk_live_", "sk_test_", "rk_test_")] + [("whsec_", "whsec_", ALN, 32), ("sq0atp-", "sq0atp-", B64U, 22), ("SG.", "SG.", B64U, 66),
+            ("dop_v1_", "dop_v1_", HEX, 64), ("shpat_", "shpat_", HEX, 32), ("pypi-AgEIcHlwaS5vcmc", "pypi-AgEIcHlwaS5vcmc", B64U, 120), ("discord.com/api/webhooks/", "discord.com/api/webhooks/", B64U, 80)])
+
+def pfx_value(rng, i):  # i-nci kural icin rastgele deger
+    lab, pre, al, ln = PFX_GEN[i]
+    if lab == "A3T": return pre + rng.choice(UP + DIG) + _pick(rng, _AZ2, 16)
+    if lab.startswith("xox") or lab == "xapp-": return pre + _pick(rng, DIG, rng.randint(10, 13)) + "-" + _pick(rng, DIG, rng.randint(10, 13)) + "-" + _pick(rng, ALN, 24)
+    if lab == "SG.": return pre + _pick(rng, B64U, 22) + "." + _pick(rng, B64U, 43)
+    if lab.startswith("hooks.slack.com/services"): return pre + "T" + _pick(rng, UP + DIG, 8) + "/B" + _pick(rng, UP + DIG, 8) + "/" + _pick(rng, ALN, 24)
+    if lab.startswith("discord"): return pre + _pick(rng, DIG, 18) + "/" + _pick(rng, B64U, 68)
+    return pre + _pick(rng, al, ln)
+
+def prefix_docs(seed, per_rule):  # [(etiket, metin, deger)]: her kural, 4 tasiyici (duz, env, json, kod)
+    rng, out = random.Random(seed), []
+    for i, (lab, *_r) in enumerate(PFX_GEN):
+        for k in range(per_rule):
+            v = pfx_value(rng, i); w = rng.choice(("deploy", "ci", "worker", "app"))
+            t = (f"{w} uses {v} today", f"export {w.upper()}_CRED={v}", f'{{"{w}": "{v}", "n": {rng.randint(1, 99)}}}', f'const {w} = "{v}";')[k % 4]
+            out.append((lab, t, v))
+    return out
+
+def prefix_short(seed, per_rule):  # kisa govde (reddedilmeli): [(etiket, metin)]
+    rng = random.Random(seed)
+    return [(lab, "see " + PFX_GEN[i][1] + _pick(rng, PFX_GEN[i][2], 5) + " here") for i, (lab, *_r) in enumerate(PFX_GEN) for _ in range(per_rule)]
+
+# ---- base64 sarmali secret (Basic / token= / ham); hizalama 0/1/2 bayt on ek
+B64_RULES = ("sk-ant-api03-", "ghp_", "github_pat_", "AKIA", "xoxb-")
+def b64_cases(seed, per):  # [(etiket, metin, hizalama)]; metin icindeki b64 run'in icinde secret'in base64'u vardir
+    rng, out = random.Random(seed), []
+    for lab in B64_RULES:
+        i = [p[0] for p in PFX_GEN].index(lab)
+        for k in range(per):
+            v = pfx_value(rng, i); pre = ("abc:", "ab:", "a:")[k % 3]  # 4,3,2 bayt on ek: hizalama 1,0,2
+            raw = base64.b64encode((pre + v).encode()).decode()
+            out.append((lab, (f"Authorization: Basic {raw}", f"token={raw}", f'{{"auth": "{raw}"}}')[k % 3], (len(pre)) % 3))
+    return out
+
+def b64_neg(seed, n):  # secret icermeyen base64 run'lari (maskelenmemeli)
+    rng = random.Random(seed)
+    return [f"data={base64.b64encode(rng.randbytes(rng.randint(30, 90))).decode()}" for _ in range(n)]
+
+# ---- SSN
+def ssn_value(rng):
+    while True:
+        a = rng.randint(1, 899)
+        if a != 666: break
+    return f"{a:03d}-{rng.randint(1, 99):02d}-{rng.randint(1, 9999):04d}"
+
+def ssn_docs(seed, n, ctx):  # [(metin, a, b)]; ctx=False: baglam kelimesi yok
+    rng, out = random.Random(seed), []
+    for _ in range(n):
+        v = ssn_value(rng); pre = (rng.choice(("ssn: ", "SSN ", "social security number ")) if ctx else rng.choice(("ref: ", "order ", "code ")))
+        out.append((pre + v + rng.choice((" ok", ".", "")), len(pre), len(pre) + len(v)))
+    return out
+
+def ssn_invalid(seed, n):  # area 000/666/9xx, group 00, serial 0000 + baglam kelimesi: maskelenmemeli
+    rng, out = random.Random(seed), []
+    for _ in range(n):
+        k = rng.randrange(5); a, g, s = rng.randint(1, 899), rng.randint(1, 99), rng.randint(1, 9999)
+        if k == 0: a = 0
+        elif k == 1: a = 666
+        elif k == 2: a = rng.randint(900, 999)
+        elif k == 3: g = 0
+        else: s = 0
+        out.append(f"ssn: {a:03d}-{g:02d}-{s:04d}")
+    return out
+
+# ---- URL yolundaki kimlik (SPEC §3.5 base64 run >= 24 olcumu)
+def url_path_docs(seed, n):  # [(metin, deger, tur)]; deger URL yolunda '/' ile cevrili (run >= 24 olusur)
+    rng, out = random.Random(seed), []
+    for _ in range(n):
+        ty = rng.choice(("TCKN", "CREDIT_CARD", "DE_STEUER_ID")); v = VALID[ty](rng).replace(" ", "")
+        out.append((f"GET /api/v1/customers/{v}/profile HTTP/1.1", v, ty))
+    return out
+
+# ---- terms: cok kelimeli sozluk-kelimesi terimleri + dogal bigram'lar
+MW_TERMS = ("Will Mark", "May Hope", "Will Grace", "Bill May", "Art Will", "Mark May")
+_MW = ("We will mark the date.", "You may hope so.", "It will grace the stage.", "The bill may pass.", "The art will last.", "The mark may fade.", "Will mark be there?", "We may hope for rain.",
+       "Prices will mark a record.", "That will grace the cover.", "Each bill may change.", "The mark may stay.", "Plain text about the deploy.", "Please check the queue.", "Hope will grace us.")
+def collision_multi(seed, kb):
+    rng, out, size = random.Random(seed), [], 0
+    while size < kb * 1024:
+        s = rng.choice(_MW) + "\n"; out.append(s); size += len(s.encode())
+    return "".join(out)
+
+# ---- Anthropic Messages gövdesi uretici (SPEC §3.2 tablosu; walker + redact_request olcumu)
+_SYS = ("You are an agent working in a repository. Follow the user's instructions carefully, use tools when needed and keep answers short. " * 3)
+_TOOLS = [{"name": n, "description": d, "input_schema": {"type": "object", "properties": {p: {"type": "string", "description": pd}}, "required": [p]}}
+          for n, d, p, pd in (("Bash", "Run a shell command in the project directory.", "command", "The command to run."), ("Read", "Read a file from disk.", "file_path", "Absolute path."),
+                              ("Edit", "Edit a file by exact string replacement.", "file_path", "Path to edit."), ("Grep", "Search file contents.", "pattern", "Search pattern."),
+                              ("WebFetch", "Fetch a URL.", "url", "URL to fetch."))]
+_VT = ("TCKN", "DE_STEUER_ID", "CREDIT_CARD", "IBAN", "EMAIL", "SECRET_PREFIXED", "ES_DNI", "SECRET_ASSIGNED", "TR_VKN", "JP_MY_NUMBER", "IN_AADHAAR", "KR_RRN")
+
+def anthropic_session(seed, turns=4):
+    """-> {"bodies": [bytes; k. govde = k kullanici turu + k-1 asistan turu], "labels": [{type, value, turn, kind, text}], "thinking": [(metin, imza)], "turns": turns}.
+    kind = system | tool_desc | user_text | tool_result | tool_result_json | assistant_echo | tool_use_input | thinking. `text` = degerin ilk gectigi leaf'in duz metni (tek-leaf tespit karari icin)."""
+    rng = random.Random(seed); labels = []; seen = []  # seen: (tur, tur adi, deger) -- yalniz o turdan SONRA tekrar yazilabilir
+    def doc(kind, turn):
+        d = _doc(rng); t = d["text"]
+        for a, b, ty in d["spans"]: labels.append({"type": ty, "value": t[a:b], "turn": turn, "kind": kind, "text": t}); seen.append((turn, ty, t[a:b]))
+        return t
+    sysdoc = doc("system", 0) if rng.random() < .3 else ""
+    tools = [dict(t) for t in _TOOLS]
+    if rng.random() < .25:
+        e = email(rng); tools[0] = dict(tools[0], description=tools[0]["description"] + " Contact " + e + " for access.")
+        labels.append({"type": "EMAIL", "value": e, "turn": 0, "kind": "tool_desc", "text": tools[0]["description"]}); seen.append((0, "EMAIL", e))
+    system = [{"type": "text", "text": "x-anthropic-billing-header: cc_version=2.1.332; cc_entrypoint=cli; cch=" + _pick(rng, HEX, 5) + ";"},
+              {"type": "text", "text": _SYS + sysdoc, "cache_control": {"type": "ephemeral"}}]
+    u0 = doc("user_text", 1); msgs = [{"role": "user", "content": u0 if rng.random() < .5 else [{"type": "text", "text": u0}]}]; thinking = []
+    for k in range(1, turns):
+        blocks = []; sig = base64.b64encode(rng.randbytes(60)).decode(); e = rng.choice(seen) if seen else None
+        th = "Let me think about the task " + (f"and the value {e[2]} " if e and rng.random() < .5 else "") + "before acting."
+        if e and f"the value {e[2]}" in th: labels.append({"type": e[1], "value": e[2], "turn": e[0], "kind": "thinking", "text": th})
+        thinking.append((th, sig)); blocks.append({"type": "thinking", "thinking": th, "signature": sig})
+        e = rng.choice(seen) if seen else None
+        if e: labels.append({"type": e[1], "value": e[2], "turn": e[0], "kind": "assistant_echo", "text": "x"}); blocks.append({"type": "text", "text": f"I will use {e[2]} now."})
+        else: blocks.append({"type": "text", "text": "Running the next command."})
+        e2 = rng.choice(seen) if seen else None; tid = "toolu_" + _pick(rng, ALN, 20)
+        if e2: labels.append({"type": e2[1], "value": e2[2], "turn": e2[0], "kind": "tool_use_input", "text": "x"})
+        blocks.append({"type": "tool_use", "id": tid, "name": "Bash", "input": {"command": "echo " + (e2[2] if e2 else "hi"), "description": "print"}})
+        msgs.append({"role": "assistant", "content": blocks})
+        if rng.random() < .6: t = doc("tool_result", k + 1)
+        else:  # JSON-in-string tool_result
+            d = _doc(rng); t = json.dumps({"stdout": d["text"], "exit_code": 0})
+            for a, b, ty in d["spans"]: labels.append({"type": ty, "value": d["text"][a:b], "turn": k + 1, "kind": "tool_result_json", "text": d["text"]}); seen.append((k + 1, ty, d["text"][a:b]))
+        msgs.append({"role": "user", "content": [{"type": "tool_result", "tool_use_id": tid, "content": t if rng.random() < .5 else [{"type": "text", "text": t}]}]})
+    ea = seed % 2 == 0
+    bodies = [json.dumps({"model": "claude-sonnet-4-5", "max_tokens": 32000, "system": system, "tools": tools, "stream": True, "messages": msgs[:2 * k - 1]}, ensure_ascii=ea).encode() for k in range(1, turns + 1)]
+    return {"bodies": bodies, "labels": labels, "thinking": thinking, "turns": turns}
+
+# ---- rastgele JSON (walker olcumu): bicim cesitli, kacis cesitli; tanimlanabilir hassas veri YOK
+_RK = ("role", "type", "name", "content", "text", "input", "system", "tools", "description", "thinking", "signature", "data", "arguments", "output", "parts", "args", "source", "id")
+_RW = ("alpha", "beta", "gamma", "delta", "config", "report", "queue", "cache", "plain", "value", "item", "node", "tree", "list", "run", "mode", "stage", "x", "yz")
+def _rjs(rng):
+    k = rng.randrange(7)
+    if k == 0: return json.dumps(" ".join(rng.choice(_RW) for _ in range(rng.randint(0, 6))), ensure_ascii=rng.random() < .5)
+    if k == 1: return json.dumps("line one\nline \"two\"\t\\ end " + rng.choice(_RW))
+    if k == 2: return '"caf\\u00e9 \\ud83d\\ude00 ' + rng.choice(_RW) + '"'
+    if k == 3: return '"' + rng.choice(("şğü İ ", "日本語 ", "한국어 ", "😀 ", "é ")) + rng.choice(_RW) + '"'
+    if k == 4: return '"' + rng.choice(_RW) + " " + str(rng.randint(0, 99999)) + '"'
+    if k == 5: return '"\\/' + rng.choice(_RW) + '\\b\\f\\r"'
+    return '""'
+def _rj(rng, d, maxd):
+    r = rng.random()
+    if d >= maxd or r < .45: return rng.choice((_rjs(rng), _rjs(rng), str(rng.randint(-99999, 99999)), "%.3f" % rng.uniform(-9, 9), "1.5e+10", "true", "false", "null", "0"))
+    ws = lambda: rng.choice(("", " ", "\n  ", "\t"))
+    if r < .75:
+        keys = rng.sample(_RK, rng.randint(0, 3)) + ["k%d" % i for i in range(rng.randint(0, 2))]
+        return "{" + ws() + ("," + ws()).join(json.dumps(k) + ws() + ":" + ws() + _rj(rng, d + 1, maxd) for k in keys) + ws() + "}"
+    return "[" + ws() + ("," + ws()).join(_rj(rng, d + 1, maxd) for _ in range(rng.randint(0, 3))) + ws() + "]"
+def random_json(seed, maxd=10):  # kok daima nesne; tanınan key bir nesnede en fazla bir kez
+    rng = random.Random(seed); return ("{" + ("," ).join(json.dumps(k) + ":" + _rj(rng, 1, maxd) for k in rng.sample(_RK, rng.randint(1, 5))) + "}").encode()
+def dup_json(seed):  # bir nesnede tanınan key iki kez (parser-differential): walker reddetmeli
+    rng = random.Random(seed); k = rng.choice(_RK); return ('{"%s":%s,"other":1,"%s":%s}' % (k, _rjs(rng), k, _rjs(rng))).encode()
+def trunc_json(seed):  # gecerli belgenin kesilmis hali: walker reddetmeli
+    b = random_json(seed); return b[:rng_cut(seed, len(b))]
+def rng_cut(seed, n): return random.Random(seed * 7 + 1).randint(1, n - 1)
+
 # ---------------------------------------------------------------- selftest: separately written checkers
 def _dg(s, n):
     return s.isascii() and s.isdigit() and len(s) == n
@@ -787,6 +975,42 @@ def selftest():
     assert lc == leaf_cases(19, 600) and {c["type"] for c in lc} == {"SECRET_ASSIGNED", "TCKN", "TR_VKN", "JP_MY_NUMBER", "KR_RRN", "IN_AADHAAR", "IN_PAN"} and all(CHECK[c["type"]](c["value"]) for c in lc), "leaf_cases"
     ln = leaf_negatives(20, 600)
     assert ln == leaf_negatives(20, 600) and len(ln) == 600 and {c["key"] for c in ln} & set(BENIGN_NAMES), "leaf_negatives"
+    # ---- tur-11 eklemeleri
+    assert len(BENIGN_NAMES2) >= 150 and len(SECRET_NAMES2) >= 150 and BENIGN_NAMES2[:len(BENIGN_NAMES)] == BENIGN_NAMES and SECRET_NAMES2[:len(SECRET_NAMES)] == SECRET_NAMES, "ad havuzlari"
+    assert len(PFX_GEN) == 43 and len({p[0] for p in PFX_GEN}) == 43, "43 onek sekli"
+    pd = prefix_docs(21, 8)
+    assert pd == prefix_docs(21, 8) and len(pd) == 43 * 8 and all(v in t and t.count(v) == 1 for _, t, v in pd) and not any(re.search(r"[\s\"']", v) for _, _, v in pd), "prefix_docs"
+    for lab, t, v in pd:
+        if lab == "AKIA": assert re.fullmatch(r"AKIA[A-Z2-7]{16}", v), v
+        if lab == "xoxb-": assert re.fullmatch(r"xoxb-\d{10,13}-\d{10,13}-[A-Za-z0-9]{24}", v), v
+        if lab == "dop_v1_": assert re.fullmatch(r"dop_v1_[0-9a-f]{64}", v), v
+        if lab == "SG.": assert re.fullmatch(r"SG\.[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{43}", v), v
+    assert len(prefix_short(22, 2)) == 86 and prefix_short(22, 2) == prefix_short(22, 2), "prefix_short"
+    for lab, t, al in b64_cases(23, 9):
+        run = t.split("Basic ")[-1] if "Basic " in t else t.split("token=")[-1] if "token=" in t else t.split('"auth": "')[-1].rstrip('"}')
+        assert any(lab in base64.b64decode(run + "=" * (-len(run) % 4)).decode() for _ in (0,)), lab
+    assert len(b64_cases(23, 9)) == 45 and all("@" not in x for x in b64_neg(24, 5)) and len(b64_neg(24, 5)) == 5, "b64"
+    for t, a, b in ssn_docs(25, 200, True) + ssn_docs(25, 50, False): assert re.fullmatch(r"(?!000|666|9)\d{3}-(?!00)\d{2}-(?!0000)\d{4}", t[a:b]), t
+    assert all(re.search(r"(000-|666-|9\d\d-|-00-|-0000)", x) for x in ssn_invalid(26, 100)), "ssn_invalid"
+    up = url_path_docs(27, 50)
+    assert up == url_path_docs(27, 50) and all(f"/{v}/" in t and CHECK[ty](v) for t, v, ty in up), "url_path_docs"
+    cm = collision_multi(28, 20)
+    assert cm == collision_multi(28, 20) and len(cm.encode()) >= 20480 and "will mark" in cm.lower() and "@" not in cm, "collision_multi"
+    for sd in (3, 4):
+        s = anthropic_session(sd, 4); assert s == anthropic_session(sd, 4) and len(s["bodies"]) == 4 and s["turns"] == 4, "session"
+        js = [json.loads(b) for b in s["bodies"]]
+        assert [len(j["messages"]) for j in js] == [1, 3, 5, 7] and all(j["messages"][-1]["role"] == "user" for j in js), "mesaj sayilari"
+        assert all(s["bodies"][k + 1].startswith(s["bodies"][k][:-2]) for k in range(3)), "onek: tur N govdesi tur N+1'in baytlari"
+        full = json.dumps(js[-1], ensure_ascii=False)
+        assert all(l["value"] in json.dumps(js[-1], ensure_ascii=False) or json.dumps(l["value"], ensure_ascii=False)[1:-1] in full or json.dumps(json.dumps(l["value"], ensure_ascii=False), ensure_ascii=False)[1:-1] in full
+               for l in s["labels"] if l["kind"] not in ("thinking",) and l["turn"] <= 4), "etiketli degerler govdede"
+        assert any(m["content"][0]["type"] == "thinking" for m in js[-1]["messages"] if m["role"] == "assistant"), "thinking blogu"
+    assert {l["kind"] for sd in range(5, 30) for l in anthropic_session(sd, 4)["labels"]} >= {"system", "user_text", "tool_result", "tool_result_json", "assistant_echo", "tool_use_input", "thinking"}, "etiket turleri"
+    for sd in range(300):
+        b = random_json(sd); assert isinstance(json.loads(b), dict), sd
+        try: json.loads(trunc_json(sd)); raise AssertionError("trunc gecerli")
+        except ValueError: pass
+        assert len(json.loads(dup_json(sd))) <= 2, "dup"
     print("SELFTEST OK")
 
 def main(argv):

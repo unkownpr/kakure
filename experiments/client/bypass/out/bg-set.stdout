@@ -1,0 +1,5 @@
+backgrounded · ffa5f14a
+  claude agents             list sessions
+  claude attach ffa5f14a    open in this terminal
+  claude logs ffa5f14a      show recent output
+  claude stop ffa5f14a      stop this session

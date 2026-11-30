@@ -51,3 +51,10 @@ step 550/1000 loss 0.0856 tokens 369576 elapsed 1667s loadavg 12.86
 step 600/1000 loss 0.0978 tokens 402752 elapsed 1973s loadavg 10.56
 step 650/1000 loss 0.0938 tokens 436278 elapsed 2194s loadavg 10.08
 step 700/1000 loss 0.0942 tokens 469640 elapsed 2546s loadavg 15.20
+step 750/1000 loss 0.0897 tokens 504495 elapsed 2913s loadavg 16.73
+step 800/1000 loss 0.0826 tokens 537866 elapsed 3128s loadavg 15.40
+step 850/1000 loss 0.0909 tokens 571721 elapsed 3332s loadavg 14.12
+step 900/1000 loss 0.0780 tokens 605537 elapsed 3572s loadavg 10.42
+step 950/1000 loss 0.0769 tokens 639162 elapsed 3767s loadavg 10.84
+step 1000/1000 loss 0.0836 tokens 671471 elapsed 4021s loadavg 11.16
+saved /root/.cache/kakure-v2/models/ft/pt train time 4028s

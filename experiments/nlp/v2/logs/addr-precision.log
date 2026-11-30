@@ -1,0 +1,3 @@
+privaite R2 ADDRESS precision tp/pred: {'TR': '339/350', 'EN': '173/174', 'DE': '170/186', 'ES': '165/177', 'JA': '213/223', 'KO': '236/243', 'HI': '257/264', 'CODE': '0/0'}
+ft-pruned R1 ADDRESS precision tp/pred: {'TR': '160/160', 'EN': '160/160', 'DE': '160/160', 'ES': '160/160', 'JA': '160/160', 'KO': '160/160', 'HI': '163/163', 'CODE': '0/0'}
+ft-pruned R2m ADDRESS precision tp/pred: {'TR': '160/160', 'EN': '160/160', 'DE': '160/160', 'ES': '160/160', 'JA': '160/160', 'KO': '160/160', 'HI': '163/163', 'CODE': '0/0'}

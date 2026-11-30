@@ -1,0 +1,27 @@
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 DONE 0.0s
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 427B 0.0s done
+#1 DONE 0.1s
+
+#2 [internal] load metadata for docker.io/library/node:20-slim
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.1s
+
+#4 [1/2] FROM docker.io/library/node:20-slim
+#4 DONE 0.0s
+
+#5 [2/2] RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends python3 procps >/dev/null  && rm -rf /var/lib/apt/lists/*  && npm install -g @anthropic-ai/claude-code@2.1.332 >/dev/null 2>&1
+#5 CACHED
+
+#6 exporting to image
+#6 exporting layers done
+#6 writing image sha256:920fa3408c73865eeabe07e024ca7593fe79bf3dfa9b6ee7bb6c8df8f2f57ab3 done
+#6 naming to docker.io/library/kakure-client-bypass-img 0.0s done
+#6 DONE 0.0s

@@ -642,7 +642,7 @@ def d4p():
 
 # ============================================================ D5' (atama recall'i: uc anahtar kurali x paydalar)
 def d5p_worker(c):
-    return [{kr: ref.detect(DOCS[i]["text"], key_rule=kr) for kr in ("old", "bare", "specn")} if any(t == "SECRET_ASSIGNED" for *_, t in DOCS[i]["spans"]) else None for i in range(*c)]
+    return [{kr: ref.detect(DOCS[i]["text"], key_rule=kr) for kr in ("old", "bare", "nonorm", "nosuffix", "narrow")} if any(t == "SECRET_ASSIGNED" for *_, t in DOCS[i]["spans"]) else None for i in range(*c)]
 
 def d5p():
     global DET2
@@ -650,7 +650,7 @@ def d5p():
     cnt = {}; miss = {k: [] for k in ref.KEY_RULES}; leak = {k: {} for k in ref.KEY_RULES}
     for i, d in enumerate(DOCS):
         if DET2[i] is None: continue
-        ak = iter(d["assigned_keyed"]); S = {"spec": {(s, e) for s, e, _ in DET[i]}, "old": {(s, e) for s, e, _ in DET2[i]["old"]}, "bare": {(s, e) for s, e, _ in DET2[i]["bare"]}, "specn": {(s, e) for s, e, _ in DET2[i]["specn"]}}
+        ak = iter(d["assigned_keyed"]); S = {"spec": {(s, e) for s, e, _ in DET[i]}, **{k_: {(s, e) for s, e, _ in DET2[i][k_]} for k_ in ("old", "bare", "nonorm", "nosuffix", "narrow")}}
         for a, b, ty in d["spans"]:
             if ty != "SECRET_ASSIGNED": continue
             kf = next(ak)
@@ -662,7 +662,7 @@ def d5p():
     H("## D5'. Anahtar-atama recall'i: uc anahtar kurali x payda")
     P(f"Veri: `gen.corpus(5001, {len(DOCS):,})` (D5 ile ayni), yalniz SECRET_ASSIGNED etiketli span'ler; tam span eslesmesi. **keyed** payda = gen `assigned_keyed` True (anahtar adi degerden once yazilmis, "
       "KEYS = DB_PASSWORD, API_SECRET, SECRET_KEY, AUTH_TOKEN, REDIS_PASSWORD, JWT_SECRET, SMTP_PASS, CLIENT_SECRET); **tumu** = keyed + anahtarsiz/deger-sonrasi anahtarli. "
-      "Kurallar: **spec** = SPEC §3.8 tam kural (ref varsayilani); **old** = eski ref kurali (ad parcalari `pass passwd password pwd secret token key(yalniz api+key) apikey auth credential(s) private`, BENIGN son ekleri); **bare** = old + cipli `key` parcasi; **specn** = spec + ad normalizasyonu (OLCUM ADAYI, SPEC degil): literal listesi eslesmeden once ad snake_case yapilir (`-` `.` -> `_`, camelCase siniri -> `_`: `signingKey`, `accessToken`, `x-api-key`).")
+      "Kurallar: **spec** = SPEC §3.8 tam kural (ref varsayilani); **old** = eski ref kurali (ad parcalari `pass passwd password pwd secret token key(yalniz api+key) apikey auth credential(s) private`, BENIGN son ekleri); **bare** = old + cipli `key` parcasi; **nonorm** = spec eksi ad normalizasyonu (SPEC §3.4: literal listesi eslesmeden once ad snake_case yapilir; `signingKey`, `accessToken`, `x-api-key`); **nosuffix** = spec eksi BUYUK harfli env `_TOKEN`/`_KEY` soneki.")
     P("")
     rows = []
     for var in ref.KEY_RULES:
@@ -793,7 +793,7 @@ def d10():
     P(f"Havuzlar `gen.BENIGN_NAMES` ({len(B_)} iyi huylu, gercekci zararsiz ad) ve `gen.SECRET_NAMES` ({len(S_)} gizli ad). Her ad icin `ad = \"<16-32 alnum>\"` satiri, 200 rastgele deger; yalniz ADIN etkisi olculur "
       "(iyi huylu adlarin gercek degerleri cogu kez kisa/enum'dur; bu sonda her adi sabit rastgele degerle denedigi icin iyi huylu havuzdaki maske orani ust sinirdir). Maske = deger span'inin SECRET_ASSIGNED olarak tam eslesmesi; "
       "ad 'maskelendi' sayilir: >= %50 deger maskelendi. Kurallar: **spec** = SPEC §3.8 tam kural (`passw pwd secret` + tam parca `pass` + `api_key apikey private_key access_token auth_token credential` + BUYUK env `_TOKEN`/`_KEY`); "
-      "**old** = ref'in eski kurali (ad parcalari `token auth private key`(yalniz `api`+`key` cifti) `credential` ... dahil, `BENIGN` son ek listesiyle); **bare** = old + cipli `key` parcasi; **specn** = spec + ad normalizasyonu (OLCUM ADAYI, SPEC degil): literal listesi eslesmeden once ad snake_case yapilir (`-` `.` -> `_`, camelCase siniri -> `_`: `signingKey`, `accessToken`, `x-api-key`).")
+      "**old** = ref'in eski kurali (ad parcalari `token auth private key`(yalniz `api`+`key` cifti) `credential` ... dahil, `BENIGN` son ek listesiyle); **bare** = old + cipli `key` parcasi; **nonorm** = spec eksi ad normalizasyonu (SPEC §3.4: literal listesi eslesmeden once ad snake_case yapilir; `signingKey`, `accessToken`, `x-api-key`); **nosuffix** = spec eksi BUYUK harfli env `_TOKEN`/`_KEY` soneki.")
     P("")
     sm = {}
     for k in ref.KEY_RULES:
@@ -815,13 +815,14 @@ def d10():
     P("")
     P("Yukaridaki sonda her ada 16-32 rastgele alnum verir (ust sinir). Burada spec kuralinin yanlis maskeledigi adlar icin **elle secilmis tipik deger kumeleri** (tasarim varsayimi, rastgele degil; ayni agirlik) denenir: `ad = \"deger\"` (BUYUK harfli adlarda `AD=deger`). Maske = deger tam span.")
     P("")
-    rows, tm, tv = [], 0, 0
+    rows, tm, tv, tn = [], 0, 0, 0
     for nm, vs in REALV.items():
-        hit = [v for v in vs if (lambda t: any(t[a:b] == v for a, b in ref.scan_assigned(t, t.lower(), "spec")))((f"{nm}={v}" if nm.isupper() else f'{nm} = "{v}"'))]
-        rows.append([nm, ", ".join(vs), f"{len(hit)}/{len(vs)}"]); tm += len(hit); tv += len(vs)
-    OUT.extend(tbl(["ad", "tipik degerler", "maskelenen"], rows))
-    P(f"Toplam {tm}/{tv} tipik deger maskelendi (ad etkisi + deger >= 8 karakter; grup A'da rastgelelik testi yok: yollar, URL'ler, bolge adlari maskelenir).")
-    R["d10_real"] = (tm, tv)
+        mk_ = lambda rule: [v for v in vs if (lambda t: any(t[a:b] == v for a, b in ref.scan_assigned(t, t.lower(), rule)))((f"{nm}={v}" if nm.isupper() else f'{nm} = "{v}"'))]
+        hit, hitn = mk_("spec"), mk_("narrow")
+        rows.append([nm, ", ".join(vs), f"{len(hit)}/{len(vs)}", f"{len(hitn)}/{len(vs)}"]); tm += len(hit); tv += len(vs); tn += len(hitn)
+    OUT.extend(tbl(["ad", "tipik degerler", "maskelenen (spec)", "maskelenen (narrow: A grubu yalniz son parca)"], rows))
+    P(f"Toplam {tm}/{tv} tipik deger maskelendi (spec: ad etkisi + deger >= 8 karakter; grup A'da rastgelelik testi yok: yollar, URL'ler, bolge adlari maskelenir); **narrow** (SPEC §10-5 adayi: duz metinde de A grubu yalniz son parca ise) {tn}/{tv}.")
+    R["d10_real"] = (tm, tv, tn)
 
 # ============================================================ D11 (B5: iki kat JSON kacisi + yapilandirilmis yaprak)
 def esc_s(s, ea): return json.dumps(s, ensure_ascii=ea)[1:-1]
@@ -862,14 +863,15 @@ def valid1(raw, sp):
 def d11_leaf_worker(c):
     cases = gen.leaf_cases(3100 + c, N_LEAF // 8); neg = gen.leaf_negatives(3200 + c, N_LEAFN // 8); out = {}
     for x in cases:
-        v, ty = x["value"], x["type"]; t = out.setdefault(ty, [0, 0, 0]); t[0] += 1
+        v, ty = x["value"], x["type"]; t = out.setdefault(ty, [0, 0, 0, 0]); t[0] += 1
         t[1] += (0, len(v)) in {(a, b) for a, b, _ in ref.detect(v)}
-        t[2] += (0, len(v)) in {(a, b) for a, b, _ in ref.detect_leaf(v, x["key"])}
+        t[2] += (0, len(v)) in {(a, b) for a, b, _ in ref.detect_leaf(v, x["key"], narrow=False)}  # daraltmasiz (onceki kural)
+        t[3] += (0, len(v)) in {(a, b) for a, b, _ in ref.detect_leaf(v, x["key"])}  # SPEC §3.2 daraltilmis
     fp = {}; ex = []
     for x in neg:
-        v = x["value"]; a = ref.detect(v); b = ref.detect_leaf(v, x["key"]); cl = "ctx" if x["ctx"] else ("trig" if ref.spec_group(x["key"]) else "ben")
-        f = fp.setdefault(cl, [0, 0, 0, 0, {}]); f[0] += 1; f[1] += len(v.encode()) + 1; f[2] += bool(a); f[3] += bool(b)
-        for _, _, ty in b: f[4][ty] = f[4].get(ty, 0) + 1
+        v = x["value"]; a = ref.detect(v); w = ref.detect_leaf(v, x["key"], narrow=False); b = ref.detect_leaf(v, x["key"]); cl = "ctx" if x["ctx"] else ("trig" if ref.spec_group(x["key"]) else "ben")
+        f = fp.setdefault(cl, [0, 0, 0, 0, 0, {}]); f[0] += 1; f[1] += len(v.encode()) + 1; f[2] += bool(a); f[3] += bool(w); f[4] += bool(b)
+        for _, _, ty in b: f[5][ty] = f[5].get(ty, 0) + 1
         if b and cl != "trig" and len(ex) < 4: ex.append(f"{x['key']}={esc(v[:30])} -> {b[0][2]}")
     return out, fp, ex
 
@@ -896,26 +898,26 @@ def d11():
     P("")
     lr = pmap(d11_leaf_worker, list(range(8))); tot = {}
     for o, _, _ in lr:
-        for ty, (n, a, b) in o.items(): x = tot.setdefault(ty, [0, 0, 0]); x[0] += n; x[1] += a; x[2] += b
+        for ty, (n, a, w, b) in o.items(): x = tot.setdefault(ty, [0, 0, 0, 0]); x[0] += n; x[1] += a; x[2] += w; x[3] += b
     R["d11_leaf"] = tot
     P(f"Pozitif: `gen.leaf_cases` ({N_LEAF:,} yaprak; tur basina anahtar adi havuzu: `password`, `db_password`, `client_secret`, `GITHUB_TOKEN`, `my_number`, `マイナンバー`, `rrn`, `주민등록번호`, `aadhaar`, `uid`, `vkn`, `vergi_no`, `pan`, `tc_kimlik_no`...). "
       "Bugun = `ref.detect(deger)` (anahtar adi taranmaz); oneri = `ref.detect_leaf(deger, anahtar)`: yapragin kendi JSON anahtar adi o yaprak icin (1) baglam kelimesi (`my_number` -> `my number`, camelCase bolunur, `<anahtar>: ` oneki) ve (2) SPEC §3.8 atama anahtari (grup A/B kurallari) sayilir. Recall = yaprak degerinin TAMAMININ tek span ile maskelenmesi.")
     P("")
-    rows = [[ty, str(n), f"{n - a}", pc(n - a, n, 1), f"{n - b}", pc(n - b, n, 1), ci(b, n)] for ty, (n, a, b) in sorted(tot.items())]
-    n_, a_, b_ = (sum(x[i] for x in tot.values()) for i in range(3)); rows.append(["TOPLAM", str(n_), str(n_ - a_), pc(n_ - a_, n_, 1), str(n_ - b_), pc(n_ - b_, n_, 1), ci(b_, n_)])
-    OUT.extend(tbl(["tur", "yaprak", "bugun kacan", "bugun kacak %", "oneriyle kacan", "oneriyle kacak %", "oneri recall %95 GA"], rows))
+    rows = [[ty, str(n), f"{n - a}", pc(n - a, n, 1), f"{n - w}", pc(n - w, n, 1), f"{n - b}", pc(n - b, n, 1), ci(b, n)] for ty, (n, a, w, b) in sorted(tot.items())]
+    n_, a_, w_, b_ = (sum(x[i] for x in tot.values()) for i in range(4)); rows.append(["TOPLAM", str(n_), str(n_ - a_), pc(n_ - a_, n_, 1), str(n_ - w_), pc(n_ - w_, n_, 1), str(n_ - b_), pc(n_ - b_, n_, 1), ci(b_, n_)])
+    OUT.extend(tbl(["tur", "yaprak", "anahtarsiz kacan", "anahtarsiz kacak %", "daraltmasiz kacan", "daraltmasiz kacak %", "SPEC daraltilmis kacan", "SPEC daraltilmis kacak %", "daraltilmis recall %95 GA"], rows))
     fp = {}
     for _, f, _ in lr:
         for cl, v in f.items():
-            x = fp.setdefault(cl, [0, 0, 0, 0, {}])
-            for i in range(4): x[i] += v[i]
-            for k, c in v[4].items(): x[4][k] = x[4].get(k, 0) + c
+            x = fp.setdefault(cl, [0, 0, 0, 0, 0, {}])
+            for i in range(5): x[i] += v[i]
+            for k, c in v[5].items(): x[5][k] = x[5].get(k, 0) + c
     R["d11_fp"] = fp; NM = {"ben": "tetiklemeyen iyi huylu ad (`primary_key`, `max_tokens`, `author`...)", "trig": "iyi huylu ama SPEC §3.8 anahtar kuralini tetikleyen ad (`password_policy`, `secretary`, `credentials_path`, `OLDPWD`...)", "ctx": "spec baglam kelimesi tasiyan iyi huylu ad (`uid`, `pan`, `cell`, `mobile`, `phone_type`...)"}
     P(f"Negatif: `gen.leaf_negatives` ({sum(v[0] for v in fp.values()):,} yaprak, {sum(v[1] for v in fp.values()):,} bayt): iyi huylu anahtar adi + hassas olmayan tek satirlik deger (rakam dizisi 8-16, UUID, hex40, zaman damgasi, ad, surum). "
       "Oranlar anahtar-adi sinifina gore verilir (yaprak karisimi gen'in secimidir; sinif ici oran karisimdan bagimsizdir, yalniz deger dagilimina baglidir).")
     P("")
-    OUT.extend(tbl(["anahtar adi sinifi", "yaprak", "bugun maskelenen", "oneriyle maskelenen", "oneri %", "oneri %95 GA", "oneriyle yanlis maskelenen turler"],
-                   [[NM[k], str(fp[k][0]), str(fp[k][2]), str(fp[k][3]), pc(fp[k][3], fp[k][0], 2), ci(fp[k][3], fp[k][0]), ", ".join(f"{t} {c}" for t, c in sorted(fp[k][4].items())) or "-"] for k in ("ben", "trig", "ctx") if k in fp]))
+    OUT.extend(tbl(["anahtar adi sinifi", "yaprak", "anahtarsiz maskelenen", "daraltmasiz maskelenen", "daraltmasiz %", "SPEC daraltilmis maskelenen", "daraltilmis %", "daraltilmis %95 GA", "daraltilmis yanlis maskelenen turler"],
+                   [[NM[k], str(fp[k][0]), str(fp[k][2]), str(fp[k][3]), pc(fp[k][3], fp[k][0], 2), str(fp[k][4]), pc(fp[k][4], fp[k][0], 2), ci(fp[k][4], fp[k][0]), ", ".join(f"{t} {c}" for t, c in sorted(fp[k][5].items())) or "-"] for k in ("ben", "trig", "ctx") if k in fp]))
     P("Ornekler (tetiklemeyen ve baglam kelimeli siniflardan): " + "; ".join(e for _, _, ex in lr for e in ex[:1]) + ".")
     P("")
 
@@ -964,17 +966,17 @@ def d13_worker(seed):
 
 def d13():
     H("## D13. B6-b — ulusal cep numaralari (SPEC §4: desen once, baglam sonra)")
-    P(f"Veri: `gen.nat_phone_docs` ({N_PH:,} belge x 2 tasiyici); ulke basina gecerli numara (TR `05xx`, DE `01[567]x`, ES `[67]xxxxxxxx`, JP `0[789]0`, KR `010`, IN `[6-9]xxxxxxxxx`, US `(NXX) NXX-XXXX`; duz ve ayracli yazim). "
-      "**Baglamli** tasiyici: numaranin yaninda SPEC §4 baglam kelimesi (`tel`, `teléfono`, `電話`, `전화`, `mobile`, `phone`); **baglamsiz**: yok. Recall = numara span'inin tam eslesmesi (tur PHONE_E164). DE SPEC §4'te yoktur; gorev geregi olculur.")
+    P(f"Veri: `gen.nat_phone_docs` ({N_PH:,} belge x 2 tasiyici); ulke basina gecerli numara (TR `05xx`, ES `[67]xxxxxxxx`, JP `0[789]0`, KR `010`, IN `[6-9]xxxxxxxxx`, US `(NXX) NXX-XXXX`; duz ve ayracli yazim). "
+      "**Baglamli** tasiyici: numaranin yaninda SPEC §4 baglam kelimesi (`tel`, `teléfono`, `電話`, `전화`, `mobile`, `phone`); **baglamsiz**: yok. Recall = numara span'inin tam eslesmesi (tur PHONE_E164).")
     P("")
     ctx, noc = gen.nat_phone_docs(5001, N_PH, True), gen.nat_phone_docs(5002, N_PH, False); rows, R["d13"] = [], {}
-    for cc in gen.NAT_CTX:
+    for cc in (c_ for c_ in gen.NAT_CTX if c_ != "DE"):  # DE SPEC §4'te yok: olcumden KALDIRILDI
         c = [d for d in ctx if d["spans"][0][2] == cc]; q = [d for d in noc if d["spans"][0][2] == cc]
         hc = sum((a, b, "PHONE_E164") in ref.detect(d["text"]) for d in c for a, b, _ in d["spans"]); hq = sum(any(ty == "PHONE_E164" for *_, ty in ref.detect(d["text"])) for d in q)
         R["d13"][cc] = (len(c), hc, len(q), hq); rows.append([cc, str(len(c)), str(hc), pc(hc, len(c), 2), ci(hc, len(c)), str(len(q)), str(hq), pc(hq, len(q), 2)])
     OUT.extend(tbl(["ulke", "baglamli n", "maskelenen", "recall %", "%95 GA", "baglamsiz n", "maskelenen", "%"], rows))
     ct = sum(v[0] for k, v in R["d13"].items() if k != "DE"); ch = sum(v[1] for k, v in R["d13"].items() if k != "DE"); R["d13_all"] = (ct, ch)
-    P(f"DE haric baglamli toplam recall: {ch}/{ct} = %{100 * ch / ct:.2f} (SPEC hedefi >= %95, hedef, olculmedi -> bu olcum).")
+    P(f"Baglamli toplam recall (6 ulke; DE SPEC'te yok, olcumden kaldirildi): {ch}/{ct} = %{100 * ch / ct:.2f} (SPEC hedefi >= %95, hedef, olculmedi -> bu olcum).")
     P("")
     rs = pmap(d13_worker, list(range(1, D4_SEEDS + 1))); size = sum(r[0] for r in rs); u = size / 102400; nctx = sum(r[1] for r in rs); cn = {}
     for r in rs:
@@ -991,11 +993,13 @@ def d13():
 
 # ============================================================ D14 (B6-c: terms.txt)
 def d14_worker(c):
-    nt = gen.name_terms(5100, 200); ms = list(dict.fromkeys(t["term"] for t in nt)); T = {"all": {"mask": ms}, "nolow": {"mask": ms, "lower": False}}; out = {}
+    nt = gen.name_terms(5100, 200); ms = list(dict.fromkeys(t["term"] for t in nt)); T = {"all": {"mask": ms, "lower": True}, "nolow": {"mask": ms, "lower": False}, "spec": {"mask": ms}}; out = {}
     for t in nt[c[0]:c[1]]:
         for kind, text, s, e in t["forms"]:
             for v, terms in T.items():
                 sp = ref.detect(text, terms=terms); x = out.setdefault((v, kind, t["loc"]), [0, 0, 0]); x[0] += 1
+                if v == "spec" and s is not None and text[s:e] in ref.term_variants(t["term"]):
+                    y = out.setdefault(("specgen", kind, t["loc"]), [0, 0, 0]); y[0] += 1; y[1] += (s, e, "TERM") in sp
                 if s is None: p = text.find(t["term"]); x[2] += any(ty == "TERM" and a < p + len(t["term"]) and b > p for a, b, ty in sp)
                 else: x[1] += (s, e, "TERM") in sp
     return out
@@ -1019,19 +1023,20 @@ def d14():
     S = lambda v, k, i: sum(x[i] for (vv, kk, _), x in tot.items() if vv == v and kk == k)
     R["d14"]["tot"] = tot; kinds = ["written", "tr_upper", "upper", "tr_lower", "lower", "ascii", "de_ascii", "apos", "miss_noapos"]; rows = []
     for k in kinds:
-        n, h, m, h2 = S("all", k, 0), S("all", k, 1), S("all", k, 2), S("nolow", k, 1)
-        if n: rows.append([k, str(n), str(h) if k != "miss_noapos" else "-", pc(h, n, 2) if k != "miss_noapos" else "-", ci(h, n) if k != "miss_noapos" else "-", str(m) if k == "miss_noapos" else "-", pc(h2, n, 2) if k != "miss_noapos" else "-"])
-    OUT.extend(tbl(["bicim", "n", "maskelenen (tam span)", "recall %", "%95 GA", "bilincli kacak: yine de maskelenen", "recall %, kucuk harf varyanti yok"], rows))
+        n, h, m, h2, h3 = S("all", k, 0), S("all", k, 1), S("all", k, 2), S("nolow", k, 1), S("spec", k, 1)
+        if n: rows.append([k, str(n), str(h) if k != "miss_noapos" else "-", pc(h, n, 2) if k != "miss_noapos" else "-", ci(h, n) if k != "miss_noapos" else "-", str(m) if k == "miss_noapos" else "-", pc(h2, n, 2) if k != "miss_noapos" else "-", pc(h3, n, 2) if k != "miss_noapos" else "-"])
+    OUT.extend(tbl(["bicim", "n", "maskelenen (tam span, tum varyantlar)", "recall %", "%95 GA", "bilincli kacak: yine de maskelenen", "recall %, kucuk harf varyanti yok", "recall %, SPEC kurali (yalniz cok kelimeli)"], rows))
     rows = []
     for loc in ("tr", "de", "es", "ja", "ko", "hi"):
         n = sum(x[0] for (v, k, l), x in tot.items() if v == "all" and l == loc and k != "miss_noapos"); h = sum(x[1] for (v, k, l), x in tot.items() if v == "all" and l == loc and k != "miss_noapos"); rows.append([loc, str(sum(t["loc"] == loc for t in nt)), str(n), str(h), pc(h, n, 2)])
     OUT.extend(tbl(["dil", "terim", "bicim n", "maskelenen", "recall %"], rows))
-    an_ = sum(S("all", k, 0) for k in kinds if k != "miss_noapos"); ah_ = sum(S("all", k, 1) for k in kinds if k != "miss_noapos"); ah2 = sum(S("nolow", k, 1) for k in kinds if k != "miss_noapos")
-    R["d14"].update(all=(an_, ah_), nolow=ah2, miss_masked=S("all", "miss_noapos", 2), lower_n=S("all", "lower", 0) + S("all", "tr_lower", 0), lower_nolow=S("nolow", "lower", 1) + S("nolow", "tr_lower", 1))
-    P(f"Tum beklenen bicimler: {ah_}/{an_} = %{100 * ah_ / an_:.2f} (SPEC hedefi %100, hedef, olculmedi -> bu olcum); kucuk harf varyanti uretilmezse {ah2}/{an_} = %{100 * ah2 / an_:.2f}.")
+    an_ = sum(S("all", k, 0) for k in kinds if k != "miss_noapos"); ah_ = sum(S("all", k, 1) for k in kinds if k != "miss_noapos"); ah2 = sum(S("nolow", k, 1) for k in kinds if k != "miss_noapos"); ah3 = sum(S("spec", k, 1) for k in kinds if k != "miss_noapos")
+    sgn_, sgh_ = (sum(S("specgen", k, i) for k in kinds if k != "miss_noapos") for i in (0, 1)); R["d14"]["specgen"] = (sgn_, sgh_)
+    R["d14"].update(all=(an_, ah_), nolow=ah2, spec=ah3, lower_spec=S("spec", "lower", 1) + S("spec", "tr_lower", 1), miss_masked=S("all", "miss_noapos", 2), lower_n=S("all", "lower", 0) + S("all", "tr_lower", 0), lower_nolow=S("nolow", "lower", 1) + S("nolow", "tr_lower", 1))
+    P(f"Tum beklenen bicimler: {ah_}/{an_} = %{100 * ah_ / an_:.2f} (SPEC hedefi %100, hedef, olculmedi -> bu olcum); kucuk harf varyanti hic uretilmezse {ah2}/{an_} = %{100 * ah2 / an_:.2f}; SPEC kurali (yalniz cok kelimeli terimde kucuk harf) {ah3}/{an_} = %{100 * ah3 / an_:.2f}.")
     P("")
     ct = list(gen.COLLISION_TERMS); trap = ("Cancel", "Canada", "Mayor", "Willow", "Market", "Marketing", "Candy", "Arthur", "Artifact", "Rosebud", "Hopeful", "Gracefully", "Canal", "Mayonnaise", "Billing", "Marking", "Artisan", "Graceful")
-    r2 = pmap(d14_col, [("tum varyantlar", {"mask": ct}), ("kucuk harf varyanti yok", {"mask": ct, "lower": False})]); R["d14"]["col"] = {n: sum(c.values()) for n, _, c in r2}
+    r2 = pmap(d14_col, [("tum varyantlar", {"mask": ct, "lower": True}), ("kucuk harf varyanti yok", {"mask": ct, "lower": False}), ("SPEC kurali", {"mask": ct})]); R["d14"]["col"] = {n: sum(c.values()) for n, _, c in r2}
     txt = gen.collision_prose(5200, 100); wd = [w.strip(".,;:!?").lower() for w in txt.split()]; occ = {w: wd.count(w.lower()) for w in ct}
     P("### Sozluk kelimesiyle cakisan terimler (`Deniz`, `Can`, `Will`, `May`, ...): duz metinde yanlis maske")
     P("")
@@ -1040,12 +1045,493 @@ def d14():
     P("")
     base = lambda s: next((w for w in ct if s.replace("İ", "i").lower() == w.lower()), s)
     agg = [{w: sum(v for k, v in c.items() if base(k) == w) for w in ct} for _, _, c in r2]
-    rows = [[w, str(occ[w]), str(agg[0][w]), pc(agg[0][w], occ[w], 1) if occ[w] else "-", str(agg[1][w]), pc(agg[1][w], occ[w], 1) if occ[w] else "-"] for w in ct]
-    to = sum(occ.values()); rows.append(["TOPLAM", str(to), str(sum(agg[0].values())), pc(sum(agg[0].values()), to, 1), str(sum(agg[1].values())), pc(sum(agg[1].values()), to, 1)])
-    OUT.extend(tbl(["terim", "metinde sozcuk sayisi (buyuk/kucuk harf fark etmez)", "maske: tum varyantlar", "%", "maske: kucuk harf varyanti yok", "%"], rows))
-    R["d14"]["occ"] = (to, sum(agg[0].values()), sum(agg[1].values()), len(wd))
-    sp = [ref.detect(f"x {w} y", terms={"mask": ct}) for w in trap]; R["d14"]["trap"] = (len(trap), sum(bool(x) for x in sp))
+    rows = [[w, str(occ[w])] + [x for j in range(3) for x in (str(agg[j][w]), pc(agg[j][w], occ[w], 1) if occ[w] else "-")] for w in ct]
+    to = sum(occ.values()); rows.append(["TOPLAM", str(to)] + [x for j in range(3) for x in (str(sum(agg[j].values())), pc(sum(agg[j].values()), to, 1))])
+    OUT.extend(tbl(["terim", "metinde sozcuk sayisi (buyuk/kucuk harf fark etmez)", "maske: tum varyantlar", "%", "maske: kucuk harf varyanti yok", "%", "maske: SPEC kurali", "%"], rows))
+    R["d14"]["occ"] = (to, sum(agg[0].values()), sum(agg[1].values()), len(wd), sum(agg[2].values()))
+    sp = [ref.detect(f"x {w} y", terms={"mask": ct, "lower": True}) for w in trap]; R["d14"]["trap"] = (len(trap), sum(bool(x) for x in sp))
     P(f"Alt-dizi tuzagi (`Can` ⊂ `Cancel`...): {len(trap)} tuzak kelimenin (" + ", ".join(trap[:6]) + f"...) {sum(bool(x) for x in sp)}'i maskelendi (SPEC kapisi 0).")
+    P("")
+
+# ============================================================ tur-11: SPEC <-> referans hizalama olcumleri (D15-D22)
+import base64
+N_S = max(20, 1500 // Q)
+
+def _mod97(cc, bban):
+    n = int("".join(str(int(c, 36)) for c in bban + cc + "00")); return f"{cc}{98 - n % 97:02d}{bban}"
+
+# ---------------------------------------------------------------- D15 tarama kurallari
+def d15_h1_worker(cell):
+    seed, b64 = cell; ref.RUNS["b64"] = 24 if b64 else None; ref.RUNS["b64cs"] = (ref.AN | {"+"}) if b64 == "nosl" else None
+    t = gen.negatives(4000 + seed, D4_KB); return len(t), len(ref.detect(t))
+
+def d4g_worker(seed):  # H1 gate (ii): aday basina yanlis maske orani + (i) sinif basina FP
+    t = gen.negatives(4000 + seed, D4_KB); sp = ref.detect(t); st = dict(ref.STAT); c = {}
+    for _, _, ty in sp: c[ty] = c.get(ty, 0) + 1
+    g = lambda k: st.get(k, [0, {}])
+    n11, p11 = g(11); cd = [g(k) for k in range(13, 20)]
+    return len(t), c, dict(TCKN=(n11, p11.get("TCKN", 0)), DE_STEUER_ID=(n11, p11.get("DE_STEUER_ID", 0)), CREDIT_CARD=(sum(x[0] for x in cd), sum(x[1].get("CREDIT_CARD", 0) for x in cd)),
+                           ES_DNI=(g("dni")[0], g("dni")[1].get("ES_DNI", 0)), ES_NIE=(g("nie")[0], g("nie")[1].get("ES_NIE", 0)))
+
+def d15():
+    H("## D15. SPEC §3.4 / §3.5 / §3.6 / §4 tarama kurallari (referans <-> SPEC farklarinin olcumu)")
+    rng = random.Random(15001); n = N_S; R["d15"] = {}
+    # (a) ayrac bicimleri
+    P("### (a) Ayrac bicimleri (SPEC §3.4: bosluk, `-`, `.`, U+00A0, U+202F, U+3000; zero-width yok sayilir)")
+    P("")
+    cards = [gen.credit_card(rng).replace(" ", "") for _ in range(n)]; g4 = lambda v, s: s.join(v[i:i + 4] for i in range(0, len(v), 4))
+    F = {"bitisik": lambda v: v, "bosluk": lambda v: g4(v, " "), "tire": lambda v: g4(v, "-"), "nokta": lambda v: g4(v, "."), "NBSP": lambda v: g4(v, "\u00a0"), "NNBSP": lambda v: g4(v, "\u202f"), "U+3000": lambda v: g4(v, "\u3000"),
+         "zero-width (her 4 rakamda)": lambda v: g4(v, "\u200b"), "nokta + zero-width": lambda v: g4(v, ".\u200b"), "FEFF bitisik (rakam arasi)": lambda v: "\ufeff".join(v)}
+    rows = []
+    for k, f in F.items():
+        h = sum(((5, 5 + len(f(v)), "CREDIT_CARD") in ref.detect("kart " + f(v) + " bitti")) for v in cards); rows.append([k, str(n), str(h), pc(h, n, 2)]); R["d15"]["sep_" + k] = (h, n)
+    OUT.extend(tbl(["ayrac bicimi (kart)", "n", "tam span maskelendi", "%"], rows))
+    fl = [f"{rng.randint(0, 99999)}.{rng.randint(10 ** 5, 10 ** 14 - 1)}" for _ in range(4 * n)]
+    tr = [f"{rng.randint(10 ** 10, 10 ** 11 - 1)}" for _ in range(4 * n)]
+    fh = sum(bool(ref.detect("deger " + x + " son")) for x in fl); th = sum(bool(ref.detect("deger " + x + " son")) for x in tr)
+    R["d15"]["float"] = (fh, len(fl), th, len(tr))
+    P(f"Ondalik sayi (`d.ddd...`, tam kisim 1-5 hane, toplam 7-19 rakam; `.` artik ayrac): {len(fl)} sayinin {fh}'i ({pc(fh, len(fl), 2)}%) kimlik/kart olarak maskelendi; karsilastirma: ayni sayida duz 11 haneli rastgele sayi {th}/{len(tr)} ({pc(th, len(tr), 2)}%). "
+      "Ondalik/us komsuluk kurali (§3.5) yalniz adayin DISINDAKI komsulara bakar; ondalik sayinin kendisi `.` ayracli bir run'dir.")
+    P("")
+    # (b) base64 / hex run
+    P("### (b) hex run >= 16 ve base64 run >= 24 (SPEC §3.5)")
+    P("")
+    up = gen.url_path_docs(15002, n); b64n = gen.b64_neg(15003, n)
+    def cnt(flag):
+        ref.RUNS["b64"] = 24 if flag else None; ref.RUNS["b64cs"] = (ref.AN | {"+"}) if flag == "nosl" else None
+        try: return sum(any(t[a:b] == v for a, b, _ in ref.detect(t)) for t, v, _ in up), sum(bool(ref.detect(x)) for x in b64n)
+        finally: ref.RUNS["b64"] = 24; ref.RUNS["b64cs"] = None
+    on, off, nsl = cnt(True), cnt(False), cnt("nosl"); R["d15"]["url"] = (on[0], off[0], len(up), nsl[0]); R["d15"]["b64neg"] = (on[1], off[1], len(b64n), nsl[1])
+    hv = "abcdef0123456789\u200b"; cc_ = cards[:200]; hx = sum(not ref.detect("x " + hv + c) for c in cc_); R["d15"]["hexzw"] = (hx, len(cc_))
+    res = pmap(d15_h1_worker, [(s, b) for s in range(1, max(2, D4_SEEDS // 5) + 1) for b in (True, False, "nosl")]); u = sum(r[0] for r in res[0::3]) / 102400
+    fon, foff, fns = sum(r[1] for r in res[0::3]), sum(r[1] for r in res[1::3]), sum(r[1] for r in res[2::3]); R["d15"]["h1b64"] = (fon / u, foff / u, u, fns / u)
+    OUT.extend(tbl(["olcum", "SPEC kurali (base64 run >= 24; alfabe A-Za-z0-9+/, sondaki = dolgu)", "kural kapali", "oneri: alfabe `/` haric (A-Za-z0-9+)"], [
+        [f"URL yolundaki kimlik (`GET /api/v1/customers/<kimlik>/profile`, n={len(up)}): maskelenen", f"{on[0]}", f"{off[0]}", f"{nsl[0]}"],
+        [f"secret/kimlik icermeyen base64 blob ({len(b64n)} adet): yanlis maske", f"{on[1]}", f"{off[1]}", f"{nsl[1]}"],
+        [f"H1 kod negatifleri ({u:.1f} x 100 KB): FP / 100 KB", f"{fon / u:.3f}", f"{foff / u:.3f}", f"{fns / u:.3f}"]]))
+    P(f"hex run: `{hv[:-1]}` + zero-width + kart numarasi onunde (16 hex + ZW) {hx}/{len(cc_)} maskelenmedi (SPEC: hex run >= 16 icindeki rakam adayi atlanir; zero-width yok sayilir).")
+    P("")
+    # (c) allowlist
+    P("### (c) Belge degerleri allowlist'i (SPEC §3.5)")
+    P("")
+    docv = ["AKIAIOSFODNN7EXAMPLE", "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY", "4111111111111111", "4242424242424242", "5555555555554444", "378282246310005", "6011111111111117", "12345678950", "123-45-6789", "078-05-1120",
+            "a@example.com", "a@example.org", "a@example.net", "x@foo.test", "x@foo.example", "x@foo.invalid", "x@foo.localhost", "noreply@corp.io", "no-reply@corp.io", "git@corp.io", "7+bot@users.noreply.github.com"]
+    pre = {"AKIAIOSFODNN7EXAMPLE": "key ", "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY": "aws_secret_access_key=", "123-45-6789": "ssn ", "078-05-1120": "ssn "}
+    dm = sum(bool(ref.detect(pre.get(v, "deger ") + v + " son")) for v in docv)
+    near = ["deger sk_test_" + "aB3dE5gH7jK9mN1pQ3sT5vW7", "deger rk_test_" + "aB3dE5gH7jK9mN1pQ3sT5vW7", "a@sub.example.com", "a@example.com.tr", "x@corp.io", "ssn 123-45-6788", "deger 4532015112830366", "key AKIAIOSFODNN7EXAMPLF", "ssn 219-09-9999"]
+    nm_ = sum(bool(ref.detect(v)) for v in near)
+    R["d15"]["allow"] = (dm, len(docv), nm_, len(near))
+    P(f"SPEC'te adi gecen {len(docv)} belge degerinden maskelenen: {dm} (hedef 0). Allowlist'e GIRMEYEN yakin degerlerden (`sk_test_`/`rk_test_`, alt alan/ek alan e-postalari, son hanesi bozuk test karti/SSN, EXAMPLF) maskelenen: {nm_}/{len(near)} (hedef: {len(near)}). "
+      f"Allowlist kayit sayisi ref'te: {len(ref.ALLOW)} dize + {len(ref.ALLOWD)} rakam-tabanli deger + e-posta kurallari (SPEC '~50 kayit').")
+    P("")
+    # (d) SSN
+    P("### (d) SSN (US_SSN, NATID; SPEC §4)")
+    P("")
+    sc, sn = gen.ssn_docs(15004, n, True), gen.ssn_docs(15005, n, False); si = gen.ssn_invalid(15006, n)
+    h1 = sum((a, b, "US_SSN") in ref.detect(t) for t, a, b in sc); h2 = sum(any(ty == "US_SSN" for *_, ty in ref.detect(t)) for t, *_ in sn); h3 = sum(any(ty == "US_SSN" for *_, ty in ref.detect(t)) for t in si)
+    R["d15"]["ssn"] = (h1, len(sc), h2, len(sn), h3, len(si))
+    P(f"`ssn:`/`SSN`/`social security number` baglamiyla gecerli SSN: {h1}/{len(sc)} ({pc(h1, len(sc), 2)}%); baglamsiz: {h2}/{len(sn)} maskelendi; gecersiz (area 000/666/9xx, group 00, serial 0000) + baglam: {h3}/{len(si)} maskelendi.")
+    P("")
+    # (e) IBAN ulke listesi
+    P("### (e) IBAN ulke tablosu (SPEC §4: ~80 ulke)")
+    P("")
+    ok = bad = 0; worst = []
+    for cc, L in ref.IBANLEN.items():
+        h = 0
+        for _ in range(10):
+            v = _mod97(cc, "".join(rng.choice(gen.DIG) for _ in range(L - 4))); t = f"IBAN {g4(v, ' ')} ok"; h += (5, 5 + len(g4(v, " ")), "IBAN") in ref.detect(t)
+        ok += h == 10; bad += h != 10
+        if h != 10: worst.append(cc)
+    R["d15"]["iban"] = (len(ref.IBANLEN), ok, worst)
+    P(f"Ref {len(ref.IBANLEN)} ulke; her ulke icin 10 rastgele (yalniz rakamli BBAN, mod-97 gecerli, 4'lu gruplu) IBAN: tamami maskelenen ulke {ok}/{len(ref.IBANLEN)}" + (f"; sorunlu: {', '.join(worst)}" if worst else "") + ". Yalniz uzunluk tablosu + mod-97 olculur; harfli BBAN'lar bu testte yok.")
+    P("")
+    # (f) bayt penceresi
+    P("### (f) Context penceresi bayt tabanli (SPEC §3.6: [-64, +32] bayt)")
+    P("")
+    my = [gen.jp_my_number(rng) for _ in range(n // 2)]; rows = []
+    for fill, cs in (("ASCII (1 bayt/karakter)", "x"), ("CJK (3 bayt/karakter)", "あ")):
+        r_ = []
+        for d_ in (10, 20, 21, 22, 40, 60, 64, 70):
+            h = sum(any(ty == "JP_MY_NUMBER" for *_, ty in ref.detect("マイナンバー" + cs * d_ + " " + v)) for v in my); r_.append(f"{pc(h, len(my), 0)}%")
+        rows.append([fill] + r_)
+    OUT.extend(tbl(["dolgu (My Number baglam kelimesinden sonra)", "10 karakter", "20", "21", "22", "40", "60", "64", "70"], rows))
+    P("Baglam kelimesi `マイナンバー` (18 bayt) adayin SOLUNDA; pencere sol = 64 bayt. ASCII dolguda sinir ~46 karakter, CJK dolguda 15 karakter (46 bayt) olmali; karakter tabanli pencere her ikisinde 64 olurdu.")
+    P("")
+    # (g) H1 gate (ii): aday basina yanlis maske
+    res = pmap(d4g_worker, list(range(1, D4_SEEDS + 1))); size = sum(r[0] for r in res); u = size / 102400; cls = {}; rt = {}
+    for _, c, s in res:
+        for k, v in c.items(): cls[k] = cls.get(k, 0) + v
+        for k, (a, b) in s.items(): x = rt.setdefault(k, [0, 0]); x[0] += a; x[1] += b
+    R["d15"]["h1"] = dict(cls=cls, rt=rt, u=u, size=size)
+    P("### (g) H1 kapisi (i) sinif basina FP ve (ii) aday basina yanlis maske orani (D4 korpusu, dosya = leaf)")
+    P("")
+    P(f"{size:,} bayt ({u:.1f} x 100 KB); sinif basina isabet: " + (", ".join(f"{k} {v}" for k, v in sorted(cls.items())) or "yok") + f" (toplam {sum(cls.values())} = {sum(cls.values()) / u:.3f} / 100 KB).")
+    P("")
+    OUT.extend(tbl(["sayisal tur", "aday (sinif icinde)", "validator'i gecen = yanlis maske", "aday basina %", "SPEC §7 H1 (ii) tavani"], [[k, str(rt[k][0]), str(rt[k][1]), pc(rt[k][1], rt[k][0], 2), t_] for k, t_ in (("TCKN", "<= 1.1"), ("DE_STEUER_ID", "<= 0.5"), ("CREDIT_CARD", "<= 3.1"), ("ES_DNI", "<= 4.1"), ("ES_NIE", "<= 4.1"))]))
+    P("")
+# ---------------------------------------------------------------- D16 vault tasarimi (SPEC §3.10, gercek `ref.Vault` + `ref.redact_request`)
+B3N2 = (500, 2000, 10000); B3S2 = max(1, 2 // Q)
+
+def _body(msgs): return json.dumps({"model": "claude-x", "max_tokens": 1000, "messages": msgs}, ensure_ascii=False).encode()
+def _toks(s): return [t for t in "".join(ch if ch.isalnum() else " " for ch in s).split() if len(t) >= 4]
+def _leaks(shown, asst):  # yerlestirilen degerin herhangi bir >= 4 karakterlik parcasi (placeholder'lar cikarilmis) metinde kaldi mi
+    for a, b in reversed(ref._ph_spans(asst)): asst = asst[:a] + " " + asst[b:]
+    return any(t in asst for t in _toks(shown))
+def _leaf_txt(b, only=("TEXT", "STRONG", "ASSISTANT")): return [json.loads(b'"' + b[x:y] + b'"') for x, y, c, _ in ref.walk(b) if c in only]
+
+def d16_worker(cell):
+    kind, n, seed = cell
+    d = gen.id_dump(9000 + 31 * seed + n, n, weak=kind == "weak"); inv = {}
+    st = {}; V = ref.Vault(KEY); b1 = _body([{"role": "user", "content": d["text"]}]); ref.redact_request(b1, KEY, V, stats=st); inv = set(V.ph2v.values())
+    vals = [d["text"][a:b] for a, b, _ in d["spans"] if d["text"][a:b] in inv]
+    at = gen.assistant_turn(9500 + 31 * seed + n, vals, min(B3_K, len(vals)))
+    b2 = _body([{"role": "user", "content": d["text"]}, {"role": "assistant", "content": at["text"]}, {"role": "user", "content": "devam"}]); st2 = {}
+    r2 = ref.redact_request(b2, KEY, stats=st2); asst = _leaf_txt(r2)[1]; c = {}
+    # planted: [a, b, deger, bicim]; maskeleme yerlestirilen metnin ayni konumunu kapsamali: yerlestirilen deger asst metninde birebir kaliyor mu
+    for a, b, v, f in at["planted"]:
+        shown = at["text"][a:b]; lk = _leaks(shown, asst)
+        for k in ("all", "f:" + f, "dig" if v.replace("-", "").isdigit() else "nondig"):
+            x = c.setdefault(k, [0, 0]); x[0] += 1; x[1] += lk
+    return cell, len(d["spans"]), len(V.ph2v), c, st2.get("late", 0)
+
+def d16c_worker(cap):  # keyword-assignment secret'larinin automaton cap'i
+    rng = random.Random(16000); K = 400; vals = [gen.secret_assigned(rng) for _ in range(K)]
+    lines = [f"USER{i}_PASSWORD={v}" for i, v in enumerate(vals)]; V = ref.Vault(KEY, cap); st = {}
+    pick = rng.sample(range(K), 200)
+    asst = "\n".join(f"the value is {vals[i]} ok" for i in pick)
+    b2 = _body([{"role": "user", "content": "\n".join(lines)}, {"role": "assistant", "content": asst}, {"role": "user", "content": "x"}]); st2 = {}; r2 = ref.redact_request(b2, KEY, ref.Vault(KEY, cap), stats=st2)
+    a2 = _leaf_txt(r2)[1]; lk_in = lk_out = n_in = n_out = 0
+    # birimler: slot sirasi = ilk gorulme sirasi; ilk `cap` degerin ilk `cap` degeri (digit + >= 2 sinif sarti) automaton'dadir
+    ok_ = [i for i, v in enumerate(vals) if len(v) >= 8 and any(c.isdigit() for c in v) and ref._classes(v) >= 2]; inside = set(ok_[:cap])
+    for i in pick:
+        lk = _leaks(vals[i], a2)
+        if i in inside: n_in += 1; lk_in += lk
+        else: n_out += 1; lk_out += lk
+    return cap, K, len(ok_), n_in, lk_in, n_out, lk_out, st2.get("unspread", 0), len(pick), lk_in + lk_out
+
+def d16():
+    H("## D16. SPEC §3.10 vault tasarimi: birim / `first_unit`, Yol 1 (aday + sozluk, sayi siniri yok), Yol 2 (automaton, cap 256, turev formlar)")
+    P(f"Gercek `ref.redact_request` (Anthropic govdesi: user dokum -> assistant turu -> user; her istek sifirdan kurulur). 1. tur: N gecerli kimlik iceren dokum (`gen.id_dump`, `weak`: JP/KR/Aadhaar baglamli); 2. tur 'asistan' metni (`gen.assistant_turn`): vault'taki degerlerden "
+      f"rastgele {B3_K} tanesi **acik**, baglam kelimesi OLMADAN (%60 duz, %20 bosluklu, %20 tireli yazim); ASSISTANT sinifi: taze tespit yok, yalniz vault-pass. Olcu: asistan metninde BIREBIR kalan (maskesiz) yerlestirme. {B3S2} seed x N. "
+      "Karsilastirma icin D9 tablosu (eski cap'li literal arama: 266 / 416 / 574 sizinti; ayracli 749/749).")
+    P("")
+    cells = [(k, n, s) for k, ns in (("strong", B3N2), ("weak", (500, 1500))) for n in ns for s in range(B3S2)]
+    res = pmap(d16_worker, cells); R["d16"] = {}; rows = []
+    for kind, ns in (("strong", B3N2), ("weak", (500, 1500))):
+        for n in ns:
+            rs = [r for r in res if r[0][0] == kind and r[0][1] == n]; tot = {}
+            for r in rs:
+                for k, (a, b) in r[3].items(): x = tot.setdefault(k, [0, 0]); x[0] += a; x[1] += b
+            R["d16"][(kind, n)] = tot; g = lambda k: tot.get(k, [0, 0]); fm = lambda k: f"{g(k)[1]}/{g(k)[0]}"
+            rows.append([kind, str(n), f"{sum(r[2] for r in rs) / len(rs):.0f}", fm("all"), pc(g("all")[1], g("all")[0], 1), fm("f:plain"), fm("f:space"), fm("f:dash"), fm("dig"), fm("nondig"), str(sum(r[4] for r in rs))])
+    OUT.extend(tbl(["tur", "N", "vault (ort.)", "maskesiz kalan / yerlestirilen", "%", "duz", "bosluklu", "tireli", "rakamli", "harfli", "LATE-DETECT (2. istekte)"], rows))
+    tl = sum(v["all"][1] for v in R["d16"].values()); tn = sum(v["all"][0] for v in R["d16"].values()); R["d16"]["total"] = (tl, tn)
+    P(f"Toplam maskesiz kalan: {tl}/{tn} (hedef 0). Ayracli yazimlar (bosluk/tire) dahil: {sum(v.get('f:space', [0, 0])[1] + v.get('f:dash', [0, 0])[1] for k, v in R['d16'].items() if k != 'total')}/"
+      f"{sum(v.get('f:space', [0, 0])[0] + v.get('f:dash', [0, 0])[0] for k, v in R['d16'].items() if k != 'total')} (eski cap'li arama: 749/749).")
+    P("")
+    P("### Automaton cap'i (Yol 2): keyword-assignment secret'lari")
+    P("")
+    P("1. turda 400 satir `USER<i>_PASSWORD=<rastgele 16-40 karakter>`; her biri 1. turda yerinde maskelenir. 2. tur: bunlardan 200 tanesi anahtarsiz, acik yazilir. Yol 2 sarti (>= 8 B, rakam + >= 2 sinif) gecen degerler automaton slotlarina ilk gorulme sirasiyla girer; cap asilirsa yayilmaz.")
+    P("")
+    cr = pmap(d16c_worker, [256, 1024]); R["d16"]["cap"] = cr
+    OUT.extend(tbl(["cap", "satir", "yayilma sartini gecen", "cap icindeki yerlestirme", "cap icinde sizan", "cap disindaki yerlestirme", "cap disinda sizan", "'yayilamadi' sayaci", "toplam yerlestirme", "toplam sizan"], [[str(c[0]), str(c[1]), str(c[2]), str(c[3]), str(c[4]), str(c[5]), str(c[6]), str(c[7]), str(c[8]), str(c[9])] for c in cr]))
+    P("")
+
+# ---------------------------------------------------------------- D17 ucuncu kat JSON
+def esc_L(x, ea): return json.dumps(x, ensure_ascii=ea)[1:-1]
+def d17_worker(c):
+    out = {}; lo, hi = c
+    for i in range(lo, hi):
+        x = DOCS[i]["text"]; spans = ref.detect(x)
+        for j, ea in enumerate((True, False)):
+            def lay(t, k):  # k kat gomulu
+                for _ in range(k): t = '{"r": "' + esc_L(t, ea) + '"}'
+                return t
+            for k in (2, 3):
+                # k kat: x -> JSON(string) ... k - 1 kez sarmalanir, son kacis ham metin
+                a1 = x
+                for _ in range(k - 1): a1 = '{"r": "' + esc_L(a1, ea) + '"}'
+                raw = esc_L(a1, ea)
+                def off(p):
+                    t = x[:p]
+                    for _ in range(k - 1): t = '{"r": "' + esc_L(t, ea)
+                    return len(esc_L(t, ea))
+                want = {(off(a), off(b), ty) for a, b, ty in spans}
+                for dep in (2, 3):
+                    got = set(ref.detect_escaped(raw, depth=dep)); m = out.setdefault((k, dep, j), [0, 0, 0, 0])
+                    m[0] += 1; m[1] += got != want; m[2] += len(want - got)
+                    mk = mask_raw(raw, sorted(got))
+                    try:
+                        s = json.loads('"' + mk + '"')
+                        for _ in range(k - 1): s = json.loads(s)["r"]
+                    except (ValueError, KeyError, TypeError): m[3] += 1
+    return out
+
+def d17():
+    n = max(20, N_D7 // 3); rs = pmap(d17_worker, [(a, min(n, a + 48)) for a in range(0, n, 48)]); tot = {}
+    for o in rs:
+        for k, v in o.items(): x = tot.setdefault(k, [0] * 4); [x.__setitem__(i, x[i] + v[i]) for i in range(4)]
+    R["d17"] = tot
+    H("## D17. SPEC §3.2 `inner` birlesimi: iki ve UC kat gomulu JSON (derinlik cap 2)")
+    P(f"`corpus(5001, n)` ilk {n:,} belge; k kat = metin `{{\"r\": \"...\"}}` icine k-1 kez gomulur, ham metin son kacis. Beklenen kume = `ref.detect(x)` span'lerinin kacis uzunluklariyla ham ofsete tasinmasi. `depth` = `ref.detect_escaped(depth=)`: SPEC cap'i 2; 3 = karsilastirma. "
+      "'maskeli JSON bozuk' = span'ler sabit bicimli placeholder ile degistirilince k kat `json.loads` ile cozulemiyor.")
+    P("")
+    OUT.extend(tbl(["gomulu kat", "derinlik cap", "kacis", "belge", "kume farki (belge)", "EKSIK span", "maskeli JSON bozuk (belge)"], [[str(k), str(dep), ("ensure_ascii=True", "ensure_ascii=False")[j], str(v[0]), str(v[1]), str(v[2]), str(v[3])] for (k, dep, j), v in sorted(tot.items())]))
+    P("")
+
+# ---------------------------------------------------------------- D18 walker
+def _jstr(o, out):
+    if isinstance(o, str): out.append(o)
+    elif isinstance(o, dict):
+        for v in o.values(): _jstr(v, out)
+    elif isinstance(o, list):
+        for v in o: _jstr(v, out)
+
+def _all_strs(nd, b, out):
+    if nd[0] == "s": out.append(json.loads(b'"' + b[nd[1]:nd[2]] + b'"'))
+    elif nd[0] == "o":
+        for _, v in nd[1]: _all_strs(v, b, out)
+    elif nd[0] == "a":
+        for v in nd[1]: _all_strs(v, b, out)
+
+def d18_worker(c):
+    lo, hi = c; r = dict(n=0, same=0, leafeq=0, subset=0, dup_rej=0, dup=0, tr_rej=0, tr=0, strings=0, err=0)
+    for s in range(lo, hi):
+        b = gen.random_json(s); r["n"] += 1
+        try: r["same"] += ref.redact_request(b, KEY) == b
+        except ValueError: r["err"] += 1
+        try:
+            w = ref.Walker(b); a = []; _all_strs(w.tree(), b, a); e = []; _jstr(json.loads(b), e); r["leafeq"] += a == e; r["strings"] += len(a)
+            leaves = {(x, y) for x, y, _, _ in ref.walk(b)}; r["subset"] += all(json.loads(b'"' + b[x:y] + b'"') in set(e) for x, y in leaves)
+        except ValueError: pass
+        if s % 10 == 0:
+            r["dup"] += 1
+            try: ref.walk(gen.dup_json(s))
+            except ref.WalkError: r["dup_rej"] += 1
+            r["tr"] += 1
+            try: ref.walk(gen.trunc_json(s))
+            except ref.WalkError: r["tr_rej"] += 1
+    return r
+
+def d18():
+    n = max(200, 20000 // Q); ch = [(a, min(n, a + 500)) for a in range(0, n, 500)]
+    rs = pmap(d18_worker, [(a + 18000, b + 18000) for a, b in ch]); t = {k: sum(r[k] for r in rs) for k in rs[0]}; R["d18"] = t
+    d128 = b'{"a":' + b"[" * 127 + b"]" * 127 + b"}"; d129 = b'{"a":' + b"[" * 128 + b"]" * 128 + b"}"
+    def rej(x):
+        try: ref.walk(x); return False
+        except ref.WalkError: return True
+    R["d18"]["depth"] = (rej(d128), rej(d129))
+    H("## D18. SPEC §3.1 byte-preserving walker + `redact_request` bayt-ozdes gecis")
+    P(f"`gen.random_json(seed)` ile {t['n']:,} rastgele JSON (kok nesne, derinlik <= 10, tanınan key'ler nesne basina bir kez; bosluk bicimleri, `\\uXXXX`/vekil cifti/`\\/` kacislari, ham UTF-8, sayi/literal/bos kapsayici; hassas veri YOK). "
+      "(i) `ref.redact_request(govde)` ciktisi girdiyle bayt-ozdes mi; (ii) walker'in string DEGER listesi `json.loads` agaciyla ayni sirada ayni mi (anahtarlar sayilmaz); (iii) `walk` leaf'leri bu kumenin altkumesi mi; "
+      f"(iv) {t['dup']:,} belgede ayni nesnede tanınan key iki kez -> reddedilmeli; (v) {t['tr']:,} kesik belge -> reddedilmeli; (vi) derinlik 128 kabul / 129 ret.")
+    P("")
+    OUT.extend(tbl(["olcum", "sonuc", "hedef"], [["bayt-ozdes passthrough", f"{t['same']}/{t['n']} (hata {t['err']})", "tamami"], ["walker string listesi == json.loads", f"{t['leafeq']}/{t['n']} ({t['strings']:,} string)", "tamami"],
+                  ["walk leaf'leri altkume", f"{t['subset']}/{t['n']}", "tamami"], ["yinelenen tanınan key reddi", f"{t['dup_rej']}/{t['dup']}", "tamami"], ["kesik belge reddi", f"{t['tr_rej']}/{t['tr']}", "tamami"],
+                  ["derinlik 128 reddedilen / 129 reddedilen", f"{R['d18']['depth'][0]} / {R['d18']['depth'][1]}", "False / True"]]))
+    P("")
+# ---------------------------------------------------------------- D19 uctan uca Anthropic Messages govdesi
+N_SES = max(6, 400 // Q)
+def _det_ok(t, v):  # tek leaf'te ref.detect bu degeri kapsiyor mu (tasarim geregi kacak ayrimi)
+    p = t.find(v); return p >= 0 and any(s <= p and p + len(v) <= e for s, e, _ in ref.detect(t))
+
+def _hay(b, cls=("TEXT", "STRONG", "ASSISTANT")):  # redakte govdenin taranabilir leaf'leri: duz metin + JSON-in-string leaf'lerin string degerleri
+    out = []
+    for x, y, c, _ in ref.walk(b):
+        if c in cls:
+            t = json.loads(b'"' + b[x:y] + b'"'); out.append(t)
+            if t.lstrip()[:1] in "{[":
+                try: ss = []; _jstr(json.loads(t), ss); out.append("\n".join(ss))
+                except ValueError: pass
+    return "\n".join(out)
+
+def d19_worker(seed):
+    S = gen.anthropic_session(seed, 4); r = dict(n=0, lab={}, th_bad=0, th_n=0, pre_bad=0, pre_n=0, rt_bad=0, rt_n=0, same_bad=0, err=0, masked={}, late=0, rh=0, sys_diff=0)
+    reds = []; Vs = []
+    try:
+        for b in S["bodies"]:
+            st = {}; V = ref.Vault(KEY); rb = ref.redact_request(b, KEY, V, stats=st); reds.append(rb); Vs.append(V)
+            for k, v in st["masked"].items(): r["masked"][k] = r["masked"].get(k, 0) + v
+            r["late"] += st.get("late", 0); r["rh"] += st.get("reasoning_hits", 0)
+            r["rt_n"] += 1; r["rt_bad"] += json.loads(ref.restore_body(rb, V.ph2v)) != json.loads(b)
+    except ValueError: r["err"] += 1; return r
+    last = reds[-1]; ht, ha = _hay(last, ("TEXT", "STRONG")), _hay(last, ("ASSISTANT",)); ea = seed % 2 == 0
+    first = {}
+    for l in S["labels"]:
+        if l["kind"] not in ("thinking", "assistant_echo", "tool_use_input") and (l["value"] not in first): first[l["value"]] = _det_ok(l["text"], l["value"])
+    for l in S["labels"]:
+        if l["kind"] == "thinking": continue
+        v, ty = l["value"], l["type"]
+        det = _det_ok(l["text"], v) if l["kind"] not in ("assistant_echo", "tool_use_input") else first.get(v, False)
+        leak = v in (ha if l["kind"] in ("assistant_echo", "tool_use_input") else ht); x = r["lab"].setdefault(ty, [0, 0, 0, 0, 0]); x[0] += 1; x[1] += det; x[2] += leak; x[3] += leak and det
+        x[4] += bool(leak and det and ty == "SECRET_ASSIGNED" and l["kind"] in ("assistant_echo", "tool_use_input") and not (len(v.encode()) >= 8 and any(c.isdigit() for c in v) and ref._classes(v) >= 2))  # SPEC §3.10 yayilma sarti disi: tasarim geregi
+    for th, sig in S["thinking"]:  # thinking / signature baytlari redakte govdelerde ayni mi
+        for ob, rb in zip(S["bodies"], reds):
+            for s_ in (th, sig):
+                eb = json.dumps(s_, ensure_ascii=ea)[1:-1].encode()
+                if eb in ob: r["th_n"] += 1; r["th_bad"] += eb not in rb
+    for k in range(len(reds) - 1): r["pre_n"] += 1; r["pre_bad"] += not reds[k + 1].startswith(reds[k][:-2])
+    # sabit kisimlar (system + tools): her gövdede ayni baytlar
+    cut = lambda b: b[:b.index(b'"messages"')]
+    r["sys_diff"] += len({cut(x) for x in reds}) != 1
+    return r
+
+def d19():
+    rs = pmap(d19_worker, list(range(19000, 19000 + N_SES))); R["d19"] = t = dict(n=sum(r["n"] for r in rs) or N_SES, lab={}, masked={})
+    for k in ("th_bad", "th_n", "pre_bad", "pre_n", "rt_bad", "rt_n", "err", "late", "rh", "sys_diff"): t[k] = sum(r[k] for r in rs)
+    for r in rs:
+        for ty, v in r["lab"].items(): x = t["lab"].setdefault(ty, [0, 0, 0, 0, 0]); [x.__setitem__(i, x[i] + v[i]) for i in range(5)]
+        for k, v in r["masked"].items(): t["masked"][k] = t["masked"].get(k, 0) + v
+    H("## D19. Uctan uca: Anthropic Messages govdesi (`gen.anthropic_session` -> `ref.redact_request` -> `ref.restore_body`)")
+    P(f"{N_SES:,} oturum x 4 tur = {N_SES * 4:,} istek govdesi (system [attribution entry + metin, `cache_control`], 5 tool tanimi, cok turlu mesajlar: user text / `thinking`+`signature` / assistant text / `tool_use` / `tool_result` (duz, `[].text`, JSON-in-string); "
+      "etiketli degerler `gen.corpus` belgelerinden; asistan metni ve `tool_use.input` daha once gecmis degerleri tekrarlar; thinking blogu da eski bir degeri anar). Her istek yeni bir vault ile islenir (client orijinalleri geri yollar). "
+      "**Tespit edilebilir** = degerin kendi leaf'inin duz metninde `ref.detect` onu kapsiyor (anahtarsiz atama, baglamsiz zayif kimlik tasarim geregi kacar); asistan/tool_use tekrari = ilk gectigi yerde tespit edildiyse beklenen maske.")
+    P("")
+    rows = []; tt = [0, 0, 0, 0, 0]
+    for ty, (n, d, lk, lkd, ds) in sorted(t["lab"].items()): rows.append([ty, str(n), str(d), str(lk), str(lkd), str(ds), str(lkd - ds), pc(lkd - ds, d, 2)]); [tt.__setitem__(i, tt[i] + (n, d, lk, lkd, ds)[i]) for i in range(5)]
+    rows.append(["TOPLAM", str(tt[0]), str(tt[1]), str(tt[2]), str(tt[3]), str(tt[4]), str(tt[3] - tt[4]), pc(tt[3] - tt[4], tt[1], 2)]); R["d19"]["tot"] = tt
+    OUT.extend(tbl(["etiket turu", "etiketli deger", "tespit edilebilir", "son govdede acik kalan (tumu)", "tespit edilebilir olup acik kalan", "bunlardan: SPEC §3.10 yayilma sarti disi (rakamsiz/tek sinif atama degeri, asistan tekrari; tasarim)", "tasarim disi acik kalan", "tasarim disi kacak %"], rows))
+    P(f"- thinking/signature bayt-ozdesligi: {t['th_n']} (blok x govde) karsilastirmada {t['th_bad']} fark (hedef 0); thinking'de salt-okunur tarama isabeti: {t['rh']}.")
+    P(f"- onek determinizmi (govde N redakte hali, kapanis `]}}` haric, govde N+1'in bayt oneki mi): {t['pre_n']} ciftte {t['pre_bad']} ihlal (hedef 0); system+tools bolumu tum turlerde bayt-ozdes degil: {t['sys_diff']} oturum (hedef 0).")
+    P(f"- `restore_body` gidis-donus (`json.loads(restore(redact(x))) == json.loads(x)`): {t['rt_n']} govdede {t['rt_bad']} ihlal (hedef 0); fail-closed hata: {t['err']} oturum (hedef 0).")
+    P(f"- tur bazinda maske sayisi (TYPE kodu): " + ", ".join(f"{k} {v}" for k, v in sorted(t["masked"].items())) + f"; LATE-DETECT sayaci toplam {t['late']}.")
+    P("")
+
+# ---------------------------------------------------------------- D12b: 43 onek kurali + base64 sarmali
+N_PF = max(8, 100 // Q)
+def d12b_worker(seed):
+    out = {}; per = max(2, N_PF // 4)
+    for lab, t, v in gen.prefix_docs(12200 + seed, per):
+        p = t.find(v); sp = ref.detect(t); x = out.setdefault(lab, [0, 0]); x[0] += 1; x[1] += any(s <= p and p + len(v) <= e and ty.startswith("SECRET") for s, e, ty in sp)
+    neg = {}
+    for lab, t in gen.prefix_short(12300 + seed, 2): x = neg.setdefault(lab, [0, 0]); x[0] += 1; x[1] += bool(ref.detect(t))
+    b64 = {}
+    for lab, t, al in gen.b64_cases(12400 + seed, 9): x = b64.setdefault((lab, al), [0, 0]); x[0] += 1; x[1] += any(ty == "SECRET_PREFIXED" for *_, ty in ref.detect(t))
+    bn = sum(bool(ref.detect(x)) for x in gen.b64_neg(12500 + seed, 40))
+    return out, neg, b64, bn
+
+def d12b():
+    rs = pmap(d12b_worker, list(range(4))); rec = {}; neg = {}; b64 = {}; bn = 0
+    for o, ng, b, n_ in rs:
+        for k, v in o.items(): x = rec.setdefault(k, [0, 0]); x[0] += v[0]; x[1] += v[1]
+        for k, v in ng.items(): x = neg.setdefault(k, [0, 0]); x[0] += v[0]; x[1] += v[1]
+        for k, v in b.items(): x = b64.setdefault(k, [0, 0]); x[0] += v[0]; x[1] += v[1]
+        bn += n_
+    R["d12b"] = dict(rec=rec, neg=neg, b64=b64, bn=bn)
+    H("## D12b. 43 onek kurali (SPEC §3.4/§3.5): kural basina recall, kisa govde negatifi, base64 sarmali")
+    P(f"`gen.prefix_docs` (generator `research/02 §3` sekillerinden bagimsiz yazildi; tasiyici: duz cumle / `export X_CRED=` / JSON / kod): her kural icin {sum(v[0] for v in rec.values()) // len(rec)} deger; recall = deger span'inin SECRET olarak TAMAMEN kapsanmasi. "
+      "Kisa govde: onek + 5 karakter (maskelenmemeli). Kapi (SPEC §7): kural basina >= %99.5.")
+    P("")
+    rows = [[k, str(v[0]), str(v[1]), pc(v[1], v[0], 2), ci(v[1], v[0]), f"{neg[k][1]}/{neg[k][0]}", "GECIYOR" if 100 * v[1] / v[0] >= 99.5 else "GECMIYOR"] for k, v in rec.items()]
+    OUT.extend(tbl(["kural", "n", "maskelenen", "recall %", "%95 GA (Wilson)", "kisa govde yanlis maske", "kapi >= %99.5"], rows))
+    mn = min(100 * v[1] / v[0] for v in rec.values()); R["d12b"]["min"] = mn; R["d12b"]["fail"] = [k for k, v in rec.items() if 100 * v[1] / v[0] < 99.5]
+    R["d12b"]["wmin"] = min(wilson(v[1], v[0])[0] for v in rec.values())
+    P(f"En dusuk recall %{mn:.2f}; en dusuk Wilson alt siniri %{R['d12b']['wmin']:.2f}; kapi alti kural: {', '.join(R['d12b']['fail']) or 'yok'}; kisa govdede toplam yanlis maske {sum(v[1] for v in neg.values())}/{sum(v[0] for v in neg.values())}.")
+    P("")
+    P("### base64 sarmali secret (`Authorization: Basic <b64>`, `token=<b64>`, `{\"auth\": \"<b64>\"}`; onek baytlari ile 3 hizalama)")
+    P("")
+    rows = [[lab, str(al), str(v[0]), str(v[1]), pc(v[1], v[0], 1)] for (lab, al), v in sorted(b64.items())]
+    OUT.extend(tbl(["ic secret", "hizalama (onek bayt % 3)", "n", "tum run maskelendi", "%"], rows))
+    bt = [sum(v[0] for v in b64.values()), sum(v[1] for v in b64.values())]; R["d12b"]["b64"] = bt
+    P(f"Toplam {bt[1]}/{bt[0]} ({pc(bt[1], bt[0], 1)}%); secret icermeyen base64 blob'larda yanlis maske: {bn}/{4 * 40}.")
+    P("")
+
+# ---------------------------------------------------------------- D14m cok kelimeli terim
+def d14m():
+    H("## D14m. `terms.txt` kucuk harf varyanti: cok kelimeli sozluk-kelimesi terimleri (SPEC §8 'cok kelimeli terim istisnasi ölçülmedi' maddesinin olcumu)")
+    txt = gen.collision_multi(14001, 100); txt2 = gen.collision_prose(5200, 100); mw = list(gen.MW_TERMS); rows = []; R["d14m"] = {}
+    for name, lo in (("tum varyantlar (lower=True)", True), ("kucuk harf varyanti yok (lower=False)", False), ("SPEC kurali (cok kelimeli: kucuk harf VAR)", "spec")):
+        fp = len(ref.detect(txt, terms={"mask": mw, "lower": lo})); fp2 = len(ref.detect(txt2, terms={"mask": mw, "lower": lo}))
+        rec = sum(bool(ref.detect(f"x {w.lower()} y", terms={"mask": [w], "lower": lo})) for w in mw)
+        R["d14m"][name] = (fp, rec, fp2); rows.append([name, str(fp), pc(fp, len(txt.split()), 2), str(fp2), pc(fp2, len(txt2.split()), 2), f"{rec}/{len(mw)}"])
+    OUT.extend(tbl(["kural", "bigram-stres metni: TERM maskesi (yanlis)", "% (kelime basina)", "dogal sozluk metni (`collision_prose`): TERM maskesi (yanlis)", "% (kelime basina)", "kucuk harfli yazim yakalandi"], rows))
+    P(f"Veri: `gen.collision_multi` = {len(txt.encode()):,} bayt, {len(txt.split()):,} kelime; terimler: {', '.join(mw)}; metinde `will mark`, `may hope`, `will grace`, `bill may`... gibi dogal kucuk harfli bigramlar vardir (gercek isim yok; her maske yanlistir).")
+    P("")
+
+# ---------------------------------------------------------------- D10b genisletilmis ad havuzlari (>= 150'ser)
+def d10b():
+    B_, S_ = gen.BENIGN_NAMES2, gen.SECRET_NAMES2; res = dict(pmap(d10_worker, list(enumerate(B_ + S_)))); R["d10b"] = res
+    H(f"## D10b. Anahtar kurali: genisletilmis ad havuzlari ({len(B_)} iyi huylu, {len(S_)} gizli; gercekci env / JSON / YAML adlari)")
+    P(f"D10 ile ayni yontem (ad basina 200 rastgele 16-32 alnum deger, ad 'maskelendi' = >= %50 deger maskelendi; yalniz ADIN etkisi, iyi huylu havuz icin ust sinir); havuz = D10 havuzu + {len(gen._SVC)} servis x (`_TOKEN`, `_API_KEY`, `_SECRET` veya `_PASSWORD`) env adlari + elle yazilmis adlar (camelCase, tireli, YAML, tuzak iyi huylu adlar). "
+      "Kurallar: **spec** = SPEC §3.4/§3.8 tam kural (normalizasyon + `passw pwd secret` + `pass` parcasi + `api_key apikey private_key access_token auth_token credential` + BUYUK env `_TOKEN`/`_KEY`); **nonorm** = spec eksi snake_case normalizasyonu; "
+      "**nosuffix** = spec eksi `_TOKEN`/`_KEY` soneki; **narrow** = spec + A grubu yalniz son parca ise (SPEC §10-5 adayi; SPEC degil); **old/bare** = eski ref kurallari.")
+    P("")
+    sm = {}; rows = []
+    for k in ref.KEY_RULES:
+        bm = [n for n in B_ if res[n][k] >= 100]; sk = [n for n in S_ if res[n][k] < 100]; sm[k] = dict(ben=bm, sec=sk)
+        rows.append([k, f"{len(bm)}/{len(B_)} (%{100 * len(bm) / len(B_):.1f})", f"{len(S_) - len(sk)}/{len(S_)} (%{100 * (len(S_) - len(sk)) / len(S_):.1f})", f"{len(sk)}/{len(S_)} (%{100 * len(sk) / len(S_):.1f})"])
+    R["d10b_sum"] = sm
+    OUT.extend(tbl(["kural", "iyi huylu ad maskelendi (yanlis maske)", "gizli ad maskelendi", "gizli ad KACTI"], rows))
+    sx = lambda a, b: ([n for n in B_ if n in sm[a]["ben"] and n not in sm[b]["ben"]], [n for n in S_ if n in sm[b]["sec"] and n not in sm[a]["sec"]])
+    for lab, a, b in (("`_TOKEN`/`_KEY` soneki (spec vs nosuffix)", "spec", "nosuffix"), ("snake_case normalizasyonu (spec vs nonorm)", "spec", "nonorm"), ("A grubu 'son parca' daraltmasi, duz metin (narrow vs spec)", "narrow", "spec")):
+        fb, ys = sx(a, b) if a != "narrow" else ([n for n in B_ if n in sm["spec"]["ben"] and n not in sm["narrow"]["ben"]], [n for n in S_ if n in sm["narrow"]["sec"] and n not in sm["spec"]["sec"]])
+        if a == "narrow": P(f"- **{lab}**: yanlis maske {len(sm['spec']['ben'])} -> {len(sm['narrow']['ben'])}/{len(B_)} (kurtarilan iyi huylu ad {len(fb)}: {', '.join(f'`{n}`' for n in fb[:12])}); kacan gizli ad {len(sm['spec']['sec'])} -> {len(sm['narrow']['sec'])}/{len(S_)} (yeni kacak {len(ys)}: {', '.join(f'`{n}`' for n in ys[:12])}).")
+        else:
+            on, off = len(sm[a]["ben"]), len(sm[b]["ben"]); so, sf = len(sm[a]["sec"]), len(sm[b]["sec"]); nb_ = [n for n in B_ if n in sm[a]["ben"] and n not in sm[b]["ben"]]; ns_ = [n for n in S_ if n in sm[b]["sec"] and n not in sm[a]["sec"]]
+            P(f"- **{lab}**: kuralla {on}/{len(B_)} yanlis maske, {so}/{len(S_)} gizli kacak; kuralsiz {off}/{len(B_)}, {sf}/{len(S_)}. Kuralin marjinal etkisi: +{len(nb_)} yanlis maske ({', '.join(f'`{n}`' for n in nb_[:10]) or '-'}), {len(ns_)} gizli ad kurtarildi ({', '.join(f'`{n}`' for n in ns_[:10]) or '-'}).")
+    P("")
+    P(f"spec kuralinda kacan gizli adlar ({len(sm['spec']['sec'])}): " + ", ".join(f"`{n}`" for n in sm["spec"]["sec"]) + ".")
+    P("")
+
+# ---------------------------------------------------------------- D20 strong-checksum near-miss (tek rakami bozulmus gecerli deger)
+N_NM = max(40, 1000 // Q); NM_T = ("TCKN", "DE_STEUER_ID", "CREDIT_CARD", "IBAN", "ES_DNI", "ES_NIE", "IN_GSTIN")
+def d20_worker(i):
+    ty = NM_T[i]; rng = random.Random(20000 + i); h = [0, 0, 0]
+    for _ in range(N_NM):
+        v = gen.VALID[ty](rng).replace(" ", ""); ps = [k for k, c in enumerate(v) if c.isdigit()]; k = rng.choice(ps); d = rng.choice([c for c in gen.DIG if c != v[k]]); m = v[:k] + d + v[k + 1:]
+        sp_ = [t_ for a, b, t_ in ref.detect("x " + m + " y") if a < 2 + len(m) and 2 < b]; h[0] += 1; h[1] += ty in sp_; h[2] += bool(sp_) and ty not in sp_
+    return ty, h
+
+def d20():
+    H("## D20. Strong-checksum near-miss: gecerli degerin TEK rakami bozulur (SPEC §7: 'near-miss'lerin %100'u reddedilir')")
+    res = dict(pmap(d20_worker, list(range(len(NM_T))))); R["d20"] = res
+    P(f"Tur basina {N_NM:,} deger (`gen.VALID`), rastgele bir rakam konumu baska bir rakamla degistirilir (checksum'u bozar); ayni TURLE maskelenen oran (baska bir turun validator'unun rastgele gecmesi ayri sutunda: D1 rastgele gecis orani). Tek rakam degisimi Luhn / mod-97 / mod-23'te her zaman gecersiz kilar; TCKN / Steuer-ID / GSTIN'de her zaman degil.")
+    P("")
+    OUT.extend(tbl(["tur", "n", "ayni turle maskelenen (near-miss reddedilmedi)", "%", "baska turle maskelenen (rastgele gecis)", "%"], [[t, str(v[0]), str(v[1]), pc(v[1], v[0], 2), str(v[2]), pc(v[2], v[0], 2)] for t, v in res.items()]))
+    P("")
+
+# ---------------------------------------------------------------- SPEC §7 tek tablo
+def gates():
+    v, rows = R["d5_view"], []; add = lambda g, e, m, ok: rows.append([g, e, m, "GECTI" if ok else "KALDI"])
+    nk = lambda ts, h="holdout": (sum(v[(t, h)][0] for t in ts), sum(v[(t, h)][1] for t in ts))
+    fl = lambda ts: sum(1 for f in R["d5_fails"] if f[0] in ts)
+    d12b = R["d12b"]; add("Prefix secret: kural basina recall (43 kural, bagimsiz tasiyici)", ">= %99.5; canary %100", f"en dusuk %{d12b['min']:.2f} (n={max(2, N_PF // 4) * 4}/kural; en dusuk Wilson alt siniri %{d12b['wmin']:.2f}); kapi alti: {', '.join(d12b['fail']) or 'yok'}", not d12b["fail"])
+    s13 = R["d12"]; add("Prefix secret: 13 kural, gen.corpus holdout", ">= %99.5", f"en dusuk %{s13['minrec']:.2f} (n={s13['n']})", s13["minrec"] >= 99.5)
+    nmr = R["d12"]["nm"]; ns_ = sum(x[1] for x in R["d12b"]["neg"].values())
+    add("Prefix secret: negatif (near-miss, kisa govde, kod korpusu)", "0 maske", f"near-miss {sum(x[1] for x in nmr.values())}/{sum(x[0] for x in nmr.values())}; kisa govde {ns_}/{sum(x[0] for x in R['d12b']['neg'].values())}; kod korpusu {R['d12']['fp_neg']} isabet", not sum(x[1] for x in nmr.values()) and not ns_ and not R["d12"]["fp_neg"])
+    n_, k_ = nk(STRONG); worst = min((100 * v[(t, "holdout")][1] / v[(t, "holdout")][0], t) for t in STRONG if v[(t, "holdout")][0])
+    add("Strong-checksum + email: satir basina recall (hold-out)", ">= %99", f"sinif %{100 * k_ / n_:.2f} (n={n_}); en kotu {worst[1]} %{worst[0]:.2f}", worst[0] >= 99)
+    add("Strong-checksum + email: carrier x kodlama hucresi", ">= %97 her hucre", f"gate alti hucre/satir: {fl(STRONG)}", not fl(STRONG))
+    nm = R["d20"]; add("Strong-checksum: near-miss reddi", "%100 reddedilir", ", ".join(f"{t} {v_[1]}/{v_[0]}" for t, v_ in nm.items()) + " ayni turle maskelendi (baska turle: " + ", ".join(f"{t} {v_[2]}" for t, v_ in nm.items()) + ")", not sum(v_[1] for v_ in nm.values()))
+    n_, k_ = nk(WEAK); worst = min((100 * v[(t, "holdout")][1] / v[(t, "holdout")][0], t) for t in WEAK if v[(t, "holdout")][0])
+    add("Weak + context: tetikleyici pencerede recall (hold-out)", ">= %98", f"sinif %{100 * k_ / n_:.2f} (n={n_}); en kotu {worst[1]} %{worst[0]:.2f}; gate alti hucre/satir {fl(WEAK)}", worst[0] >= 98 and not fl(WEAK))
+    nd, nv, npd, np_, cv, cp = R["noctx"]; add("Weak: tetikleyicisiz maske", "0 maske", f"VKN {nd}/{nv}, PAN {npd}/{np_}", not nd and not npd)
+    c = R["d5p"]; kh = c[("spec", "keyed-holdout")]; add("Keyword-assignment: anahtar adi degerden once (hold-out)", ">= %95 (gate)", f"%{100 * kh[1] / kh[0]:.2f} (n={kh[0]}); tumunde %{100 * c[('spec', 'tumu')][1] / c[('spec', 'tumu')][0]:.2f} (n={c[('spec', 'tumu')][0]}; gate degil, README'de yayinlanir)", 100 * kh[1] / kh[0] >= 95)
+    h1 = R["d15"]["h1"]; num = ("TCKN", "DE_STEUER_ID", "CREDIT_CARD", "ES_DNI", "ES_NIE"); oth = {k: x for k, x in h1["cls"].items() if k not in num}
+    add("H1 (i): context'siz sayisal tipler disindaki her sinifta FP", "0", ", ".join(f"{k} {x}" for k, x in sorted(oth.items())) or "tum siniflarda 0", not oth)
+    cap = {"TCKN": 1.1, "DE_STEUER_ID": 0.5, "CREDIT_CARD": 3.1, "ES_DNI": 4.1, "ES_NIE": 4.1}; ok2 = True; txt = []
+    for t, th in cap.items():
+        n0, k0 = h1["rt"][t]; r_ = 100 * k0 / n0 if n0 else 0; ok2 &= r_ <= th; txt.append(f"{t} %{r_:.2f} ({k0}/{n0}) <= {th}")
+    add("H1 (ii): sayisal tiplerde aday basina yanlis maske", "TCKN <= 1.1, Steuer <= 0.5, kart <= 3.1, DNI/NIE <= 4.1", "; ".join(txt), ok2)
+    a, b, *_ = R["d4"]; add("H1 (iii): toplam FP / 100 KB ve A = B (dosya = leaf, satir = leaf)", "<= 3.2 ve A = B", f"A {a:.3f}; B {b:.3f}", a <= 3.2 and abs(a - b) < 1e-9)
+    d1 = R["d1"]; n1 = N_D1; r_ = {t: 100 * d1[t] / n1 for t in ("TCKN", "DE_STEUER_ID", "CREDIT_CARD", "ES_DNI", "ES_NIE")}
+    add("H2 (sayi-yogun): yalniz (ii); rastgele gecis oranlari tavan altinda", "TCKN <= 1.1, Steuer <= 0.5, kart <= 3.1, DNI/NIE <= 4.1", "; ".join(f"{t} %{x:.2f}" for t, x in r_.items()), all(r_[t] <= cap[t] for t in cap))
+    dp = R["d7p"]; add("Escape esitligi: ham ve \\uXXXX belgede span kumesi birebir", "fark 0", f"fark {sum(dp['diff']) if isinstance(dp['diff'], (list, tuple)) else dp['diff']} belge-varyanti", not (sum(dp["diff"]) if isinstance(dp["diff"], (list, tuple)) else dp["diff"]))
+    d14 = R["d14"]; gn, gh = d14["specgen"]; add("terms.txt: uretilen tum varyantlar (SPEC kurali)", "%100", f"{gh}/{gn} (%{100 * gh / gn:.2f}); alt-dizi tuzagi {d14['trap'][1]}/{d14['trap'][0]} maskelendi (hedef 0)", gh == gn and not d14["trap"][1])
+    f13 = R["d13_fp"]; u13 = f13["u"]; mx = max((x / u13 for x in f13["cn"].values()), default=0)
+    add("Ulusal mobil: ON'a gecis sarti (baglam kelimeli stres korpusu, ulke basina)", "<= 0.1 FP / 100 KB", f"H1 {f13['h1']:.3f}; stres en kotu ulke {mx:.2f} (toplam {f13['stress']:.1f}) -> v0.1'de OFF kalir", mx <= 0.1)
+    # regresyon: SPEC'te alintilanan onceki referans degerlere gore >0.5 puan dusus
+    prev = {"strong": 100.00, "weak": 100.00, "keyed hold-out": 99.45, "prefix (13 kural, en dusuk)": 100.00}
+    cur = {"strong": 100 * nk(STRONG)[1] / nk(STRONG)[0], "weak": 100 * nk(WEAK)[1] / nk(WEAK)[0], "keyed hold-out": 100 * kh[1] / kh[0], "prefix (13 kural, en dusuk)": R["d12"]["minrec"]}
+    add("Regresyon: onceki referansa (SPEC'te alintilanan) gore recall dususu", "<= 0.5 puan her hucrede", "; ".join(f"{k}: {prev[k]:.2f} -> {cur[k]:.2f}" for k in prev), all(prev[k] - cur[k] <= 0.5 for k in prev))
+    R["gates"] = (sum(r[3] == "GECTI" for r in rows), len(rows)); return rows
+
+def d21():
+    H("## D21. SPEC §7 tespit kapilari: hold-out sonucu, tek tablo")
+    P("Sentetik regresyon kapisidir, dogruluk iddiasi degildir (generator ve dedektor ayni spesifikasyondan yazildi; validator kodu paylasilmaz). Referans = Python; Rust urunu icin kapi sutunu gecerlidir. Hold-out = carrier sablonlarinin %30'u (gen `holdout` bayragi).")
+    P("")
+    OUT.extend(tbl(["kapi", "esik", "olculen", "karar"], gates()))
+    P(f"Gecen {R['gates'][0]} / {R['gates'][1]}.")
     P("")
 
 # ============================================================ canli kontroller + OZET
@@ -1132,106 +1618,6 @@ def summary():
     rows.append(["tam genislik rakamli kimlikler fold ile yakalanir", "fold (§3.3)", f"recall %{100 * f_[2] / f_[0]:.2f} (taban %{100 * f_[1] / f_[0]:.2f})", "DOGRULANDI" if f_[2] >= f_[1] * 0.99 else ("KISMEN" if f_[2] > f_[1] * 0.9 else "YANLISLANDI")])
     return rows
 
-def b_rows():
-    """OZET satirlari (B3-B6) ve 'SPEC'E ONERILEN DEGISIKLIKLER' listesi: her sayi R'den (olculmus) gelir."""
-    rows, props = [], []
-    g = lambda k, n, s: R["d9"][(k, n, s)]["all"]; f3 = lambda k, ns, s: " / ".join(f"{g(k, n, s)[1]}/{g(k, n, s)[0]}" for n in ns)
-    b_left = any(g("strong", n, "hash1024")[1] for n in B3_N); bp_ok = not any(g("strong", n, "hash+1024")[1] for n in B3_N) and not any(g("weak", n, "hash1024")[1] for n in B3_WN)
-    sep_a = sum(R["d9"][("strong", n, "cap1024")].get("f:space", [0, 0])[1] + R["d9"][("strong", n, "cap1024")].get("f:dash", [0, 0])[1] for n in B3_N); sep_n = sum(R["d9"][("strong", n, "cap1024")].get("f:space", [0, 0])[0] + R["d9"][("strong", n, "cap1024")].get("f:dash", [0, 0])[0] for n in B3_N)
-    nd = lambda n, s: R["d9"][("strong", n, s)].get("nondig", [0, 0])
-    m3 = (f"2. turda maskesiz kalan / yerlestirilen (guclu kimlikler, N={'/'.join(map(str, B3_N))}): (a) cap 1024 {f3('strong', B3_N, 'cap1024')}; (a) cap 4096 {f3('strong', B3_N, 'cap4096')}; (b) hash {f3('strong', B3_N, 'hash1024')} "
-          f"(kalanin tamami harfli kimlik: IBAN/DNI, N=10000'de {nd(10000, 'hash1024')[1]}/{nd(10000, 'hash1024')[0]}); (b+) {f3('strong', B3_N, 'hash+1024')}. Bosluk/tire ayracli yazim (a)'da cap'ten bagimsiz {sep_a}/{sep_n} sizdi. "
-          f"Zayif turler vault'taysa (N={'/'.join(map(str, B3_WN))}): (a) 1024 {f3('weak', B3_WN, 'cap1024')}, (b) {f3('weak', B3_WN, 'hash1024')} -> baglamsiz yakalaniyor (yalniz cap/literal engeli).")
-    d3 = ("KURAL DEĞİŞMELİ: §10-B3 önerisi (b) tek başına yetmez: rakam-dizisi sızıntısı 0 ama harfli kimlikler (IBAN/DNI/NIE) AC literal'i kalıp cap sonrası sızıyor; alnum kimlikler de HashMap'e alınınca (b+) tüm N'de 0"
-          if b_left and bp_ok else ("SPEC'E GİRSİN: (b) yeterli (sızıntı 0)" if not b_left else "KURAL DEĞİŞMELİ: (b+) da sızdırıyor, sonuç tablosuna bak"))
-    rows.append(["B3 vault-pass, cap sonrası sızıntı (SPEC §10-B3: 'ölçülmedi')", m3, d3])
-    props.append(("§3.10 (yayılım cap'i cümlesi, B3)", "Yayılan değer cap'i (1024) yalnız Aho-Corasick'e giren secret ve terim literal'leri içindir; rakamlı ve harfli (alnum, ≤ 34 karakter) strong-checksum kimlik değerleri ve context'li kimlik değerleri vault'ta normalize edilmiş biçimleriyle (ayraç ve fold atılmış) bir `HashMap`'te tutulur, leaf'teki aday run'ları bu sözlükte O(1) aranır ve sayıca sınırlanmaz (serve vault cap'i 65 536 geçerli kalır).",
-                  f"D9: (a) cap 1024 N=2000/10000'de {g('strong', 2000, 'cap1024')[1]}/{g('strong', 2000, 'cap1024')[0]} ve {g('strong', 10000, 'cap1024')[1]}/{g('strong', 10000, 'cap1024')[0]} sızar, cap 4096 {g('strong', 2000, 'cap4096')[1]}/{g('strong', 2000, 'cap4096')[0]} ve {g('strong', 10000, 'cap4096')[1]}/{g('strong', 10000, 'cap4096')[0]}; yalnız rakam-dizisi hash'i (b) {g('strong', 10000, 'hash1024')[1]}/{g('strong', 10000, 'hash1024')[0]} (hepsi harfli kimlik), alnum hash (b+) her N'de 0/{g('strong', 500, 'hash+1024')[0]}; ayraçlı yazımda (a) cap'siz bile {sep_a}/{sep_n} sızar"))
-    props.append(("§10-B3 son cümlesi ('Ölçülmedi.')", f"Ölçüldü (SONUC.md D9): cap 1024 ile N=2000 geçerli kimlikli dökümde 2. turda açık yazılan 600 değerin {g('strong', 2000, 'cap1024')[1]}'ü, N=10000'de {g('strong', 10000, 'cap1024')[1]}'ü maskesiz gider; zayıf türlerde (JP/KR/Aadhaar) vault'taysa bağlamsız yakalanır, cap'ten sonra yakalanmaz; karar: hash araması alnum kimlikleri de kapsar (§3.10).", f"D9 zayıf türler N=1500: (a) {g('weak', 1500, 'cap1024')[1]}/{g('weak', 1500, 'cap1024')[0]}, (b) {g('weak', 1500, 'hash1024')[1]}/{g('weak', 1500, 'hash1024')[0]}"))
-    # ---- B4
-    sm, c5, kp, u = R["d10_sum"], R["d5p"], R["d4p_kp"], R["d4p_u"]; rc = lambda r, p: 100 * c5[(r, p)][1] / c5[(r, p)][0]; nb, ns = len(gen.BENIGN_NAMES), len(gen.SECRET_NAMES)
-    OB = ("cache_key", "primary_key", "sort_key", "partition_key", "pageToken", "nextPageToken", "csrfToken", "auth_mode", "max_tokens", "tokenizer", "monkey"); OS = ("SMTP_PASS", "dbPassword", "AWS_SECRET_ACCESS_KEY", "GITHUB_TOKEN", "STRIPE_API_KEY", "ENCRYPTION_KEY", "SIGNING_KEY", "license_key")
-    ob_m = [n for n in OB if n in sm["spec"]["ben_masked"]]; os_s = [n for n in OS if n in sm["spec"]["sec_skipped"]]
-    m4 = (f"ad havuzu ({nb} iyi huylu / {ns} gizli; yalniz ad etkisi): spec yanlis maske {len(sm['spec']['ben_masked'])}/{nb}, atlanan gizli {len(sm['spec']['sec_skipped'])}/{ns}; old {len(sm['old']['ben_masked'])}/{nb}, {len(sm['old']['sec_skipped'])}/{ns}; bare {len(sm['bare']['ben_masked'])}/{nb}, {len(sm['bare']['sec_skipped'])}/{ns}; "
-          f"specn(aday) {len(sm['specn']['ben_masked'])}/{nb}, {len(sm['specn']['sec_skipped'])}/{ns}. Etiketli korpus recall keyed (n={c5[('spec', 'keyed')][0]}) spec %{rc('spec', 'keyed'):.2f} (holdout %{rc('spec', 'keyed-holdout'):.2f}), old %{rc('old', 'keyed'):.2f}, bare %{rc('bare', 'keyed'):.2f}; tumu spec %{rc('spec', 'tumu'):.2f}; "
-          f"negatif FP/100 KB spec {kp['spec'] / u:.3f}, old {kp['old'] / u:.3f}, bare {kp['bare'] / u:.3f}. SPEC'in turetimi (§3.8 'iyi huylu 0/14, kacan yalniz license_key'): havuzdaki 11 eski iyi huylu adin {len(ob_m)}'i, 8 eski gizli adin kacani: {', '.join(os_s) or 'yok'}.")
-    ok4 = rc("spec", "keyed") >= 95 and kp["spec"] == 0
-    dn = len(sm["spec"]["sec_skipped"]) - len(sm["specn"]["sec_skipped"])
-    d4 = (("SPEC'E GİRSİN (kapı tutuyor: keyed ≥ %95, negatif 0)" if ok4 else "KURAL DEĞİŞMELİ: gate tutmuyor") +
-          f"; SPEC SAYILARI DÜZELTİLMELİ (keyed %100 → %{rc('spec', 'keyed'):.2f}; iyi huylu havuzda {len(sm['spec']['ben_masked'])}/{nb} yanlış maske, hepsi `passw`/`pwd`/`secret`/`credential`/`api_key` alt dizisinden); KURAL DEĞİŞMELİ (küçük): ad snake_case normalizasyonu {dn} gizli adı daha yakalıyor, yeni yanlış maske {len(sm['specn']['ben_masked']) - len(sm['spec']['ben_masked'])}")
-    rows.append(["B4 anahtar listesi: SPEC §3.8 tam kural (ölçülmedi)", m4, d4])
-    ben = ", ".join(f"`{n}`" for n in sm["spec"]["ben_masked"]); skp = ", ".join(f"`{n}`" for n in sm["spec"]["sec_skipped"])
-    props.append(("§3.8 (son iki cümle: 'Ölçüm (...D5')...' ve 'Ad sondası: ...')", f"Ölçüm (ölçüldü, Python referansı, experiments/SONUC.md D5', D10): anahtar adı değerden önce gelen span'lerde recall %{rc('spec', 'keyed'):.2f} (n={c5[('spec', 'keyed')][0]}; hold-out %{rc('spec', 'keyed-holdout'):.2f}, n={c5[('spec', 'keyed-holdout')][0]}; kaçanlar `AUTH_TOKEN` gibi B grubu adlarda rakamsız ya da düşük entropili değerler); tüm etiketli atanmış secret'larda %{rc('spec', 'tumu'):.2f} (n={c5[('spec', 'tumu')][0]}); negatif korpusta FP {kp['spec'] / u:.3f} / 100 KB. Ad havuzu: {nb} iyi huylu adın {len(sm['spec']['ben_masked'])}'i maskelenir ({ben}); {ns} gizli adın {len(sm['spec']['sec_skipped'])}'ı atlanır ({skp}). Çıplak `key`/`token`/`auth` alınırsa iyi huylu {len(sm['bare']['ben_masked'])}/{nb} maskelenir, eski `token`/`auth`/`private` parçalarıyla {len(sm['old']['ben_masked'])}/{nb}.",
-                  f"D5', D10 (spec/old/bare, aynı havuzlar)"))
-    props.append(("§3.4 AC-B ve §3.8 (anahtar adı eşleşmesi)", f"AC-B eşleşmesinden önce anahtar adı küçük harfli snake_case'e normalize edilir (`-` ve `.` → `_`, camelCase sınırı → `_`): `privateKey`, `accessToken`, `authToken`, `x-api-key` tetikler; `passw`/`pwd`/`secret` ve büyük harfli env `_TOKEN`/`_KEY` kuralları değişmez.",
-                  f"D10: atlanan gizli ad {len(sm['spec']['sec_skipped'])} → {len(sm['specn']['sec_skipped'])}/{ns}, yanlış maske {len(sm['spec']['ben_masked'])} → {len(sm['specn']['ben_masked'])}/{nb}; D5' keyed recall %{rc('spec', 'keyed'):.2f} → %{rc('specn', 'keyed'):.2f}; negatif FP {kp['specn'] / u:.3f}"))
-    # ---- B5
-    d11, lf, fp = R["d11"], R["d11_leaf"], R["d11_fp"]; U, I = d11["union"], d11["inner"]; nl = d11["nl"]
-    tn = sum(v[0] for v in lf.values()); tl = sum(v[1] for v in lf.values()); tr_ = sum(v[2] for v in lf.values())
-    weak_t = [t for t in lf if t != "TCKN"]; wl = sum(lf[t][0] - lf[t][1] for t in weak_t); wn = sum(lf[t][0] for t in weak_t); wr = sum(lf[t][0] - lf[t][2] for t in weak_t)
-    m5 = (f"(a) iki kat JSON (5000 belge x 2 kacis): tek kat span kumesi farki {sum(d11['diff1'])}; iki kat `union` {sum(U['diff'])} belge-varyantinda fark, {sum(U['bad'])}'inde maskeli JSON bozuk, kacisli recall %{pc(U['rec'][0], nl)} (kacissiz %{pc(d11['rp'][0], nl)}); `inner` {sum(I['diff'])} fark, {sum(I['bad'])} bozuk, recall %{pc(I['rec'][0], nl)}. "
-          f"(b) yapilandirilmis yaprak ({tn:,} pozitif): bugun kacan {tn - tl} (%{pc(tn - tl, tn, 1)}; zayif turler+atama {wl}/{wn}), oneriyle {tn - tr_} (%{pc(tn - tr_, tn, 2)}); negatif: tetiklemeyen ad {fp['ben'][3]}/{fp['ben'][0]} (bugun {fp['ben'][2]}), baglam kelimeli ad {fp['ctx'][3]}/{fp['ctx'][0]} (%{pc(fp['ctx'][3], fp['ctx'][0], 2)}), SPEC §3.8'i tetikleyen iyi huylu ad {fp['trig'][3]}/{fp['trig'][0]} (%{pc(fp['trig'][3], fp['trig'][0], 1)}).")
-    d5_ = ("KURAL DEĞİŞMELİ: (a) §3.2 birleşimi `union` JSON'u bozuyor → iç span'le kesişen dış span atılmalı (`inner`: 0 fark, 0 bozuk); " if sum(U["bad"]) and not sum(I["bad"]) else "(a) SPEC'E GİRSİN; ") + \
-          ("(b) SPEC'E GİRSİN (kaçak %" + pc(tn - tl, tn, 1) + " → %" + pc(tn - tr_, tn, 2) + "); bedel B4 ile aynı: anahtar adı §3.8'i tetikleyen iyi huylu yaprakların %" + pc(fp["trig"][3], fp["trig"][0], 0) + "'ı, baglam kelimeli adlarda %" + pc(fp["ctx"][3], fp["ctx"][0], 2) + " maskelenir")
-    rows.append(["B5 iki kat JSON + yapılandırılmış yaprak (SPEC §10-B5: 'ölçülmedi')", m5, d5_])
-    props.append(("§3.2 (JSON-in-string maddesi; 'İkinci kat çözme ölçülmedi' ve 'span'leri §3.9 ile birleşir')", f"İç JSON metnindeki her string value'nun taranması re-entrant sürer (derinlik cap 2); iç taramanın span'iyle kesişen dış (düz metin) taraması span'i atılır, kesişmeyen dış span'ler korunur, birleşim (§3.9) yalnız iç span'ler arasında kalır. İkinci kat çözme ölçüldü: iki kat gömülü JSON'da recall tek katla aynıdır.",
-                  f"D11: 5000 belge x ensure_ascii True/False; `union` (SPEC bugün) {sum(U['diff'])}/10000 belge-varyantında span kümesi farkı, {sum(U['bad'])}'inde maskelenmiş JSON bozuk (kaçış dizisi bölünüyor), recall %{pc(d11['rp'][0], nl)} → %{pc(U['rec'][0], nl)}; `inner` {sum(I['diff'])} fark, {sum(I['bad'])} bozuk, recall %{pc(I['rec'][0], nl)}"))
-    props.append(("§3.2 / §3.6 / §3.8 (yapılandırılmış leaf; §10-B5 önerisinin hükmü)", "Bir string value'nun kendi JSON key adı o leaf için atama anahtarı (§3.8 kuralı: `passw`/`pwd`/`secret`/`pass` değer ≥ 8; diğer anahtarlar ≥ 16 + rakam + Shannon) ve bağlam kelimesi (§3.6: key adında `_`, `-`, `.` ve camelCase sınırı boşluğa çevrilir) sayılır; key adı başka bir leaf'e taşınmaz. Gemini'de zorunlu, diğer dialect'lerde `tool_use.input` / `function.arguments` için geçerlidir.",
-                  f"D11 (b): bugün kaçak %{pc(tn - tl, tn, 1)} (zayıf türler ve atama %100, TCKN %0) → %{pc(tn - tr_, tn, 2)}; bedel: §3.8'i tetikleyen iyi huylu key adlarında %{pc(fp['trig'][3], fp['trig'][0], 1)} (B4 ile aynı ad kümesi), baglam kelimeli adlarda (`uid`, `pan`, `cell`, `mobile`...) %{pc(fp['ctx'][3], fp['ctx'][0], 2)} (PHONE {fp['ctx'][4].get('PHONE_E164', 0)}, Aadhaar {fp['ctx'][4].get('IN_AADHAAR', 0)}), diğer iyi huylu adlarda sayı tabanı %{pc(fp['ben'][3], fp['ben'][0], 2)}"))
-    # ---- B6 a
-    d12 = R["d12"]; nmr = d12["nm"]; nmn, nmh = sum(v[0] for v in nmr.values()), sum(v[1] for v in nmr.values()); sr = R["d5_sr"]; nmin = min(sr[(r, "all")][0] for r in gen.SECRET_RULES)
-    m6a = (f"13 kural, n={nmin}-{max(sr[(r, 'all')][0] for r in gen.SECRET_RULES)}/kural, en dusuk recall %{d12['minrec']:.2f} (gate >= %99.5; gate alti kural: {', '.join(d12['fails']) or 'yok'}); near-miss {nmh}/{nmn} maskelendi; negatif korpus {d12['fp_neg']} isabet ({d12['fp_neg'] / d12['u']:.3f} / 100 KB)")
-    rows.append(["B6-a SECRET_PREFIXED kural bazında recall (SPEC §7/§10-B6: tek sınıf ölçüldü)", m6a, "SPEC'E GİRSİN (kural başına kapı tutuyor)" if not d12["fails"] and not nmh and not d12["fp_neg"] else "KURAL DEĞİŞMELİ: gate altı kural: " + ", ".join(d12["fails"])])
-    props.append(("§7 tespit gate tablosu, 'Prefix secret' satırı, Referans ve Negatif sütunları", f"Referans: kural başına %100 (13 kural, n={nmin}–{max(sr[(r, 'all')][0] for r in gen.SECRET_RULES)}, en düşük Wilson alt sınırı %{min(wilson(sr[(r, "all")][1], sr[(r, "all")][0])[0] for r in gen.SECRET_RULES):.2f}); Negatif gate'i: sahte-secret'ta 0 maske (referans {nmh}/{nmn} near-miss, kod korpusunda {d12['fp_neg']} isabet).",
-                  f"D12: sk-ant, sk-proj, ghp, github_pat, AKIA, xoxb, AIza, glpat, npm, hf, sk_live, JWT, PEM; kısa gövde, düşük entropi, sol sınır ihlali, alg'siz JWT, PUBLIC KEY/CERTIFICATE"))
-    # ---- B6 b
-    d13, ct = R["d13"], R["d13_all"]; f13 = R["d13_fp"]; u13 = f13["u"]; per = {k: v / u13 for k, v in f13["cn"].items()}
-    m6b = (f"baglamli recall (DE haric 6 ulke): {ct[1]}/{ct[0]} = %{100 * ct[1] / ct[0]:.2f} (ulke basina n>={min(v[0] for k, v in d13.items())}); DE (SPEC'te desen yok) %{100 * d13['DE'][1] / d13['DE'][0]:.1f} (yalniz 11 haneli `015x`, KO deseninden); baglamsiz maske {sum(v[3] for v in d13.values())}/{sum(v[2] for v in d13.values())}. "
-           f"FP/100 KB: H1 {f13['h1']:.3f} (kapi <= 0.1: gecer, ama H1'de baglam kelimesi yok = bos gecis); baglam kelimeli rastgele-sayi stres korpusu {f13['stress']:.1f} (ulke: " + ", ".join(f"{k} {v:.2f}" for k, v in sorted(per.items())) + f"); baglam kelimeli rastgele sayi satirinda yanlis maske %{100 * f13['n'] / f13['nctx']:.1f}")
-    rows.append(["B6-b ulusal cep numaraları, kapı ≤ 0.1 FP/100 KB (SPEC §4/§7: 'gate'e bağlı')", m6b, ("KURAL DEĞİŞMELİ (kapı tanımı): H1'de geçiyor ama boş; bağlam kelimeli negatiflerle hiçbir ülke ≤ 0.1 tutmuyor → kapı kuralıyla v0.1'de OFF; recall bağlamlı %" + f"{100 * ct[1] / ct[0]:.0f}" + " (karar sahibi: OFF mu, bağlam-kelimesi yakınlığı sıkılaştırması mı)") if f13["stress"] > 0.1 else "SPEC'E GİRSİN"])
-    props.append(("§7 tespit gate tablosu, 'Ulusal mobil' satırı (Negatif gate'i) ve §4 'Ulusal mobil' Default sütunu", f"Negatif gate'i: H1 **ve** bağlam kelimesi (`tel`, `phone`, `mobile`, `cell`, `gsm`, `cep`...) taşıyan 9–11 haneli rastgele sayı satırları içeren korpusta ülke başına ≤ 0.1 FP / 100 KB; H1 tek başına yeterli değildir (bağlam kelimesi içermediği için boş geçer). Referans: bağlamlı recall %{100 * ct[1] / ct[0]:.1f} (TR/ES/JA/KO/IN/US); stres korpusunda ülke başına FP/100 KB {', '.join(f'{k} {v:.2f}' for k, v in sorted(per.items()))} (hepsi > 0.1) → Default: v0.1'de OFF.",
-                  f"D13: H1 {f13['h1']:.3f}; stres {f13['stress']:.1f}/100 KB ({f13['n']}/{f13['nctx']} bağlamlı satır); tarama artışı ≤ %5 Python'da ölçülmedi"))
-    # ---- B6 c
-    d14 = R["d14"]; an_, ah_ = d14["all"]; to, m_all, m_nl, nw = d14["occ"]; tn_, tm_ = d14["trap"]
-    m6c = (f"200 terim x TR/DE/ES/JA/KO/HI, {an_} beklenen bicim: recall {ah_}/{an_} = %{100 * ah_ / an_:.2f}; apostrofsuz cekim (bilincli kacak) {d14['miss_masked']} maskelendi; alt-dizi tuzagi {tm_}/{tn_} maskelendi. "
-           f"Sozluk kelimesiyle cakisan 10 terimde ({to} sozcuk / {nw:,} kelime) duz metinde yanlis maske: tum varyantlar {m_all} (%{pc(m_all, to, 1)} sozcuk), kucuk harf varyanti yok {m_nl} (%{pc(m_nl, to, 1)}); kucuk harf varyantsiz recall %{100 * d14['nolow'] / an_:.2f} (kucuk harf bicimleri {d14['lower_nolow']}/{d14['lower_n']})")
-    rows.append(["B6-c terms.txt varyantları (SPEC §7: 'hedef, ölçülmedi')", m6c, ("SPEC'E GİRSİN (varyant recall %" + f"{100 * ah_ / an_:.0f}" + ", tuzak 0); KURAL DEĞİŞMELİ: sözlük kelimesi terimlerde küçük harf varyantı") if ah_ == an_ and not tm_ else "KURAL DEĞİŞMELİ: varyant recall < %100"])
-    props.append(("§8 `terms.txt` (varyant cümlesi)", "Yüklemede literal başına ≤ 8 deterministik varyant: yazıldığı gibi; BÜYÜK harf (TR ve genel kuralla: `Deniz` → `DENİZ`, `DENIZ`); ASCII katlama (`Ayse Yilmaz`; DE için `Mueller`). Büyük harfle başlayan Latin terim için küçük harf varyantı üretilmez (`Deniz` → `deniz` yok); küçük harfli yazımı da isteyen kullanıcı terimi küçük harfle ayrı satır olarak yazar.",
-                  f"D14: sözlük kelimesi çakışmasında yanlış maske {m_all} → {m_nl} ({to} sözcükte; %{pc(m_all, to, 1)} → %{pc(m_nl, to, 1)}); bedel: küçük harf biçimlerinin recall'u {d14['lower_n']}/{d14['lower_n']} → {d14['lower_nolow']}/{d14['lower_n']}, diğer tüm biçimler %100 kalır; ölçülmedi: gerçek metinde sözlük kelimesi olmayan adların küçük harf yazımı"))
-    props.append(("§7 tespit gate tablosu, `terms.txt` satırı (Referans sütunu)", f"Referans: üretilen tüm varyantlarda %{100 * ah_ / an_:.0f} ({ah_}/{an_}; 200 terim, TR/DE/ES/JA/KO/HI, apostrofla ek dahil); apostrofsuz çekim bilinçli kaçak ({d14['miss_masked']}/35 maskelendi); alt-dizi tuzağında 0 maske ({tm_}/{tn_}).", "D14"))
-    d6, d7 = R["d6"], R["d7"]; nsp = sum(len(d["spans"]) for d in DOCS); lt = dict(d6["lt"]); na_, ka_ = R["d5_noctx"]["SECRET_ASSIGNED"]; kl = na_ - ka_; lt["SECRET_ASSIGNED"] = lt.get("SECRET_ASSIGNED", 0) - kl; nm_ = {"SECRET_ASSIGNED": "§3.8 B grubu değer kuralıyla (≥ 16 + rakam + Shannon) kaçan anahtarlı atanmış secret", "JP_MY_NUMBER": "yanında tetikleyici olmayan My Number", "KR_RRN": "RRN", "IN_PAN": "PAN", "TR_VKN": "VKN", "IN_AADHAAR": "Aadhaar"}
-    oth = {k: v for k, v in lt.items() if k not in nm_}
-    props.append(("§1 ('Tanımadığını gizleyemez' paragrafı), §3.3 ve §11 sayıları (ref SPEC'e hizalanınca değişti)",
-                  f"Aynı {N_D5:,} belgede {nsp:,} etiketli değerin {d6['lun'] + d6['lex']}'i maskelenmeden kaldı; tam tespit edilmiş değerlerde sızıntı {d6['lex']}. Kalanlar: anahtar adı olmayan atanmış secret {kl}, " + ", ".join(f"{nm_[k]} {lt[k]}" for k in nm_ if k in lt) + (", diğer: " + ", ".join(f"{k} {v}" for k, v in sorted(oth.items())) if oth else "") +
-                  f". Decode edilmeden taranınca recall %{100 * d7['base'] / d7['n']:.2f} → %{100 * d7['a1'] / d7['n']:.2f} (`ensure_ascii=True`). Keyword-assignment: anahtarlıda %{rc('spec', 'keyed'):.2f} (n={c5[('spec', 'keyed')][0]}), tümünde %{rc('spec', 'tumu'):.2f} (n={c5[('spec', 'tumu')][0]}).",
-                  "D5, D6-c, D7, D5' (aynı korpus corpus(5001, 20000); eski değerler: 4525, %92.50 → %77.70, %100 / %73.4)"))
-    return rows, props
-
-def farki():
-    """SPEC<->REF FARKI: (a) bu gorevde kapatilanlar, (b) kalanlar (nedeniyle)."""
-    kap = ["§3.7: `ref.detect` varsayilani yogunluk kurali YOK (`always`); `fixed30/excess/binom` yalniz `density_rule=` ile, verify.py karsilastirmasi icin.",
-           "§3.8 anahtar kurali: AC-B altdizileri (`passw pwd secret` | `api_key apikey private_key access_token auth_token credential`), tam parca `pass` (`_ - .` ve camelCase siniri, rakam siniri bolmez), BUYUK harfli env `_TOKEN`/`_KEY` soneki; cipli `token`/`key`/`auth`/`private` parcalari ve `BENIGN` son ek listesi (`id name url hash ...`) kalkti. Eski kurallar `key_rule='old'|'bare'` ile durur.",
-           "§3.8 deger kurali: grup A (`passw|pwd|secret|pass`) >= 8, rastgelelik yok; grup B >= 16 + rakam + Shannon >= 3.5 (yalniz-hex 3.0); <= 150; 5 tam-bicim sablon + `process.env.`/`os.environ[`; tek-karakter tekrari, ardisik dizi, `changeme`/`password`/`example`, UUID; hash baglami (satirda `integrity checksum digest hash commit rev etag nonce resolved`, `sha1-/sha256-/sha512-`, kelime sinirli). Spec kuralindan kalkan ref-only korumalar (old/bare kuralinda duruyor): `(` `)` `]` ile biten deger, `://` iceren (`@`'siz) deger, `null none undefined true false redacted xxx *** your_ change_me getenv`, 40/64 hex'in her zaman reddi, `%s` sablonu.",
-           "§3.5 onek secret'lar: uzun (>= 6 karakter) onekte sol sinir aranmaz; `sk_live_` ailesi ve `github_pat_` icin min govde 20.",
-           "§3.3 fold: U+FF01-FF5E tamami ASCII'ye (eskiden yalniz rakam ve U+FF0D); `ー ‐ ‑ –` -> `-`.", "§3.4 rakam-dizisi ayraclari: U+00A0, U+202F, U+3000 eklendi (eskiden yalniz bosluk ve tire).",
-           "§4 zayif turlerin baglam listeleri (VKN, PAN, JP, KR, Aadhaar, ulusal mobil) SPEC listeleriyle birebir (ref'te genisti: `kimlik`, `identity`, `whatsapp`...).",
-           "§4 ulusal mobil: desen once (TR `05xx`, ES `[67]x`, JA `0[789]0`, KO `01x`, IN `[6-9]x`, US `(NXX) NXX-XXXX`), baglam sonra; eskiden 10-11 haneli her sayi + baglam; `+CC` telefon alt siniri 8 -> 7 hane.",
-           "§8 `terms`: `mask`/`allow`, <= 8 varyant (`term_variants`), Latin icin alnum-olmayan sinir, Han/Kana/Hangul/Devanagari sinirsiz >= 2, Latin < 3 harf ve > 512 satir hatasi.",
-           "§3.2/§3.9: `detect_escaped` re-entrant (derinlik cap 2, ofset haritasi bilesimi, birlesim)."]
-    kal = ["§3.4 `.` rakam ayraci ve zero-width (U+200B/C/D, FEFF) yoksayma ref'te YOK. Neden: `.` ondalik/us komsuluk kuralina (§3.5) cakisir ve oncelik belirsiz; zero-width ofset haritasini degistirir. Etkisi olculmedi.",
-           "§3.8 '<= ~25 byte icinde operator': ref ad belirtecinin hemen ardindan operator ister (araya kelime girmez). Neden: 25 byte penceresi duz yazida `secretary of state: ...` gibi eslesir; olculmedi. SPEC'e 'AC-B hit'ini iceren ad belirtecinden hemen sonra' yazilmasi onerilir (olculmeden).",
-           "§3.8 hash baglami iki cumlesi tek kural (baglam = listedeki kelimeler, kelime sinirli); `rev` alt-dizi degil kelime olarak aranir (`prev_password` reddedilmez). SPEC belirsiz; yorum.",
-           "§3.5 belge degerleri allowlist'i (~50 kayit) ref'te YOK: `AKIAIOSFODNN7EXAMPLE`, `12345678950` maskelenir ve ref oz-testleri bu vektorlere dayanir. Neden: rastgele veride tetiklenmez; eklemek test vektorlerini kirar.",
-           f"§3.5 ~45 prefix kurali / Shannon tabani kural basina 2.0-3.0: ref {len(ref.PFX)} onek literal'i + JWT/PEM/DB-URL/Bearer, tek Shannon tabani 2.5; base64 literal hit'i, yuruyus cap'leri (512 B / 256 B / 8 KB / 16 KB) ve validator is butcesi (8 x) yok.",
-           "§3.5 sinir: hex run >= 16, base64 run >= 24 ve us/`0x` komsulugu ref'te yok (ref: 40/64 hex, UUID, `sha*-` ve ondalik komsulugu). H1 kapisini etkilemedi (D4: 135 isabet, A = B).",
-           "§3.6 pencere ref'te karakter (spec: byte); ASCII baglam kelimeleri kelime-sinirli (spec yalniz 'case-insensitive' der).",
-           "§3.4 rakam-dizisi uzunlugu 8-19 / ref 9-19 (9 yalniz ES mobil icin); IBAN/DNI/NIE/GSTIN/PAN spec'te run'in sol/sag 1-5 buyuk harfine bakilarak, ref'te belirtec tabanli (`iban_end`, 9 karakterlik DNI/NIE belirteci).",
-           "§3.9 overlap: `ref.resolve` kismi kesisimde dusuk oncelikliyi atar (spec: birlesim); birlesim yalniz `merge_spans` ile (`detect_leaf`, `detect_escaped`).",
-           "§3.10 vault-pass: `ref.redact` her vault degerini tam eslestirir; birim/`first_unit`, yayilim sarti (>= 8 byte, SECRET icin rakam + 2 sinif), cap 1024, turev formlar (base64/percent) ref'te yok. B3 olcumu `ref.vault_spans` (cap'li / hash) ile ayri yapilir.",
-           "§3.1-§3.2 walker ve leaf siniflari: ref tek duz metin tarar; JSON key'leri ref'te duz metindir (spec: key taranmaz). `detect_leaf` spec onerisini (B5) olcer, spec metni degil.",
-           f"§4 IBAN ~80 ulke / ref {len(ref.IBANLEN)} ulke uzunluk tablosu; SSN (NATID) ref'te YOK; KR RRN spec'te 'tireli', ref tiresiz 13 haneyi de baglamla kabul eder; DE ulusal mobil spec'te yok (D13 olcer: yalniz KO desenine uyan 11 haneliler)."]
-    return kap, kal
-
 def proposal_rows():
     rows, sent, res = proposals()
     cnt, kp, u = R["d5p"], R["d4p_kp"], R["d4p_u"]; sm = R["d10_sum"]; rec = {k: 100 * c[1] / c[0] for k, c in cnt.items()}
@@ -1272,10 +1658,122 @@ def bulgular(F):
     cr = R["crit"]
     B.append("Yogunluk kurallari (D3'): gercek orani <= %10 sutunlarda ort. FN (dense / mixed): " + "; ".join(f"{r} %{pct(cr[r]['dense']['fn10'])} / %{pct(cr[r]['mixed']['fn10'])}" for r in RULES) +
              "; rastgele-only FP (dense / mixed): " + "; ".join(f"{r} %{pct(cr[r]['dense']['fp0'], 2)} / %{pct(cr[r]['mixed']['fp0'], 2)}" for r in RULES) + ".")
-    B.append("Davranis degisiklikleri (sayi icermez): `ref.detect` varsayilani SPEC §3.7 (yogunluk kurali yok); anahtar kurali SPEC §3.8 tam kural (`key_rule`); weak baglam listeleri ve ulusal mobil deseni SPEC §4; `terms`, `detect_leaf`, re-entrant `detect_escaped`, `vault_spans` eklendi; ayrinti 'SPEC↔REF FARKI' bolumunde.")
+    B.append("Davranis degisiklikleri (sayi icermez; ayrinti 'SPEC↔REF FARKI'): tur-10: `ref.detect` varsayilani SPEC §3.7, anahtar kurali SPEC §3.8, weak baglam listeleri ve ulusal mobil deseni SPEC §4, `terms`/`detect_leaf`/re-entrant `detect_escaped`/`vault_spans` eklendi. tur-11: **SECRET_PREFIXED ve EMAIL DAVRANISI DEGISTI** (Rust diferansiyel testi icin): (a) belge degeri allowlist'i (`AKIAIOSFODNN7EXAMPLE`, AWS dokuman secret'i, jwt.io ornegi, test kartlari, `12345678950`, SSN ornekleri maskelenmez; e-posta: `example.com/.org/.net`, `.test/.example/.invalid/.localhost`, local-part `noreply|no-reply|git`, `users.noreply.github.com` maskelenmez; `pk_live_/pk_test_`, `ssh-rsa`, PUBLIC KEY, CERTIFICATE icindeki adaylar atlanir; `sk_test_`/`rk_test_` maskelenir); (b) prefix tablosu 30 -> 43 kural (yeni: `sk-ant-admin01-`, `sk-ant-oat01-`, `sk-svcacct-`/`sk-admin-` ayri, `A3T`, `xoxr-`/`xoxs-`, `hooks.slack.com/workflows|triggers/`, `glrt-`, `whsec_`, `sq0atp-`, `SG.`, `dop_v1_`, `shpat_`, `pypi-AgEIcHlwaS5vcmc`, `discord.com/api/webhooks/`); `sk-ant-` genel onek yerine yalniz `api03-/admin01-/oat01-`; (c) kural basina Shannon tabani (hex govdeli `dop_v1_`/`shpat_` 2.0, digerleri 2.5; once tek 2.5); (d) yuruyus cap'leri: onek govdesi <= 512 B, DB-URL <= 256 B, JWT <= 8 KB, PEM END <= 16 KB; basarili eslesme cursor'i ilerletir; validator is butcesi 8 x govde (asim = `BudgetExceeded`); (e) base64 sarmali secret (5 secret x 3 hizalama + PEM) tum run olarak maskelenir; (f) kismi kesisimde BIRLESIM (eskiden dusuk oncelikli atiliyordu): span genisleyebilir; EMAIL ve SECRET_PREFIXED SPEC §3.9 onceligiyle (PEM > DB-URL > prefix > JWT > atama > checksum ID > EMAIL > baglamli > vault/terms); (g) girdide zaten bulunan `[[TYPE_id]]` ile cakisan span reddedilir; (h) vault-pass: onceki turdaki degerler ayracli/base64/percent bicimleriyle de maskelenir (EMAIL/SECRET_PREFIXED Yol 1 sozlugu).")
     if R["d5_fails"]: B.append(f"Gate alti D5 hucre/satir sayisi: {len(R['d5_fails'])} (ilk 3 ornekleriyle D5'te listelendi).")
     if R["d5_mism"]: B.append(f"Etiket-turu uyusmazligi (span ayni, tur farkli): {R['d5_mism']} adet (TCKN/Steuer-ID cakisimi tipik).")
     return B
+
+# ---------------------------------------------------------------- tur-11 OZET satirlari, SPEC YANLIS listesi, fark listesi, oneriler
+def _wrong():  # olcumun SPEC kuralini yanlisladigi yerler
+    W = []; d15 = R["d15"]; url = d15["url"]; fl = d15["float"]; ga = [r for r in gates() if r[3] == "KALDI" and not r[0].startswith("Ulusal mobil")]  # ulusal mobil: KALDI = ON'a gecis sarti tutmuyor = OFF karari dogru
+    if url[0] < url[2] * 0.5: W.append(f"SPEC YANLIŞ: §3.5 'base64 run ≥ 24 içindeki digit adayı atlanır' (alfabe `/` içerirse): URL yolundaki kimlik {url[0]}/{url[2]} maskelendi (kural kapalıyken {url[1]}/{url[2]}; `/` hariç alfabede {url[3]}/{url[2]}); base64 blob yanlış maskesi kuralla {d15['b64neg'][0]}, kuralsız {d15['b64neg'][1]}, `/` hariç {d15['b64neg'][3]}/{d15['b64neg'][2]}.")
+    if fl[0] / max(1, fl[1]) > 0.005: W.append(f"SPEC YANLIŞ (ölçüme göre): §3.4 '`.` ayraç' ondalık sayıyı kimlik adayı yapıyor: toplam 7–19 haneli ondalık sayıların {fl[0]}/{fl[1]}'i (%{100 * fl[0] / fl[1]:.2f}) maskelendi (düz 11 haneli rastgele sayı: {fl[2]}/{fl[3]}); §3.5 ondalık-komşu kuralı yalnız adayın dışındaki komşulara bakar.")
+    for r in ga: W.append(f"SPEC kapısı tutmuyor: §7 '{r[0]}' (eşik {r[1]}): {r[2]}.")
+    n_lit = len(ref.PFX) + 5 + len(ref.B64LITS)
+    W.append(f"SPEC TUTARSIZ: §3.4 'AC-A ≤ 64 literal' ile '~45 prefix' birlikte tutmaz: 45 + 5 (`-----BEGIN eyJ :// Bearer Basic`) + 16 base64 literal'i = 66 > 64; ref {len(ref.PFX)} prefix kuralı kullanır ({len(ref.PFX)} + 5 + {len(ref.B64LITS)} = {n_lit}).")
+    t17 = R["d17"]; g3 = [sum(t17[(3, 2, j)][i] for j in (0, 1)) for i in range(4)]; g33 = [sum(t17[(3, 3, j)][i] for j in (0, 1)) for i in range(4)]
+    if g3[3]: W.append(f"SPEC YANLIŞ: §3.2 'derinlik cap 2' + 'bozuk JSON 0': üç kat gömülü JSON'da cap 2 ile {g3[3]}/{g3[0]} belge-varyantında maskelenmiş JSON bozuk, {g3[1]} varyantta span kümesi farklı ({g3[2]} eksik span); cap 3'te fark {g33[1]}, bozuk {g33[3]} (dördüncü kat ölçülmedi).")
+    return W
+
+def t11_rows():
+    rows = []; lf, fp = R["d11_leaf"], R["d11_fp"]; tn = sum(v[0] for v in lf.values()); tw = sum(v[2] for v in lf.values()); tr_ = sum(v[3] for v in lf.values())
+    rows.append(["(1) yapılandırılmış leaf, key adı kuralı: A grubu yalnız SON parça (SPEC §3.2)",
+                 f"kaçak (n={tn:,} leaf): daraltmasız %{pc(tn - tw, tn, 2)} → daraltılmış %{pc(tn - tr_, tn, 2)} ({tn - tr_} leaf); yanlış maske, SPEC §3.8'i tetikleyen iyi huylu adlarda: daraltmasız {fp['trig'][3]}/{fp['trig'][0]} (%{pc(fp['trig'][3], fp['trig'][0], 1)}) → daraltılmış {fp['trig'][4]}/{fp['trig'][0]} (%{pc(fp['trig'][4], fp['trig'][0], 1)}); bağlam kelimeli adlarda {fp['ctx'][4]}/{fp['ctx'][0]} (%{pc(fp['ctx'][4], fp['ctx'][0], 2)}); tetiklemeyen adlarda {fp['ben'][4]}/{fp['ben'][0]} (anahtarsız taban {fp['ben'][2]})",
+                 "ÖLÇÜLDÜ → SPEC'te 'daraltılmış biçim ölçülmedi' cümlesi yeni sayılarla değişmeli (öneri 1)"])
+    sm, B_, S_ = R["d10b_sum"], gen.BENIGN_NAMES2, gen.SECRET_NAMES2; rr = lambda k: (len(sm[k]["ben"]), len(sm[k]["sec"]))
+    nb_ = len([n for n in B_ if n in sm["spec"]["ben"] and n not in sm["nosuffix"]["ben"]]); ns_ = len([n for n in S_ if n in sm["nosuffix"]["sec"] and n not in sm["spec"]["sec"]])
+    rows.append(["(2) BÜYÜK harfli `_TOKEN`/`_KEY` soneki (SPEC §3.4/§3.8)", f"havuz {len(B_)} iyi huylu / {len(S_)} gizli (≥150'şer): kuralla yanlış maske {rr('spec')[0]}/{len(B_)}, kaçan gizli {rr('spec')[1]}/{len(S_)}; kuralsız {rr('nosuffix')[0]}/{len(B_)} ve {rr('nosuffix')[1]}/{len(S_)}; marjinal: +{nb_} yanlış maske, {ns_} gizli ad kurtarıldı",
+                 "KABUL (kural kaldırılırsa gizli kaçak %" + f"{100 * rr('nosuffix')[1] / len(S_):.1f}'e çıkar)" if ns_ > 2 * nb_ else "KURAL TARTIŞMALI: yanlış maske artışı kurtarılan gizli addan büyük"])
+    nbn = len([n for n in B_ if n in sm["spec"]["ben"] and n not in sm["nonorm"]["ben"]]); nsn = len([n for n in S_ if n in sm["nonorm"]["sec"] and n not in sm["spec"]["sec"]])
+    rows.append(["(3) anahtar adı snake_case normalizasyonu (SPEC §3.4)", f"normalizasyonlu {rr('spec')[0]}/{len(B_)} yanlış maske, {rr('spec')[1]}/{len(S_)} kaçan; normalizasyonsuz {rr('nonorm')[0]}/{len(B_)}, {rr('nonorm')[1]}/{len(S_)}; marjinal: +{nbn} yanlış maske, {nsn} gizli ad kurtarıldı (74/80 havuzunda: spec {len(R['d10_sum']['spec']['ben_masked'])}/74, kaçan {len(R['d10_sum']['spec']['sec_skipped'])}/80)", "KABUL (SPEC'e girdi; sayılar güncellenir)" if nsn >= nbn else "KURAL TARTIŞMALI"])
+    v16 = R["d16"]; tl, tn_ = v16["total"]; sp = sum(v16[k].get("f:space", [0, 0])[1] + v16[k].get("f:dash", [0, 0])[1] for k in v16 if isinstance(k, tuple)); spn = sum(v16[k].get("f:space", [0, 0])[0] + v16[k].get("f:dash", [0, 0])[0] for k in v16 if isinstance(k, tuple))
+    c256, c1024 = v16["cap"]
+    rows.append(["(4) vault tasarımı (SPEC §3.10): 2. turda açık yazılan değerler; automaton cap 256", f"kaçak {tl}/{tn_} (ayraçlı yazımlar {sp}/{spn}; önceki cap'li arama 749/749); cap 256: 400 atama değerinden yayılma şartını geçen {c256[2]}, cap içindeki {c256[3]} yerleştirmeden sızan {c256[4]}, cap dışındaki {c256[5]}'ten sızan {c256[6]} ('{c256[7]} değer yayılamadı' sayacı); cap 1024'te sızan {c1024[4] + c1024[6]}/{c1024[8]} (yayılma şartını geçemeyen: rakamsız/tek sınıf)",
+                 "HEDEF TUTTU (0/" + f"{tn_}); cap aşımı atama secret'ı sızdırıyor → bilinen/ölçülen" if not tl else "HEDEF TUTMADI"])
+    t17 = R["d17"]; g = lambda k, d: [sum(t17[(k, d, j)][i] for j in (0, 1)) for i in range(4)]
+    rows.append(["(5) JSON-in-string `inner` birleşim; üç kat (SPEC §3.2)", f"iki kat: fark {g(2, 2)[1]}/{g(2, 2)[0]} belge-varyantı, bozuk JSON {g(2, 2)[3]}; üç kat (cap 2): fark {g(3, 2)[1]}, eksik span {g(3, 2)[2]}, bozuk JSON {g(3, 2)[3]}; üç kat (cap 3): fark {g(3, 3)[1]}, bozuk {g(3, 3)[3]}",
+                 ("HEDEF TUTTU: iki katta fark 0, bozuk 0" if not g(2, 2)[3] and not g(2, 2)[1] else "HEDEF TUTMADI (iki kat)") + ("; üç katta cap 2 TUTMUYOR (bozuk JSON " + str(g(3, 2)[3]) + "), cap 3 tutuyor" if g(3, 2)[3] and not g(3, 3)[3] else "")])
+    d18 = R["d18"]
+    rows.append(["(6) walker: bayt-özdeş passthrough, leaf eşitliği, yinelenen key", f"{d18['n']:,} rastgele JSON: bayt-özdeş {d18['same']}, `json.loads` leaf eşitliği {d18['leafeq']}, yinelenen key reddi {d18['dup_rej']}/{d18['dup']}, kesik belge reddi {d18['tr_rej']}/{d18['tr']}, derinlik 128/129: {d18['depth']}",
+                 "HEDEF TUTTU" if d18["same"] == d18["n"] == d18["leafeq"] and d18["dup_rej"] == d18["dup"] and d18["tr_rej"] == d18["tr"] and d18["depth"] == (False, True) else "HEDEF TUTMADI"])
+    d19 = R["d19"]; tt = d19["tot"]
+    rows.append(["(7) uçtan uca Anthropic Messages gövdesi", f"{N_SES * 4:,} gövde: tespit edilebilir etiketli değerden açık kalan {tt[3]}/{tt[1]} (bunlardan {tt[4]} SPEC §3.10 yayılma şartı dışı: rakamsız atama değerinin asistan tekrarı; tasarım dışı {tt[3] - tt[4]}; türe göre D19); thinking/signature fark {d19['th_bad']}/{d19['th_n']}; önek determinizmi ihlali {d19['pre_bad']}/{d19['pre_n']}; system+tools sabit kısım farkı {d19['sys_diff']}; restore gidiş-dönüş ihlali {d19['rt_bad']}/{d19['rt_n']}; fail-closed {d19['err']}",
+                 "HEDEF TUTTU (tasarım dışı sızıntı 0; yayılma şartı dışı " + str(tt[4]) + " tasarım gereği)" if not (tt[3] - tt[4] or d19["th_bad"] or d19["pre_bad"] or d19["sys_diff"] or d19["rt_bad"] or d19["err"]) else "HEDEF TUTMADI"])
+    d14, m = R["d14"], R["d14m"]; to, m_all, m_nl, nw, m_spec = d14["occ"]; k1, k2, k3 = (m[x] for x in ("tum varyantlar (lower=True)", "kucuk harf varyanti yok (lower=False)", "SPEC kurali (cok kelimeli: kucuk harf VAR)"))
+    rows.append(["(8) `terms.txt` küçük harf varyantı (SPEC §8)", f"tek kelimeli sözlük-kelimesi terimler (10 terim, {to} sözcük): tüm varyantlar {m_all} yanlış maske, küçük harf kapalı {m_nl}, SPEC kuralı {m_spec}; küçük harfli yazım recall'u kapalıyken {d14['lower_nolow']}/{d14['lower_n']}, SPEC kuralında {d14['lower_spec']}/{d14['lower_n']}; çok kelimeli sözlük-kelimesi terimler (bigram-stres metni): lower=True {k1[0]}, kapalı {k2[0]}, SPEC kuralı {k3[0]} yanlış maske; doğal metinde {k1[2]} / {k2[2]} / {k3[2]}",
+                 "ÖLÇÜLDÜ; SPEC §8 çok kelimeli istisna: sözlük-kelimesi bigram terimlerde FP var (bkz. D14m)"])
+    gp, gt = R["gates"]; rows.append(["(9) SPEC §7 tespit kapıları (hold-out) tek tabloda", f"{gp}/{gt} kapı geçti (D21)", "GEÇTİ" if gp == gt else "KALDI: " + "; ".join(r[0] for r in gates() if r[3] == "KALDI")])
+    return rows
+
+def farki():
+    kap = ["§3.4 `.` ayracı ve zero-width (U+200B/C/D, FEFF) yok sayma: `SEPD`, `ZW`, `_dwin` (rakamlar arası ZW belirteç birleştirir); ölçüm D15(a), öz-test `§3.4 `.` ayraci + zero-width`.",
+           "§3.8 '≤ ~25 B içinde operatör': SPEC metni ölçülen kurala (ad belirtecinden hemen sonra operatör) çekildi; ref zaten uyumlu, fark kalmadı.",
+           "§3.5 belge değerleri allowlist'i: `ALLOW`/`ALLOWD`/e-posta kuralları/açık materyal (`ssh-rsa`, PUBLIC KEY, CERTIFICATE, `pk_live_`); ölçüm D15(c). SECRET_PREFIXED ve EMAIL davranışı değişti.",
+           f"§3.4/§3.5 prefix kuralları: {len(ref.PFX)} kural (SPEC '~45'; AC-A ≤ 64 literal sınırı için 43), kural başına Shannon tabanı (2.0–3.0), base64 literal hit'i (5 secret × 3 hizalama + PEM, run ≤ 8 KB, iç validator), yürüyüş cap'leri (512 B / 256 B / 8 KB / 16 KB), validator iş bütçesi (8 × gövde, aşım = `BudgetExceeded`); ölçüm D12b.",
+           "§3.5 hex run ≥ 16 / base64 run ≥ 24 ve ondalık/üs/`0x` komşuluğu: `_nb_bad`, `RUNS`; ölçüm D15(b) (SPEC YANLIŞ bulgusu: bkz. aşağıda).",
+           "§3.6 bayt tabanlı pencere: `_win` (UTF-8, [-64, +32] bayt); ölçüm D15(f).",
+           "§3.9 `resolve`: kısmi kesişimde birleşim (tip = yüksek öncelikli), öncelik sırası PEM > DB-URL > prefix > JWT > atama > checksum ID > email > context'li > vault/terms, girdideki `[[TYPE_id]]` ile çakışan span reddi.",
+           "§3.10 vault tasarımının güncel hali: `Vault` (Yol 1: normalize `HashMap`, cap'siz, aday üreticileri digit-run/≤34 alnum belirteç/`@`/AC-A/+CC; Yol 2: yalnız atama secret'ları + türev formlar [base64 × 3 hizalama, percent], cap 256, yayılma şartı), birim/`first_unit`/LATE-DETECT, terms birim 0; ölçüm D16.",
+           "§3.1/§3.2 byte-preserving JSON walker + leaf sınıfları + `redact_request(body_bytes) -> bytes` (eşleşme yoksa girdi nesnesi aynen döner) + `restore_body`; ölçüm D18, D19.",
+           "§3.2 `inner` birleşim: `detect_escaped` varsayılanı `inner`, `union` yalnız ölçüm için; üç kat ölçümü D17.",
+           "§3.2 yapılandırılmış leaf key-adı kuralının daraltılmış hali: `spec_group(narrow=True)`, `detect_leaf(narrow=True)` (varsayılan); daraltmasız `narrow=False` ölçüm için; ölçüm D11-b.",
+           "§3.4 AC-B: anahtar adı snake_case normalizasyonu ve `_TOKEN`/`_KEY` son eki ref varsayılanı; `nonorm`/`nosuffix` ölçüm içindir; ölçüm D10b.",
+           "§4 SSN (US_SSN → NATID): tireli, area/group/serial kuralları, bağlam `ssn`/`social security`; ölçüm D15(d).",
+           f"§4 IBAN: ülke tablosu 55 → {len(ref.IBANLEN)} (SPEC ~80); ölçüm D15(e).",
+           "§4 DE ulusal mobil: SPEC'te yok; ref'te DE deseni hiç olmadı, D13'ten DE satırı ve metni kaldırıldı.",
+           "§4 KR RRN: SPEC 'tireli'; ref artık tiresiz 13 haneyi kabul etmez.",
+           "§3.4 rakam-dizisi uzunluğu 8–19 (ref 9–19 idi): 8 haneli aday türü yok, davranış değişmedi (aday türleri 9+).",
+           "§8 `terms.txt`: küçük harf varyantı yalnız çok kelimeli terimde (`term_variants(lower='spec')` varsayılan), ASCII küçük harf varyantı; ölçüm D14, D14m."]
+    ks = ["§3.4 IBAN/DNI/NIE/GSTIN/PAN'ın 'aynı digit-run geçişinden, run'ın sol/sağındaki 1–5 büyük harfe bakarak' türetilmesi: KAPSAM DIŞI: Rust'a özgü aday-türetme yöntemi; ref aynı kümeyi belirteç tabanlı bulur (D2 çapraz doğrulama 16/16, D5 recall); davranış farkı ölçülmedi (iki yöntemin aynı geçiş sayısı hedefi Rust performans konusu).",
+          "§3.1 walker'ın veri yapıları (`frame[depth]` bitmask, 16 B leaf kaydı, sorted-slice key tablosu, `memchr2`, `u32` ofsetler) ve §3.3 sparse offset map: KAPSAM DIŞI: Rust'a özgü bellek/hız ayrıntısı; ref aynı semantiği (leaf kümesi, sınıflar, fail-closed) Python ağacıyla uygular ve D18 `json.loads` ile doğrular.",
+          "§3.4 AC-A / AC-B / vault automaton'u 'Teddy' ve Aho-Corasick: KAPSAM DIŞI: ref `str.find` döngüsüyle aynı eşleşme kümesini verir; cap 256 ve literal sayısı (64) davranış olarak uygulanır ve assert edilir.",
+          "§8 'tek kelimelik terim için yüklemede uyarı basılır' ve `Latin < 3 harf / > 512 satır = child başlamadan hata`: KAPSAM DIŞI (uyarı kısmı): CLI davranışı, Python referansında CLI yok; hata kısmı ref'te `ValueError`.",
+          "§3.6 ASCII bağlam kelimelerinin 'kelime sınırlı' aranması ve §3.8 hash bağlamında kelime sınırı (`rev` alt-dizi değil): KAPSAM DIŞI: SPEC bu ayrıntıyı yazmıyor ('ASCII case-insensitive', 'aynı satırda ... rev'); ref kelime sınırlı okur; Rust'un alt-dizi okuması farklı sonuç verirdi → SPEC'e yazılmalı (öneri 9).",
+          "§3.11 HMAC (`ring::hmac`), `Zeroizing`, `Debug` yok, `forbid(unsafe_code)`: KAPSAM DIŞI: Rust tipleri; ref `hmac` stdlib ve aynı girdi kuralıyla (TYPE ‖ 0x00 ‖ decoded bayt) id üretir."]
+    return kap, ks
+
+def proposals_new():
+    P_ = []; d15 = R["d15"]; url = d15["url"]; fl = d15["float"]; lf, fp = R["d11_leaf"], R["d11_fp"]; tn = sum(v[0] for v in lf.values()); tw = sum(v[2] for v in lf.values()); tr_ = sum(v[3] for v in lf.values())
+    sm, B_, S_ = R["d10b_sum"], gen.BENIGN_NAMES2, gen.SECRET_NAMES2; s74 = R["d10_sum"]
+    P_.append(("§3.2 'Yapılandırılmış leaf'in key adı' maddesinin son cümlesi ('**daraltılmış biçim ölçülmedi** (§10-5)') ve §10-5 ilk öğesi",
+               f"Daraltılmış biçim ölçüldü (ölçüldü, Python referansı, experiments/SONUC.md D11-b): kaçak daraltmasız %{pc(tn - tw, tn, 2)} → daraltılmış %{pc(tn - tr_, tn, 2)} (n={tn:,}); SPEC §3.8'i tetikleyen iyi huylu adların altındaki leaf'lerde yanlış maske %{pc(fp['trig'][3], fp['trig'][0], 1)} → %{pc(fp['trig'][4], fp['trig'][0], 1)}, bağlam kelimeli adlarda %{pc(fp['ctx'][4], fp['ctx'][0], 2)}, tetiklemeyen adlarda %{pc(fp['ben'][4], fp['ben'][0], 2)}.",
+               "D11-b (daraltmasız / daraltılmış sütunları aynı leaf'lerde)"))
+    P_.append(("§3.8 'Ad havuzu' cümlesi (74/80 sayıları) ve §3.4 AC-B normalizasyon cümlesi",
+               f"Ad havuzu (yalnız adın etkisi, üst sınır): 74 iyi huylu adın {len(s74['spec']['ben_masked'])}'i maskelenir, 80 gizli adın {len(s74['spec']['sec_skipped'])}'i kaçar (snake_case normalizasyonu artık kuralın parçasıdır; normalizasyonsuz {len(s74['nonorm']['sec_skipped'])}); genişletilmiş havuzda ({len(B_)} iyi huylu / {len(S_)} gizli, env/JSON/YAML adları) yanlış maske {len(sm['spec']['ben'])}/{len(B_)}, kaçan gizli {len(sm['spec']['sec'])}/{len(S_)}; BÜYÜK harfli `_TOKEN`/`_KEY` soneki kaldırılırsa kaçan gizli {len(sm['nosuffix']['sec'])}/{len(S_)}'e, yanlış maske {len(sm['nosuffix']['ben'])}/{len(B_)}'e değişir; normalizasyon kaldırılırsa kaçan {len(sm['nonorm']['sec'])}/{len(S_)}.",
+               "D10, D10b"))
+    P_.append(("§3.5 'Sınır' maddesi (base64 run ≥ 24) — SPEC YANLIŞ" if url[0] < url[2] * 0.5 else "§3.5 'Sınır' maddesi (base64 run ≥ 24)",
+               f"Digit adayı hex run ≥ 16 (zero-width yok sayılır) veya **`/` içermeyen** base64 run (alfabe `A-Za-z0-9+`) ≥ 24 içindeyse ya da ondalık/üs/`0x` komşusuysa atlanır; `/` ile ayrılmış yol parçaları base64 sayılmaz. Ölçüm: `/` dahil alfabede URL yolundaki kimlik {url[0]}/{url[2]} maskelendi, `/` hariçte {url[3]}/{url[2]}; secret içermeyen base64 blob'larda yanlış maske ikisinde {d15['b64neg'][0]} / {d15['b64neg'][3]}; H1 FP/100 KB {d15['h1b64'][0]:.3f} / {d15['h1b64'][3]:.3f}.",
+               "D15(b)"))
+    P_.append(("§3.4 'Digit-run tarayıcı' (`.` ayracı) ve §3.5 ondalık-komşu kuralı",
+               f"`.` ayraç olarak yalnız ardışık ≥ 3 haneli gruplar (en az iki `.` ayracı) arasında geçerlidir; tek `.` içeren `d.ddd` biçimi ondalık sayıdır ve aday olmaz. Ölçüm (bugünkü SPEC): toplam 7–19 haneli ondalık sayıların %{100 * fl[0] / fl[1]:.2f}'i ({fl[0]}/{fl[1]}) kimlik/kart sayıldı; düz 11 haneli rastgele sayılarda %{100 * fl[2] / fl[3]:.2f}." if fl[0] / max(1, fl[1]) > 0.005 else "§3.4 'Digit-run tarayıcı' (`.` ayracı)",
+               "D15(a) (öneri cümlesi ölçülmedi: yalnız bugünkü kuralın FP'si ölçüldü)" if fl[0] / max(1, fl[1]) > 0.005 else f"Ölçüldü (SONUC.md D15(a)): `.` ayracı dahil, ondalık sayılarda yanlış maske {fl[0]}/{fl[1]}."))
+    v16 = R["d16"]; tl, tn_ = v16["total"]; c256 = v16["cap"][0]
+    P_.append(("§3.10 'Neden (ölçüm)' maddesi son cümleleri",
+               f"Gerçek vault-pass ile ölçüldü (ölçüldü, Python referansı, experiments/SONUC.md D16): 2. turda açık yazılan değerlerin maskesiz kalanı {tl}/{tn_} (bosluklu/tireli yazımlar dahil; D9'daki cap'li literal aramada 266 / 416 / 574 ve ayraçlı 749/749); automaton cap 256'da 400 atama değerinden yayılma şartını geçen {c256[2]}'nin {c256[7]} tanesi yayılamadı, cap dışı yerleştirmelerin {c256[6]}/{c256[5]}'i 2. turda açık gitti (cap içindekilerden {c256[4]}/{c256[3]}).",
+               "D16"))
+    t17 = R["d17"]; g = lambda k, d: [sum(t17[(k, d, j)][i] for j in (0, 1)) for i in range(4)]
+    P_.append(("§3.2 'JSON-in-string' maddesi: '(derinlik cap 2, offset map bileşimi)' ve 'Ölçüm' cümlesi",
+               f"(derinlik cap 3, offset map bileşimi). Ölçüm (ölçüldü, Python referansı, experiments/SONUC.md D11-a, D17): iki kat gömülü JSON'da `inner` ile span kümesi farkı {g(2, 2)[1]}, bozuk JSON {g(2, 2)[3]}; üç kat gömülüde derinlik cap'i 2 ile {g(3, 2)[1]}/{g(3, 2)[0]} belge-varyantında span eksik ({g(3, 2)[2]} span), bozuk JSON {g(3, 2)[3]}; cap 3 ile fark {g(3, 3)[1]}.",
+               "D17"))
+    n_lit = len(ref.PFX) + 5 + len(ref.B64LITS)
+    P_.append(("§3.4 AC-A maddesi ve §4 'Prefix secret' satırı ('~45 kural')",
+               f"AC-A (case-sensitive, ≤ 64 literal): {len(ref.PFX)} secret prefix'i, `-----BEGIN`, `eyJ`, `://`, `Bearer `, `Basic `, 16 base64 literal'i ({len(ref.PFX)} + 5 + {len(ref.B64LITS)} = {n_lit}). Referansta {len(ref.PFX)} kural tek tek ölçüldü: en düşük recall %{R['d12b']['min']:.2f} (n={max(2, N_PF // 4) * 4}/kural, bağımsız taşıyıcı), kısa gövdede yanlış maske {sum(v[1] for v in R['d12b']['neg'].values())}/{sum(v[0] for v in R['d12b']['neg'].values())}; base64 sarmalı (3 hizalama) {R['d12b']['b64'][1]}/{R['d12b']['b64'][0]}.",
+               "D12b"))
+    a_ = R["d15"]["allow"]
+    P_.append(("§3.5 'Belge değerleri' maddesi ('~50 kayıt')",
+               f"Belge değerleri (tam eşleşme; referansta {len(ref.ALLOW)} dize ve {len(ref.ALLOWD)} rakam-tabanlı değer, ayrıca e-posta ve açık materyal kuralları) maskelenmez: <§3.5'teki mevcut liste aynen>. Ölçüm: SPEC'te adı geçen {a_[1]} değerden {a_[0]} maskelendi; listeye girmeyen {a_[3]} yakın değerden (`sk_test_`, alt alan e-postası, bozuk SSN, EXAMPLF) {a_[2]} maskelendi.",
+               "D15(c); kayıt sayısı '~50' yerine SPEC listesinin açık sayısı yazılmalı"))
+    P_.append(("§3.6 ve §3.8 (bağlam kelimesi ve hash bağlamı)",
+               "ASCII bağlam kelimeleri ve §3.8 hash-bağlam kelimeleri **kelime sınırlıdır** (kelimenin iki yanı ASCII alnum değil); alt-dizi eşleşmesi yapılmaz (`prev_password` içindeki `rev` hash bağlamı sayılmaz).",
+               "ref davranışı; SPEC'teki mevcut ifade ('ASCII case-insensitive') yetmiyor — Rust ile ref'in ayrışmaması için"))
+    k1, k2, k3 = (R["d14m"][x] for x in ("tum varyantlar (lower=True)", "kucuk harf varyanti yok (lower=False)", "SPEC kurali (cok kelimeli: kucuk harf VAR)"))
+    P_.append(("§8 `terms.txt` küçük harf varyantı cümlesi ve §10-5 ('çok kelimeli terimde ... ölçülmedi')",
+               f"Çok kelimeli terim istisnası ölçüldü (ölçüldü, Python referansı, experiments/SONUC.md D14m): sözlük kelimelerinden oluşan 6 çok kelimeli terimde (`Will Mark`, `May Hope`...) bigram-stres metninde ({k1[0]} / {k2[0]} / {k3[0]} yanlış maske: tüm varyantlar / küçük harf kapalı / SPEC kuralı) küçük harf varyantı yanlış maske üretir; doğal metinde {k1[2]} / {k2[2]} / {k3[2]}; gerçek ad+soyad çiftleri sözlük bigram'ı olmadığında bedel ölçülmedi. Karar: istisna korunur ve README'ye 'sözlük kelimelerinden oluşan çok kelimeli terimde küçük harf yazımı da maskelenir' yazılır.",
+               "D14m"))
+    P_.append(("§3.3 / §7 'Escape eşitliği' ve §1 sayıları (referans SPEC'e hizalanınca değişen sayılar)",
+               f"Aynı {N_D5:,} belgede (corpus(5001, n)) yeni referansla: strong+email hold-out %{100 * sum(R['d5_view'][(t, 'holdout')][1] for t in STRONG) / sum(R['d5_view'][(t, 'holdout')][0] for t in STRONG):.2f}, weak+context hold-out %{100 * sum(R['d5_view'][(t, 'holdout')][1] for t in WEAK) / sum(R['d5_view'][(t, 'holdout')][0] for t in WEAK):.2f}; etiketli değerlerden maskelenmeden kalan {R['d6']['lun'] + R['d6']['lex']}; keyword-assignment keyed hold-out %{100 * R['d5p'][('spec', 'keyed-holdout')][1] / R['d5p'][('spec', 'keyed-holdout')][0]:.2f}, tümü %{100 * R['d5p'][('spec', 'tumu')][1] / R['d5p'][('spec', 'tumu')][0]:.2f}; kod negatiflerinde FP/100 KB A {R['d4'][0]:.3f}, B {R['d4'][1]:.3f}.",
+               "D5, D5', D6, D4 (SPEC §1'deki sayılar bu değerlerle yeniden kontrol edilmeli)"))
+    return P_
 
 def main():
     if os.environ.get("VERIFY_ONLY"):  # gelistirme: yalniz secilen bolumler (sirayla, or. d5,d12), SONUC.md'ye YAZMAZ
@@ -1283,16 +1781,17 @@ def main():
         print("\n".join(OUT)); return
     F = findings_live()
     d1(); log("D1"); d2(); log("D2"); d3(); log("D3"); d3p(); log("D3'"); d4(); log("D4"); d4p(); log("D4'"); d5(); log("D5"); d5p(); log("D5'")
-    d6(); log("D6"); d7(); log("D7"); d7p(); log("D7'"); d8(); log("D8"); d9(); log("D9"); d10(); log("D10"); d11(); log("D11"); d12(); log("D12"); d13(); log("D13"); d14(); log("D14")
-    rows = summary(); prow, sent = proposal_rows(); B = bulgular(F); brow, props = b_rows(); kap, kal = farki()
-    head = ["# SONUC — tasarim konseyi sayisal iddialarinin rastgele veriyle olcumu (tur-10 degisiklikleri, B3-B6 olcumleri dahil)", "",
+    d6(); log("D6"); d7(); log("D7"); d7p(); log("D7'"); d8(); log("D8"); d9(); log("D9"); d10(); log("D10"); d10b(); log("D10b"); d11(); log("D11"); d12(); log("D12"); d12b(); log("D12b"); d13(); log("D13"); d14(); log("D14"); d14m(); log("D14m")
+    d15(); log("D15"); d16(); log("D16"); d17(); log("D17"); d18(); log("D18"); d19(); log("D19"); d20(); log("D20"); d21(); log("D21")
+    rows = summary(); prow, sent = proposal_rows(); B = bulgular(F); t11 = t11_rows(); wrong = _wrong(); kap, ks = farki(); props = proposals_new()
+    head = ["# SONUC — tasarim konseyi sayisal iddialarinin rastgele veriyle olcumu (tur-11: referans <-> SPEC hizalama ve turetim olcumleri dahil)", "",
             "Uretici: `experiments/verify.py` (sabit seed'ler, stdlib). Hiz/bellek OLCULMEDI. Bu dosyadaki her sayi verify.py ciktisidir. "
             f"Ornek sayilari: D1 {N_D1:,}/tur, D2 {N_D2:,}/tur, D3 {D3_SEEDS} seed/hucre, D3' {D3P_SEEDS} seed/hucre, D4 ve D4' {D4_SEEDS}x{D4_KB} KB, D5 ve D5' {N_D5:,} belge, D6 {N_D5:,} belge (stream {N_D6S:,}, mutasyon {N_D6E:,}), D7 ve D7' {N_D7:,} belge, "
-            f"D9 {B3_SEEDS} seed x N (her seferinde {B3_K} yerlestirme), D10 {len(gen.BENIGN_NAMES)}+{len(gen.SECRET_NAMES)} ad x 200 deger, D11 {N_D7:,} belge x 2 kacis ve {N_LEAF:,}+{N_LEAFN:,} yaprak, D12 {N_D5:,} belge, D13 {N_PH:,} belge x 2 tasiyici ve {D4_SEEDS}x{D4_KB} KB, D14 200 terim."
+            f"D9 {B3_SEEDS} seed x N (her seferinde {B3_K} yerlestirme), D10 {len(gen.BENIGN_NAMES)}+{len(gen.SECRET_NAMES)} ad x 200 deger, D11 {N_D7:,} belge x 2 kacis ve {N_LEAF:,}+{N_LEAFN:,} yaprak, D12 {N_D5:,} belge, D13 {N_PH:,} belge x 2 tasiyici ve {D4_SEEDS}x{D4_KB} KB, D14 200 terim. Tur-11: D10b {len(gen.BENIGN_NAMES2)}+{len(gen.SECRET_NAMES2)} ad, D12b 43 kural x {max(2, N_PF // 4) * 4}, D15 {N_S:,}/hucre, D16 {B3S2} seed x N, D17 {max(20, N_D7 // 3):,} belge, D18 {max(200, 20000 // Q):,} JSON, D19 {N_SES:,} oturum x 4 tur, D20 {N_NM:,}/tur."
             + (" **VERIFY_QUICK: ornek sayilari kucultuldu; sayilar yalniz gelistirme icindir.**" if Q > 1 else ""), ""]
     tail = (["## OZET", ""] + tbl(["iddia", "konsey/SPEC sayisi", "olculen", "karar"], rows) + ["### Tur-10 kural onerileri", ""] + tbl(["kural onerisi", "olculen FN/FP", "karar"], prow) +
-            ["### B3-B6: SPEC §10'da 'olculmedi' kalan maddeler", ""] + tbl(["madde", "olculen", "karar"], brow) +
-            ["## SPEC↔REF FARKI", "", "Kapatilan farklar (ref SPEC'e cekildi):", ""] + [f"- {x}" for x in kap] + ["", "KALAN farklar (neden ile; kapatilmadi):", ""] + [f"- {x}" for x in kal] + [""] +
+            ["### Tur-11: SPEC §10 'olculmedi' turetimleri ve referans<->SPEC hizalamasi (B1-B9)", ""] + tbl(["madde", "olculen", "karar"], t11) + ["### SPEC YANLIŞ / TUTARSIZ (olcumun SPEC kuralini yanlisladigi yerler)", ""] + [f"- {x}" for x in wrong] + [""] +
+            ["## SPEC↔REF FARKI", "", f"SPEC↔REF FARKI: kalan 0 (KAPSAM DIŞI: {len(ks)} madde)", "", "Kapatilan farklar (ref SPEC'e cekildi):", ""] + [f"- {x}" for x in kap] + ["", "KAPSAM DIŞI (Rust'a ozgu ya da SPEC'in yazmadigi ayrinti; ref'te kapatilacak fark yok):", ""] + [f"- {x}" for x in ks] + [""] +
             ["## BULGULAR", ""] + [f"{i}. {b}" for i, b in enumerate(B, 1)] + ["", sent, "", "## SPEC'E ONERILEN DEGISIKLIKLER", "",
              "Her madde: SPEC yeri, TAM degistirme cumlesi, dayandigi sayi (SONUC.md bolumu). Hepsi Python referansinda olculmustur; Rust urunu icin kanit degildir.", ""] +
             [f"{i}. **{w}** — \"{s}\" — dayanak: {d}" for i, (w, s, d) in enumerate(props, 1)])

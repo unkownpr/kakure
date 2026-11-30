@@ -1,0 +1,77 @@
+[2026-11-30T14:26:43.587Z] [supervisor] ─── daemon start ─── version=2.1.332 pid=765 origin=transient
+[2026-11-30T14:26:43.615Z] [supervisor] auth: no token found, will re-check keychain every 30s
+[2026-11-30T14:26:43.618Z] [supervisor] workers=0
+[2026-11-30T14:26:43.650Z] [bg] bg: control socket bound at /tmp/cc-daemon-1000/2f0416b0/control.sock
+[2026-11-30T14:26:43.740Z] [bg] bg spare spawned host pid=784
+[2026-11-30T14:26:43.751Z] [bg] bg claimed-spare 0561fa57 (shell)
+[2026-11-30T14:26:43.767Z] [bg] bg spare spawned host pid=785
+[2026-11-30T14:26:51.946Z] [supervisor] shutdown requested via control socket
+[2026-11-30T14:26:51.951Z] [supervisor] shutting down (cause=shutdown_op, uptime=8s, leases=0, live_workers=1)
+[2026-11-30T14:26:51.960Z] [bg] bg settled 0561fa57 (killed)
+[2026-11-30T14:26:55.088Z] [supervisor] ─── daemon start ─── version=2.1.332 pid=958 origin=transient
+[2026-11-30T14:26:55.169Z] [supervisor] auth: no token found, will re-check keychain every 30s
+[2026-11-30T14:26:55.176Z] [supervisor] workers=0
+[2026-11-30T14:26:55.218Z] [bg] bg: control socket bound at /tmp/cc-daemon-1000/2f0416b0/control.sock
+[2026-11-30T14:26:55.319Z] [bg] bg spare spawned host pid=975
+[2026-11-30T14:26:55.342Z] [bg] bg claimed-spare 59c9c94c (shell)
+[2026-11-30T14:26:55.350Z] [bg] bg spare spawned host pid=978
+[2026-11-30T14:27:04.442Z] [supervisor] shutdown requested via control socket
+[2026-11-30T14:27:04.449Z] [supervisor] shutting down (cause=shutdown_op, uptime=9s, leases=0, live_workers=1)
+[2026-11-30T14:27:04.454Z] [bg] bg settled 59c9c94c (killed)
+[2026-11-30T14:27:08.082Z] [supervisor] ─── daemon start ─── version=2.1.332 pid=1174 origin=transient
+[2026-11-30T14:27:08.133Z] [supervisor] auth: no token found, will re-check keychain every 30s
+[2026-11-30T14:27:08.136Z] [supervisor] workers=0
+[2026-11-30T14:27:08.155Z] [bg] bg: control socket bound at /tmp/cc-daemon-1000/2f0416b0/control.sock
+[2026-11-30T14:27:08.304Z] [bg] bg spare spawned host pid=1190
+[2026-11-30T14:27:08.329Z] [bg] bg claimed-spare 74d71159 (shell)
+[2026-11-30T14:27:08.363Z] [bg] bg spare spawned host pid=1193
+[2026-11-30T14:27:18.000Z] [supervisor] shutdown requested via control socket
+[2026-11-30T14:27:18.003Z] [supervisor] shutting down (cause=shutdown_op, uptime=10s, leases=0, live_workers=1)
+[2026-11-30T14:27:18.014Z] [bg] bg settled 74d71159 (killed)
+[2026-11-30T14:27:21.716Z] [supervisor] ─── daemon start ─── version=2.1.332 pid=1374 origin=transient
+[2026-11-30T14:27:21.774Z] [supervisor] auth: no token found, will re-check keychain every 30s
+[2026-11-30T14:27:21.789Z] [supervisor] workers=0
+[2026-11-30T14:27:21.809Z] [bg] bg: control socket bound at /tmp/cc-daemon-1000/2f0416b0/control.sock
+[2026-11-30T14:27:21.961Z] [bg] bg spawned 11bba94b (shell)
+[2026-11-30T14:27:21.963Z] [bg] bg spare spawned host pid=1393
+[2026-11-30T14:27:31.483Z] [bg] bg claimed-spare 28e90848 (shell)
+[2026-11-30T14:27:31.505Z] [bg] bg spare spawned host pid=1561
+[2026-11-30T14:27:49.629Z] [bg] bg settled 28e90848 (crashed): No LLM gateway: session stopped. Set your gateway's variables in ~/.claude/settings.json's env block, then reopen. That moves your other sessions to the gateway too, open ones and past turns included. The background service lacks the gateway, and your organization's managed settings couldn't be loaded. No model request was sent.
+[2026-11-30T14:27:54.686Z] [supervisor] shutdown requested via control socket
+[2026-11-30T14:27:54.692Z] [supervisor] shutting down (cause=shutdown_op, uptime=33s, leases=0, live_workers=1)
+[2026-11-30T14:27:54.697Z] [bg] bg settled 11bba94b (killed)
+[2026-11-30T14:27:58.225Z] [supervisor] ─── daemon start ─── version=2.1.332 pid=1724 origin=transient
+[2026-11-30T14:27:58.340Z] [supervisor] auth: no token found, will re-check keychain every 30s
+[2026-11-30T14:27:58.360Z] [supervisor] workers=0
+[2026-11-30T14:27:58.429Z] [bg] bg: control socket bound at /tmp/cc-daemon-1000/2f0416b0/control.sock
+[2026-11-30T14:27:58.735Z] [bg] bg spare spawned host pid=1747
+[2026-11-30T14:27:58.756Z] [bg] bg claimed-spare 524f9827 (shell)
+[2026-11-30T14:27:58.788Z] [bg] bg spare spawned host pid=1750
+[2026-11-30T14:28:33.170Z] [bg] bg claimed-spare f0965c9e (shell)
+[2026-11-30T14:28:33.196Z] [bg] bg spare spawned host pid=1987
+[2026-11-30T14:28:51.436Z] [bg] bg settled f0965c9e (crashed): No LLM gateway: session stopped. Set your gateway's variables in ~/.claude/settings.json's env block, then reopen. That moves your other sessions to the gateway too, open ones and past turns included. The background service lacks the gateway, and your organization's managed settings couldn't be loaded. No model request was sent.
+[2026-11-30T14:28:56.523Z] [supervisor] shutdown requested via control socket
+[2026-11-30T14:28:56.527Z] [supervisor] shutting down (cause=shutdown_op, uptime=58s, leases=0, live_workers=1)
+[2026-11-30T14:28:56.536Z] [bg] bg settled 524f9827 (killed)
+[2026-11-30T14:28:59.462Z] [supervisor] ─── daemon start ─── version=2.1.332 pid=2137 origin=transient
+[2026-11-30T14:28:59.505Z] [supervisor] auth: no token found, will re-check keychain every 30s
+[2026-11-30T14:28:59.509Z] [supervisor] workers=0
+[2026-11-30T14:28:59.529Z] [bg] bg: control socket bound at /tmp/cc-daemon-1000/2f0416b0/control.sock
+[2026-11-30T14:28:59.598Z] [bg] bg spare spawned host pid=2148
+[2026-11-30T14:28:59.608Z] [bg] bg claimed-spare a8fb1e19 (shell)
+[2026-11-30T14:28:59.632Z] [bg] bg spare spawned host pid=2149
+[2026-11-30T14:29:09.272Z] [bg] bg claimed-spare 44f1a843 (shell)
+[2026-11-30T14:29:09.285Z] [bg] bg spare spawned host pid=2328
+[2026-11-30T14:29:42.588Z] [supervisor] shutdown requested via control socket
+[2026-11-30T14:29:42.602Z] [supervisor] shutting down (cause=shutdown_op, uptime=43s, leases=0, live_workers=2)
+[2026-11-30T14:29:42.610Z] [bg] bg settled a8fb1e19 (killed)
+[2026-11-30T14:29:42.612Z] [bg] bg settled 44f1a843 (killed)
+[2026-11-30T14:29:45.396Z] [supervisor] ─── daemon start ─── version=2.1.332 pid=2564 origin=transient
+[2026-11-30T14:29:45.418Z] [supervisor] auth: no token found, will re-check keychain every 30s
+[2026-11-30T14:29:45.421Z] [supervisor] workers=0
+[2026-11-30T14:29:45.429Z] [bg] bg: control socket bound at /tmp/cc-daemon-1000/2f0416b0/control.sock
+[2026-11-30T14:29:45.456Z] [bg] bg spawned ffa5f14a (shell)
+[2026-11-30T14:29:45.461Z] [bg] bg spare spawned host pid=2574
+[2026-11-30T14:29:53.383Z] [supervisor] shutdown requested via control socket
+[2026-11-30T14:29:53.392Z] [supervisor] shutting down (cause=shutdown_op, uptime=8s, leases=0, live_workers=1)
+[2026-11-30T14:29:53.402Z] [bg] bg settled ffa5f14a (killed)

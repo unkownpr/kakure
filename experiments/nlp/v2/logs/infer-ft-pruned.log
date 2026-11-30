@@ -1,0 +1,5 @@
+infer ft-pruned dev: 5200 texts in 160 s, loadavg 9.77
+infer ft-pruned rdev: 6834 texts in 110 s, loadavg 9.17
+infer ft-pruned test: 7400 texts in 384 s, loadavg 35.18
+infer ft-pruned rtest: 12926 texts in 413 s, loadavg 37.57
+infer ft-pruned test2: 7400 texts in 517 s, loadavg 27.31

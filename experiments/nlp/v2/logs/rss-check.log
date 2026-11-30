@@ -1,0 +1,3 @@
+ft-pruned: disk {'onnx': 47.176806, 'tok': 2.486121}, load 2467 ms, RSS before load 50 MB, loaded+warm 164 MB, after 12 x 4000-char texts 241 MB, peak 241 MB, loadavg 34.98
+ft: disk {'onnx': 118.157287, 'tok': 9.597015}, load 12677 ms, RSS before load 50 MB, loaded+warm 462 MB, after 12 x 4000-char texts 540 MB, peak 540 MB, loadavg 32.98
+privaite: disk {'onnx': 118.08701, 'tok': 17.098185}, load 8340 ms, RSS before load 72 MB, loaded+warm 481 MB, after 12 x 4000-char texts 523 MB, peak 523 MB, loadavg 36.06

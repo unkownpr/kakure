@@ -1,0 +1,5 @@
+backgrounded · 11bba94b
+  claude agents             list sessions
+  claude attach 11bba94b    open in this terminal
+  claude logs 11bba94b      show recent output
+  claude stop 11bba94b      stop this session

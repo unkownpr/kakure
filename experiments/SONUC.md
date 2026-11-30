@@ -1,6 +1,6 @@
-# SONUC — tasarim konseyi sayisal iddialarinin rastgele veriyle olcumu (tur-10 degisiklikleri, B3-B6 olcumleri dahil)
+# SONUC — tasarim konseyi sayisal iddialarinin rastgele veriyle olcumu (tur-11: referans <-> SPEC hizalama ve turetim olcumleri dahil)
 
-Uretici: `experiments/verify.py` (sabit seed'ler, stdlib). Hiz/bellek OLCULMEDI. Bu dosyadaki her sayi verify.py ciktisidir. Ornek sayilari: D1 200,000/tur, D2 20,000/tur, D3 50 seed/hucre, D3' 50 seed/hucre, D4 ve D4' 100x50 KB, D5 ve D5' 20,000 belge, D6 20,000 belge (stream 2,000, mutasyon 1,000), D7 ve D7' 5,000 belge, D9 3 seed x N (her seferinde 200 yerlestirme), D10 74+80 ad x 200 deger, D11 5,000 belge x 2 kacis ve 4,000+20,000 yaprak, D12 20,000 belge, D13 3,000 belge x 2 tasiyici ve 100x50 KB, D14 200 terim.
+Uretici: `experiments/verify.py` (sabit seed'ler, stdlib). Hiz/bellek OLCULMEDI. Bu dosyadaki her sayi verify.py ciktisidir. Ornek sayilari: D1 200,000/tur, D2 20,000/tur, D3 50 seed/hucre, D3' 50 seed/hucre, D4 ve D4' 100x50 KB, D5 ve D5' 20,000 belge, D6 20,000 belge (stream 2,000, mutasyon 1,000), D7 ve D7' 5,000 belge, D9 3 seed x N (her seferinde 200 yerlestirme), D10 74+80 ad x 200 deger, D11 5,000 belge x 2 kacis ve 4,000+20,000 yaprak, D12 20,000 belge, D13 3,000 belge x 2 tasiyici ve 100x50 KB, D14 200 terim. Tur-11: D10b 168+261 ad, D12b 43 kural x 100, D15 1,500/hucre, D16 2 seed x N, D17 1,666 belge, D18 20,000 JSON, D19 400 oturum x 4 tur, D20 1,000/tur.
 
 ## D1. Rastgele gecme orani (checksum/biçim validator'u, baglamsiz)
 
@@ -1005,7 +1005,7 @@ FP'nin carrier'a gore dagilimi: FP yok.
 
 ## D5'. Anahtar-atama recall'i: uc anahtar kurali x payda
 
-Veri: `gen.corpus(5001, 20,000)` (D5 ile ayni), yalniz SECRET_ASSIGNED etiketli span'ler; tam span eslesmesi. **keyed** payda = gen `assigned_keyed` True (anahtar adi degerden once yazilmis, KEYS = DB_PASSWORD, API_SECRET, SECRET_KEY, AUTH_TOKEN, REDIS_PASSWORD, JWT_SECRET, SMTP_PASS, CLIENT_SECRET); **tumu** = keyed + anahtarsiz/deger-sonrasi anahtarli. Kurallar: **spec** = SPEC §3.8 tam kural (ref varsayilani); **old** = eski ref kurali (ad parcalari `pass passwd password pwd secret token key(yalniz api+key) apikey auth credential(s) private`, BENIGN son ekleri); **bare** = old + cipli `key` parcasi; **specn** = spec + ad normalizasyonu (OLCUM ADAYI, SPEC degil): literal listesi eslesmeden once ad snake_case yapilir (`-` `.` -> `_`, camelCase siniri -> `_`: `signingKey`, `accessToken`, `x-api-key`).
+Veri: `gen.corpus(5001, 20,000)` (D5 ile ayni), yalniz SECRET_ASSIGNED etiketli span'ler; tam span eslesmesi. **keyed** payda = gen `assigned_keyed` True (anahtar adi degerden once yazilmis, KEYS = DB_PASSWORD, API_SECRET, SECRET_KEY, AUTH_TOKEN, REDIS_PASSWORD, JWT_SECRET, SMTP_PASS, CLIENT_SECRET); **tumu** = keyed + anahtarsiz/deger-sonrasi anahtarli. Kurallar: **spec** = SPEC §3.8 tam kural (ref varsayilani); **old** = eski ref kurali (ad parcalari `pass passwd password pwd secret token key(yalniz api+key) apikey auth credential(s) private`, BENIGN son ekleri); **bare** = old + cipli `key` parcasi; **nonorm** = spec eksi ad normalizasyonu (SPEC §3.4: literal listesi eslesmeden once ad snake_case yapilir; `signingKey`, `accessToken`, `x-api-key`); **nosuffix** = spec eksi BUYUK harfli env `_TOKEN`/`_KEY` soneki.
 
 | kural | payda | n | tam | recall % | %95 GA (Wilson) |
 |---|---|---|---|---|---|
@@ -1018,18 +1018,30 @@ Veri: `gen.corpus(5001, 20,000)` (D5 ile ayni), yalniz SECRET_ASSIGNED etiketli 
 | bare | keyed | 4528 | 4528 | 100.00 | [99.92, 100.00] |
 | bare | tumu | 6172 | 4528 | 73.36 | [72.25, 74.45] |
 | bare | keyed-holdout | 1451 | 1451 | 100.00 | [99.74, 100.00] |
-| specn | keyed | 4528 | 4513 | 99.67 | [99.45, 99.80] |
-| specn | tumu | 6172 | 4513 | 73.12 | [72.00, 74.21] |
-| specn | keyed-holdout | 1451 | 1443 | 99.45 | [98.92, 99.72] |
+| nonorm | keyed | 4528 | 4513 | 99.67 | [99.45, 99.80] |
+| nonorm | tumu | 6172 | 4513 | 73.12 | [72.00, 74.21] |
+| nonorm | keyed-holdout | 1451 | 1443 | 99.45 | [98.92, 99.72] |
+| nosuffix | keyed | 4528 | 4513 | 99.67 | [99.45, 99.80] |
+| nosuffix | tumu | 6172 | 4513 | 73.12 | [72.00, 74.21] |
+| nosuffix | keyed-holdout | 1451 | 1443 | 99.45 | [98.92, 99.72] |
+| narrow | keyed | 4528 | 4500 | 99.38 | [99.11, 99.57] |
+| narrow | tumu | 6172 | 4500 | 72.91 | [71.79, 74.00] |
+| narrow | keyed-holdout | 1451 | 1441 | 99.31 | [98.74, 99.63] |
 
 - keyed kacan ornegi (spec): code `AUTH_TOKEN = "<<QEz-fXfVc*FNZHod-.O%>>"<NL>const queue = "DE629347`
 - keyed kacan ornegi (spec): json_log `e","data":{"AUTH_TOKEN":"<<UqDJQEZgnh^zBU^SR>>"},"ts":79964}<NL>{"event":"`
 - keyed kacan ornegi (spec): json_log `g":"login","AUTH_TOKEN":"<<Ti^GTnTLmj^j^%xugEYQnHqmBQ>>","req":"queue"}<NL>{"level"`
-- keyed kacan ornegi (specn): code `AUTH_TOKEN = "<<QEz-fXfVc*FNZHod-.O%>>"<NL>const queue = "DE629347`
-- keyed kacan ornegi (specn): json_log `e","data":{"AUTH_TOKEN":"<<UqDJQEZgnh^zBU^SR>>"},"ts":79964}<NL>{"event":"`
-- keyed kacan ornegi (specn): json_log `g":"login","AUTH_TOKEN":"<<Ti^GTnTLmj^j^%xugEYQnHqmBQ>>","req":"queue"}<NL>{"level"`
+- keyed kacan ornegi (nonorm): code `AUTH_TOKEN = "<<QEz-fXfVc*FNZHod-.O%>>"<NL>const queue = "DE629347`
+- keyed kacan ornegi (nonorm): json_log `e","data":{"AUTH_TOKEN":"<<UqDJQEZgnh^zBU^SR>>"},"ts":79964}<NL>{"event":"`
+- keyed kacan ornegi (nonorm): json_log `g":"login","AUTH_TOKEN":"<<Ti^GTnTLmj^j^%xugEYQnHqmBQ>>","req":"queue"}<NL>{"level"`
+- keyed kacan ornegi (nosuffix): code `AUTH_TOKEN = "<<QEz-fXfVc*FNZHod-.O%>>"<NL>const queue = "DE629347`
+- keyed kacan ornegi (nosuffix): json_log `e","data":{"AUTH_TOKEN":"<<UqDJQEZgnh^zBU^SR>>"},"ts":79964}<NL>{"event":"`
+- keyed kacan ornegi (nosuffix): json_log `g":"login","AUTH_TOKEN":"<<Ti^GTnTLmj^j^%xugEYQnHqmBQ>>","req":"queue"}<NL>{"level"`
+- keyed kacan ornegi (narrow): code `AUTH_TOKEN = "<<QEz-fXfVc*FNZHod-.O%>>"<NL>const queue = "DE629347`
+- keyed kacan ornegi (narrow): json_log `e","data":{"AUTH_TOKEN":"<<UqDJQEZgnh^zBU^SR>>"},"ts":79964}<NL>{"event":"`
+- keyed kacan ornegi (narrow): json_log `,"ts":2291,"SECRET_KEY":"<<OWr^m-X_%DTBjXGa.B>>"}`
 
-Negatiflerde (D4 korpusu, dosya = yaprak) SECRET_ASSIGNED yanlis pozitifi (FP / 100 KB): spec 0.000 (0 isabet), old 0.000 (0 isabet), bare 0.000 (0 isabet), specn 0.000 (0 isabet) (SPEC H1: sinif disi her sinifta 0).
+Negatiflerde (D4 korpusu, dosya = yaprak) SECRET_ASSIGNED yanlis pozitifi (FP / 100 KB): spec 0.000 (0 isabet), old 0.000 (0 isabet), bare 0.000 (0 isabet), nonorm 0.000 (0 isabet), nosuffix 0.000 (0 isabet), narrow 0.000 (0 isabet) (SPEC H1: sinif disi her sinifta 0).
 
 ## D6. Degismezler
 
@@ -1090,15 +1102,15 @@ Gate'siz genel resim: tum etiketli span'ler (baglamsiz/tetikleyicisiz olanlar da
 | CREDIT_CARD | 2016 | 100.00 | 97.42 | 97.42 | -2.58 | -2.58 |
 | EMAIL | 2081 | 100.00 | 97.12 | 97.12 | -2.88 | -2.88 |
 | PHONE_E164 | 2120 | 100.00 | 97.17 | 97.17 | -2.83 | -2.83 |
-| SECRET_PREFIXED | 2032 | 100.00 | 93.55 | 93.55 | -6.45 | -6.45 |
+| SECRET_PREFIXED | 2032 | 100.00 | 93.50 | 93.50 | -6.50 | -6.50 |
 | SECRET_ASSIGNED | 1598 | 72.97 | 9.64 | 9.64 | -63.33 | -63.33 |
-| TOPLAM | 14973 | 92.48 | 77.97 | 83.28 | -14.51 | -9.20 |
+| TOPLAM | 14973 | 92.48 | 77.96 | 83.27 | -14.52 | -9.21 |
 
 Carrier'a gore (tum turler):
 
 | carrier | n | taban % | ascii=True ham % | ascii=False ham % |
 |---|---|---|---|---|
-| env | 2186 | 98.81 | 77.49 | 77.49 |
+| env | 2186 | 98.81 | 77.45 | 77.45 |
 | json_log | 2123 | 96.94 | 72.44 | 72.44 |
 | sql_dump | 2256 | 96.05 | 96.05 | 96.05 |
 | csv | 2140 | 88.74 | 77.24 | 77.24 |
@@ -1155,6 +1167,7 @@ Veri: `corpus(5001, n)` ilk 5,000 belge, uc kacis varyanti. Beklenen: `ref.detec
 | SECRET_PREFIXED | SECRET |
 | SECRET_ASSIGNED | SECRET |
 | TERM | TERM |
+| US_SSN | NATID |
 
 | TYPE kodu | placeholder uzunlugu (bayt) | karakter-karakter akista max_holdback | restore dogru |
 |---|---|---|---|
@@ -1206,207 +1219,232 @@ Okuma: `maskesiz kalan` = 2. turda acik giden deger; (a)'da `beyond` sutunu ve b
 
 ## D10. B4 — anahtar kurali: iyi huylu ad havuzu x gizli ad havuzu x uc kural
 
-Havuzlar `gen.BENIGN_NAMES` (74 iyi huylu, gercekci zararsiz ad) ve `gen.SECRET_NAMES` (80 gizli ad). Her ad icin `ad = "<16-32 alnum>"` satiri, 200 rastgele deger; yalniz ADIN etkisi olculur (iyi huylu adlarin gercek degerleri cogu kez kisa/enum'dur; bu sonda her adi sabit rastgele degerle denedigi icin iyi huylu havuzdaki maske orani ust sinirdir). Maske = deger span'inin SECRET_ASSIGNED olarak tam eslesmesi; ad 'maskelendi' sayilir: >= %50 deger maskelendi. Kurallar: **spec** = SPEC §3.8 tam kural (`passw pwd secret` + tam parca `pass` + `api_key apikey private_key access_token auth_token credential` + BUYUK env `_TOKEN`/`_KEY`); **old** = ref'in eski kurali (ad parcalari `token auth private key`(yalniz `api`+`key` cifti) `credential` ... dahil, `BENIGN` son ek listesiyle); **bare** = old + cipli `key` parcasi; **specn** = spec + ad normalizasyonu (OLCUM ADAYI, SPEC degil): literal listesi eslesmeden once ad snake_case yapilir (`-` `.` -> `_`, camelCase siniri -> `_`: `signingKey`, `accessToken`, `x-api-key`).
+Havuzlar `gen.BENIGN_NAMES` (74 iyi huylu, gercekci zararsiz ad) ve `gen.SECRET_NAMES` (80 gizli ad). Her ad icin `ad = "<16-32 alnum>"` satiri, 200 rastgele deger; yalniz ADIN etkisi olculur (iyi huylu adlarin gercek degerleri cogu kez kisa/enum'dur; bu sonda her adi sabit rastgele degerle denedigi icin iyi huylu havuzdaki maske orani ust sinirdir). Maske = deger span'inin SECRET_ASSIGNED olarak tam eslesmesi; ad 'maskelendi' sayilir: >= %50 deger maskelendi. Kurallar: **spec** = SPEC §3.8 tam kural (`passw pwd secret` + tam parca `pass` + `api_key apikey private_key access_token auth_token credential` + BUYUK env `_TOKEN`/`_KEY`); **old** = ref'in eski kurali (ad parcalari `token auth private key`(yalniz `api`+`key` cifti) `credential` ... dahil, `BENIGN` son ek listesiyle); **bare** = old + cipli `key` parcasi; **nonorm** = spec eksi ad normalizasyonu (SPEC §3.4: literal listesi eslesmeden once ad snake_case yapilir; `signingKey`, `accessToken`, `x-api-key`); **nosuffix** = spec eksi BUYUK harfli env `_TOKEN`/`_KEY` soneki.
 
 | kural | iyi huylu ad maskelendi (yanlis maske) | iyi huylu deger-bazli maske % | gizli ad maskelendi | gizli deger-bazli maske % |
 |---|---|---|---|---|
-| spec | 15/74 (%20.3) | %20.18 | 64/80 (%80.0) | %78.97 |
+| spec | 15/74 (%20.3) | %20.18 | 68/80 (%85.0) | %83.85 |
 | old | 18/74 (%24.3) | %24.32 | 63/80 (%78.8) | %78.75 |
 | bare | 36/74 (%48.6) | %48.64 | 77/80 (%96.2) | %96.25 |
-| specn | 15/74 (%20.3) | %20.18 | 68/80 (%85.0) | %83.85 |
+| nonorm | 15/74 (%20.3) | %20.18 | 64/80 (%80.0) | %78.97 |
+| nosuffix | 15/74 (%20.3) | %20.18 | 52/80 (%65.0) | %64.38 |
+| narrow | 15/74 (%20.3) | %19.83 | 68/80 (%85.0) | %83.67 |
 
 - **spec** — yanlis maskelenen iyi huylu adlar (15): `secretary`, `secret_name`, `secret_manager_region`, `password_policy`, `password_min_length`, `password_field`, `password_reset_url`, `show_password`, `forgot_password_link`, `passwordless`, `credentials_path`, `credential_provider`, `OLDPWD`, `PWD`, `api_key_header`
-- **spec** — atlanan (maskelenmeyen) gizli adlar (16): `encryption_key`, `signingKey`, `license_key`, `passphrase`, `PASSPHRASE`, `apiToken`, `accessToken`, `authToken`, `x-api-key`, `privateKey`, `bearer_token`, `refresh_token`, `deploy_key`, `master_key`, `hmac_key`, `session_key`
+- **spec** — atlanan (maskelenmeyen) gizli adlar (12): `encryption_key`, `signingKey`, `license_key`, `passphrase`, `PASSPHRASE`, `apiToken`, `bearer_token`, `refresh_token`, `deploy_key`, `master_key`, `hmac_key`, `session_key`
 - **old** — yanlis maskelenen iyi huylu adlar (18): `pageToken`, `nextPageToken`, `next_page_token`, `csrfToken`, `bypassAuth`, `auth_mode`, `auth_provider`, `auth_method`, `private_ip`, `private_subnet`, `privateNetwork`, `secret_manager_region`, `password_policy`, `show_password`, `forgot_password_link`, `credential_provider`, `PWD`, `private_registry`
 - **old** — atlanan (maskelenmeyen) gizli adlar (17): `ENCRYPTION_KEY`, `encryption_key`, `SIGNING_KEY`, `signingKey`, `license_key`, `LICENSE_KEY`, `passphrase`, `PASSPHRASE`, `passwort`, `deploy_key`, `DEPLOY_KEY`, `master_key`, `MASTER_KEY`, `hmac_key`, `HMAC_KEY`, `session_key`, `SESSION_KEY`
 - **bare** — yanlis maskelenen iyi huylu adlar (36): `primary_key`, `foreign_key`, `sort_key`, `cache_key`, `partition_key`, `shard_key`, `lookup_key`, `idempotency_key`, `group_key`, `hash_key`, `range_key`, `object_key`, `s3_key`, `row_key`, `map_key`, `i18n_key`, `translation_key`, `route_key`, `pageToken`, `nextPageToken`, `next_page_token`, `csrfToken`, `bypassAuth`, `auth_mode`, `auth_provider`, `auth_method`, `private_ip`, `private_subnet`, `privateNetwork`, `secret_manager_region`, `password_policy`, `show_password`, `forgot_password_link`, `credential_provider`, `PWD`, `private_registry`
 - **bare** — atlanan (maskelenmeyen) gizli adlar (3): `passphrase`, `PASSPHRASE`, `passwort`
-- **specn** — yanlis maskelenen iyi huylu adlar (15): `secretary`, `secret_name`, `secret_manager_region`, `password_policy`, `password_min_length`, `password_field`, `password_reset_url`, `show_password`, `forgot_password_link`, `passwordless`, `credentials_path`, `credential_provider`, `OLDPWD`, `PWD`, `api_key_header`
-- **specn** — atlanan (maskelenmeyen) gizli adlar (12): `encryption_key`, `signingKey`, `license_key`, `passphrase`, `PASSPHRASE`, `apiToken`, `bearer_token`, `refresh_token`, `deploy_key`, `master_key`, `hmac_key`, `session_key`
+- **nonorm** — yanlis maskelenen iyi huylu adlar (15): `secretary`, `secret_name`, `secret_manager_region`, `password_policy`, `password_min_length`, `password_field`, `password_reset_url`, `show_password`, `forgot_password_link`, `passwordless`, `credentials_path`, `credential_provider`, `OLDPWD`, `PWD`, `api_key_header`
+- **nonorm** — atlanan (maskelenmeyen) gizli adlar (16): `encryption_key`, `signingKey`, `license_key`, `passphrase`, `PASSPHRASE`, `apiToken`, `accessToken`, `authToken`, `x-api-key`, `privateKey`, `bearer_token`, `refresh_token`, `deploy_key`, `master_key`, `hmac_key`, `session_key`
+- **nosuffix** — yanlis maskelenen iyi huylu adlar (15): `secretary`, `secret_name`, `secret_manager_region`, `password_policy`, `password_min_length`, `password_field`, `password_reset_url`, `show_password`, `forgot_password_link`, `passwordless`, `credentials_path`, `credential_provider`, `OLDPWD`, `PWD`, `api_key_header`
+- **nosuffix** — atlanan (maskelenmeyen) gizli adlar (28): `ENCRYPTION_KEY`, `encryption_key`, `SIGNING_KEY`, `signingKey`, `license_key`, `LICENSE_KEY`, `passphrase`, `PASSPHRASE`, `apiToken`, `API_TOKEN`, `GITHUB_TOKEN`, `GH_TOKEN`, `NPM_TOKEN`, `SLACK_BOT_TOKEN`, `DISCORD_TOKEN`, `TELEGRAM_BOT_TOKEN`, `HF_TOKEN`, `bearer_token`, `refresh_token`, `REFRESH_TOKEN`, `deploy_key`, `DEPLOY_KEY`, `master_key`, `MASTER_KEY`, `hmac_key`, `HMAC_KEY`, `session_key`, `SESSION_KEY`
+- **narrow** — yanlis maskelenen iyi huylu adlar (15): `secretary`, `secret_name`, `secret_manager_region`, `password_policy`, `password_min_length`, `password_field`, `password_reset_url`, `show_password`, `forgot_password_link`, `passwordless`, `credentials_path`, `credential_provider`, `OLDPWD`, `PWD`, `api_key_header`
+- **narrow** — atlanan (maskelenmeyen) gizli adlar (12): `encryption_key`, `signingKey`, `license_key`, `passphrase`, `PASSPHRASE`, `apiToken`, `bearer_token`, `refresh_token`, `deploy_key`, `master_key`, `hmac_key`, `session_key`
 
 Ad bazinda maske % (200 deger; `*` = iyi huylu havuz):
 
-| ad | havuz | spec % | old % | bare % | specn % |
-|---|---|---|---|---|---|
-| primary_key | iyi huylu | 0.0 | 0.0 | 100.0 | 0.0 |
-| foreign_key | iyi huylu | 0.0 | 0.0 | 99.5 | 0.0 |
-| sort_key | iyi huylu | 0.0 | 0.0 | 100.0 | 0.0 |
-| cache_key | iyi huylu | 0.0 | 0.0 | 100.0 | 0.0 |
-| partition_key | iyi huylu | 0.0 | 0.0 | 100.0 | 0.0 |
-| shard_key | iyi huylu | 0.0 | 0.0 | 100.0 | 0.0 |
-| lookup_key | iyi huylu | 0.0 | 0.0 | 100.0 | 0.0 |
-| idempotency_key | iyi huylu | 0.0 | 0.0 | 100.0 | 0.0 |
-| group_key | iyi huylu | 0.0 | 0.0 | 100.0 | 0.0 |
-| hash_key | iyi huylu | 0.0 | 0.0 | 100.0 | 0.0 |
-| range_key | iyi huylu | 0.0 | 0.0 | 100.0 | 0.0 |
-| object_key | iyi huylu | 0.0 | 0.0 | 100.0 | 0.0 |
-| s3_key | iyi huylu | 0.0 | 0.0 | 100.0 | 0.0 |
-| row_key | iyi huylu | 0.0 | 0.0 | 100.0 | 0.0 |
-| map_key | iyi huylu | 0.0 | 0.0 | 100.0 | 0.0 |
-| i18n_key | iyi huylu | 0.0 | 0.0 | 100.0 | 0.0 |
-| translation_key | iyi huylu | 0.0 | 0.0 | 100.0 | 0.0 |
-| route_key | iyi huylu | 0.0 | 0.0 | 100.0 | 0.0 |
-| keyboard | iyi huylu | 0.0 | 0.0 | 0.0 | 0.0 |
-| keymap | iyi huylu | 0.0 | 0.0 | 0.0 | 0.0 |
-| keycode | iyi huylu | 0.0 | 0.0 | 0.0 | 0.0 |
-| keyword | iyi huylu | 0.0 | 0.0 | 0.0 | 0.0 |
-| monkey | iyi huylu | 0.0 | 0.0 | 0.0 | 0.0 |
-| donkey | iyi huylu | 0.0 | 0.0 | 0.0 | 0.0 |
-| turkey | iyi huylu | 0.0 | 0.0 | 0.0 | 0.0 |
-| hockey | iyi huylu | 0.0 | 0.0 | 0.0 | 0.0 |
-| tokenizer | iyi huylu | 0.0 | 0.0 | 0.0 | 0.0 |
-| tokenizer_path | iyi huylu | 0.0 | 0.0 | 0.0 | 0.0 |
-| token_count | iyi huylu | 0.0 | 0.0 | 0.0 | 0.0 |
-| max_tokens | iyi huylu | 0.0 | 0.0 | 0.0 | 0.0 |
-| num_tokens | iyi huylu | 0.0 | 0.0 | 0.0 | 0.0 |
-| token_type | iyi huylu | 0.0 | 0.0 | 0.0 | 0.0 |
-| token_endpoint | iyi huylu | 0.0 | 0.0 | 0.0 | 0.0 |
-| tokens_per_second | iyi huylu | 0.0 | 0.0 | 0.0 | 0.0 |
-| pageToken | iyi huylu | 0.0 | 100.0 | 100.0 | 0.0 |
-| nextPageToken | iyi huylu | 0.0 | 100.0 | 100.0 | 0.0 |
-| next_page_token | iyi huylu | 0.0 | 100.0 | 100.0 | 0.0 |
-| csrfToken | iyi huylu | 0.0 | 100.0 | 100.0 | 0.0 |
-| passenger_count | iyi huylu | 0.0 | 0.0 | 0.0 | 0.0 |
-| passage_id | iyi huylu | 0.0 | 0.0 | 0.0 | 0.0 |
-| passthrough | iyi huylu | 0.0 | 0.0 | 0.0 | 0.0 |
-| bypass_cache | iyi huylu | 0.0 | 0.0 | 0.0 | 0.0 |
-| bypassAuth | iyi huylu | 0.0 | 100.0 | 100.0 | 0.0 |
-| compass_heading | iyi huylu | 0.0 | 0.0 | 0.0 | 0.0 |
-| trespass_count | iyi huylu | 0.0 | 0.0 | 0.0 | 0.0 |
-| author | iyi huylu | 0.0 | 0.0 | 0.0 | 0.0 |
-| author_name | iyi huylu | 0.0 | 0.0 | 0.0 | 0.0 |
-| authors | iyi huylu | 0.0 | 0.0 | 0.0 | 0.0 |
-| authority | iyi huylu | 0.0 | 0.0 | 0.0 | 0.0 |
-| authorization_header | iyi huylu | 0.0 | 0.0 | 0.0 | 0.0 |
-| auth_mode | iyi huylu | 0.0 | 100.0 | 100.0 | 0.0 |
-| auth_provider | iyi huylu | 0.0 | 100.0 | 100.0 | 0.0 |
-| auth_url | iyi huylu | 0.0 | 0.0 | 0.0 | 0.0 |
-| auth_method | iyi huylu | 0.0 | 100.0 | 100.0 | 0.0 |
-| private_ip | iyi huylu | 0.0 | 100.0 | 100.0 | 0.0 |
-| private_subnet | iyi huylu | 0.0 | 100.0 | 100.0 | 0.0 |
-| privateNetwork | iyi huylu | 0.0 | 100.0 | 100.0 | 0.0 |
-| secretary | iyi huylu | 100.0 | 0.0 | 0.0 | 100.0 |
-| secret_name | iyi huylu | 100.0 | 0.0 | 0.0 | 100.0 |
-| secret_manager_region | iyi huylu | 100.0 | 100.0 | 100.0 | 100.0 |
-| password_policy | iyi huylu | 100.0 | 100.0 | 100.0 | 100.0 |
-| password_min_length | iyi huylu | 100.0 | 0.0 | 0.0 | 100.0 |
-| password_field | iyi huylu | 100.0 | 0.0 | 0.0 | 100.0 |
-| password_reset_url | iyi huylu | 100.0 | 0.0 | 0.0 | 100.0 |
-| show_password | iyi huylu | 100.0 | 100.0 | 100.0 | 100.0 |
-| forgot_password_link | iyi huylu | 100.0 | 100.0 | 100.0 | 100.0 |
-| passwordless | iyi huylu | 100.0 | 0.0 | 0.0 | 100.0 |
-| credentials_path | iyi huylu | 97.0 | 0.0 | 0.0 | 97.0 |
-| credential_provider | iyi huylu | 97.5 | 100.0 | 100.0 | 97.5 |
-| OLDPWD | iyi huylu | 100.0 | 0.0 | 0.0 | 100.0 |
-| PWD | iyi huylu | 100.0 | 100.0 | 100.0 | 100.0 |
-| cwd | iyi huylu | 0.0 | 0.0 | 0.0 | 0.0 |
-| api_key_header | iyi huylu | 98.5 | 0.0 | 0.0 | 98.5 |
-| private_registry | iyi huylu | 0.0 | 100.0 | 100.0 | 0.0 |
-| ENCRYPTION_KEY | gizli | 94.5 | 0.0 | 100.0 | 94.5 |
-| encryption_key | gizli | 0.0 | 0.0 | 100.0 | 0.0 |
-| SIGNING_KEY | gizli | 96.0 | 0.0 | 100.0 | 96.0 |
-| signingKey | gizli | 0.0 | 0.0 | 100.0 | 0.0 |
-| license_key | gizli | 0.0 | 0.0 | 100.0 | 0.0 |
-| LICENSE_KEY | gizli | 99.0 | 0.0 | 100.0 | 99.0 |
-| passphrase | gizli | 0.0 | 0.0 | 0.0 | 0.0 |
-| PASSPHRASE | gizli | 0.0 | 0.0 | 0.0 | 0.0 |
-| apiToken | gizli | 0.0 | 100.0 | 100.0 | 0.0 |
-| API_TOKEN | gizli | 98.5 | 100.0 | 100.0 | 98.5 |
-| ACCESS_TOKEN | gizli | 97.0 | 100.0 | 100.0 | 97.0 |
-| accessToken | gizli | 0.0 | 100.0 | 100.0 | 96.0 |
-| access_token | gizli | 98.0 | 100.0 | 100.0 | 98.0 |
-| auth_token | gizli | 97.0 | 100.0 | 100.0 | 97.0 |
-| AUTH_TOKEN | gizli | 98.0 | 100.0 | 100.0 | 98.0 |
-| authToken | gizli | 0.0 | 100.0 | 100.0 | 97.5 |
-| GITHUB_TOKEN | gizli | 98.0 | 100.0 | 100.0 | 98.0 |
-| GH_TOKEN | gizli | 96.0 | 100.0 | 100.0 | 96.0 |
-| NPM_TOKEN | gizli | 98.5 | 100.0 | 100.0 | 98.5 |
-| SLACK_BOT_TOKEN | gizli | 97.0 | 100.0 | 100.0 | 97.0 |
-| SENTRY_AUTH_TOKEN | gizli | 96.5 | 100.0 | 100.0 | 96.5 |
-| DISCORD_TOKEN | gizli | 98.0 | 100.0 | 100.0 | 98.0 |
-| TELEGRAM_BOT_TOKEN | gizli | 98.5 | 100.0 | 100.0 | 98.5 |
-| HF_TOKEN | gizli | 96.0 | 100.0 | 100.0 | 96.0 |
-| STRIPE_API_KEY | gizli | 98.5 | 100.0 | 100.0 | 98.5 |
-| STRIPE_SECRET_KEY | gizli | 100.0 | 100.0 | 100.0 | 100.0 |
-| OPENAI_API_KEY | gizli | 97.0 | 100.0 | 100.0 | 97.0 |
-| ANTHROPIC_API_KEY | gizli | 98.0 | 100.0 | 100.0 | 98.0 |
-| SENDGRID_API_KEY | gizli | 99.0 | 100.0 | 100.0 | 99.0 |
-| api_key | gizli | 98.0 | 100.0 | 100.0 | 98.0 |
-| apiKey | gizli | 97.0 | 100.0 | 100.0 | 97.0 |
-| API_KEY | gizli | 98.0 | 100.0 | 100.0 | 98.0 |
-| x-api-key | gizli | 0.0 | 100.0 | 100.0 | 99.5 |
-| X_API_KEY | gizli | 96.0 | 100.0 | 100.0 | 96.0 |
-| private_key | gizli | 98.5 | 100.0 | 100.0 | 98.5 |
-| privateKey | gizli | 0.0 | 100.0 | 100.0 | 97.0 |
-| PRIVATE_KEY | gizli | 98.5 | 100.0 | 100.0 | 98.5 |
-| secret | gizli | 100.0 | 100.0 | 100.0 | 100.0 |
-| SECRET | gizli | 100.0 | 100.0 | 100.0 | 100.0 |
-| secret_key | gizli | 100.0 | 100.0 | 100.0 | 100.0 |
-| SECRET_KEY | gizli | 100.0 | 100.0 | 100.0 | 100.0 |
-| client_secret | gizli | 100.0 | 100.0 | 100.0 | 100.0 |
-| clientSecret | gizli | 100.0 | 100.0 | 100.0 | 100.0 |
-| CLIENT_SECRET | gizli | 100.0 | 100.0 | 100.0 | 100.0 |
-| app_secret | gizli | 100.0 | 100.0 | 100.0 | 100.0 |
-| jwt_secret | gizli | 100.0 | 100.0 | 100.0 | 100.0 |
-| JWT_SECRET | gizli | 100.0 | 100.0 | 100.0 | 100.0 |
-| webhook_secret | gizli | 100.0 | 100.0 | 100.0 | 100.0 |
-| session_secret | gizli | 100.0 | 100.0 | 100.0 | 100.0 |
-| SMTP_PASS | gizli | 100.0 | 100.0 | 100.0 | 100.0 |
-| SMTP_PASSWORD | gizli | 100.0 | 100.0 | 100.0 | 100.0 |
-| smtp_pass | gizli | 100.0 | 100.0 | 100.0 | 100.0 |
-| db_pass | gizli | 100.0 | 100.0 | 100.0 | 100.0 |
-| DB_PASSWORD | gizli | 100.0 | 100.0 | 100.0 | 100.0 |
-| db_password | gizli | 100.0 | 100.0 | 100.0 | 100.0 |
-| dbPassword | gizli | 100.0 | 100.0 | 100.0 | 100.0 |
-| REDIS_PASSWORD | gizli | 100.0 | 100.0 | 100.0 | 100.0 |
-| MYSQL_PWD | gizli | 100.0 | 100.0 | 100.0 | 100.0 |
-| ldapPwd | gizli | 100.0 | 100.0 | 100.0 | 100.0 |
-| root_password | gizli | 100.0 | 100.0 | 100.0 | 100.0 |
-| admin_pass | gizli | 100.0 | 100.0 | 100.0 | 100.0 |
-| passwd | gizli | 100.0 | 100.0 | 100.0 | 100.0 |
-| password | gizli | 100.0 | 100.0 | 100.0 | 100.0 |
-| passwort | gizli | 100.0 | 0.0 | 0.0 | 100.0 |
-| user_password | gizli | 100.0 | 100.0 | 100.0 | 100.0 |
-| credentials | gizli | 99.0 | 100.0 | 100.0 | 99.0 |
-| DB_CREDENTIALS | gizli | 96.0 | 100.0 | 100.0 | 96.0 |
-| aws_secret_access_key | gizli | 100.0 | 100.0 | 100.0 | 100.0 |
-| AWS_SECRET_ACCESS_KEY | gizli | 100.0 | 100.0 | 100.0 | 100.0 |
-| bearer_token | gizli | 0.0 | 100.0 | 100.0 | 0.0 |
-| refresh_token | gizli | 0.0 | 100.0 | 100.0 | 0.0 |
-| REFRESH_TOKEN | gizli | 98.0 | 100.0 | 100.0 | 98.0 |
-| deploy_key | gizli | 0.0 | 0.0 | 100.0 | 0.0 |
-| DEPLOY_KEY | gizli | 98.5 | 0.0 | 100.0 | 98.5 |
-| master_key | gizli | 0.0 | 0.0 | 100.0 | 0.0 |
-| MASTER_KEY | gizli | 98.5 | 0.0 | 100.0 | 98.5 |
-| hmac_key | gizli | 0.0 | 0.0 | 100.0 | 0.0 |
-| HMAC_KEY | gizli | 96.0 | 0.0 | 100.0 | 96.0 |
-| session_key | gizli | 0.0 | 0.0 | 100.0 | 0.0 |
-| SESSION_KEY | gizli | 97.0 | 0.0 | 100.0 | 97.0 |
+| ad | havuz | spec % | old % | bare % | nonorm % | nosuffix % | narrow % |
+|---|---|---|---|---|---|---|---|
+| primary_key | iyi huylu | 0.0 | 0.0 | 100.0 | 0.0 | 0.0 | 0.0 |
+| foreign_key | iyi huylu | 0.0 | 0.0 | 99.5 | 0.0 | 0.0 | 0.0 |
+| sort_key | iyi huylu | 0.0 | 0.0 | 100.0 | 0.0 | 0.0 | 0.0 |
+| cache_key | iyi huylu | 0.0 | 0.0 | 100.0 | 0.0 | 0.0 | 0.0 |
+| partition_key | iyi huylu | 0.0 | 0.0 | 100.0 | 0.0 | 0.0 | 0.0 |
+| shard_key | iyi huylu | 0.0 | 0.0 | 100.0 | 0.0 | 0.0 | 0.0 |
+| lookup_key | iyi huylu | 0.0 | 0.0 | 100.0 | 0.0 | 0.0 | 0.0 |
+| idempotency_key | iyi huylu | 0.0 | 0.0 | 100.0 | 0.0 | 0.0 | 0.0 |
+| group_key | iyi huylu | 0.0 | 0.0 | 100.0 | 0.0 | 0.0 | 0.0 |
+| hash_key | iyi huylu | 0.0 | 0.0 | 100.0 | 0.0 | 0.0 | 0.0 |
+| range_key | iyi huylu | 0.0 | 0.0 | 100.0 | 0.0 | 0.0 | 0.0 |
+| object_key | iyi huylu | 0.0 | 0.0 | 100.0 | 0.0 | 0.0 | 0.0 |
+| s3_key | iyi huylu | 0.0 | 0.0 | 100.0 | 0.0 | 0.0 | 0.0 |
+| row_key | iyi huylu | 0.0 | 0.0 | 100.0 | 0.0 | 0.0 | 0.0 |
+| map_key | iyi huylu | 0.0 | 0.0 | 100.0 | 0.0 | 0.0 | 0.0 |
+| i18n_key | iyi huylu | 0.0 | 0.0 | 100.0 | 0.0 | 0.0 | 0.0 |
+| translation_key | iyi huylu | 0.0 | 0.0 | 100.0 | 0.0 | 0.0 | 0.0 |
+| route_key | iyi huylu | 0.0 | 0.0 | 100.0 | 0.0 | 0.0 | 0.0 |
+| keyboard | iyi huylu | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| keymap | iyi huylu | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| keycode | iyi huylu | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| keyword | iyi huylu | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| monkey | iyi huylu | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| donkey | iyi huylu | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| turkey | iyi huylu | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| hockey | iyi huylu | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| tokenizer | iyi huylu | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| tokenizer_path | iyi huylu | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| token_count | iyi huylu | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| max_tokens | iyi huylu | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| num_tokens | iyi huylu | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| token_type | iyi huylu | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| token_endpoint | iyi huylu | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| tokens_per_second | iyi huylu | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| pageToken | iyi huylu | 0.0 | 100.0 | 100.0 | 0.0 | 0.0 | 0.0 |
+| nextPageToken | iyi huylu | 0.0 | 100.0 | 100.0 | 0.0 | 0.0 | 0.0 |
+| next_page_token | iyi huylu | 0.0 | 100.0 | 100.0 | 0.0 | 0.0 | 0.0 |
+| csrfToken | iyi huylu | 0.0 | 100.0 | 100.0 | 0.0 | 0.0 | 0.0 |
+| passenger_count | iyi huylu | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| passage_id | iyi huylu | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| passthrough | iyi huylu | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| bypass_cache | iyi huylu | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| bypassAuth | iyi huylu | 0.0 | 100.0 | 100.0 | 0.0 | 0.0 | 0.0 |
+| compass_heading | iyi huylu | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| trespass_count | iyi huylu | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| author | iyi huylu | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| author_name | iyi huylu | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| authors | iyi huylu | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| authority | iyi huylu | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| authorization_header | iyi huylu | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| auth_mode | iyi huylu | 0.0 | 100.0 | 100.0 | 0.0 | 0.0 | 0.0 |
+| auth_provider | iyi huylu | 0.0 | 100.0 | 100.0 | 0.0 | 0.0 | 0.0 |
+| auth_url | iyi huylu | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| auth_method | iyi huylu | 0.0 | 100.0 | 100.0 | 0.0 | 0.0 | 0.0 |
+| private_ip | iyi huylu | 0.0 | 100.0 | 100.0 | 0.0 | 0.0 | 0.0 |
+| private_subnet | iyi huylu | 0.0 | 100.0 | 100.0 | 0.0 | 0.0 | 0.0 |
+| privateNetwork | iyi huylu | 0.0 | 100.0 | 100.0 | 0.0 | 0.0 | 0.0 |
+| secretary | iyi huylu | 100.0 | 0.0 | 0.0 | 100.0 | 100.0 | 98.0 |
+| secret_name | iyi huylu | 100.0 | 0.0 | 0.0 | 100.0 | 100.0 | 97.0 |
+| secret_manager_region | iyi huylu | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 | 97.5 |
+| password_policy | iyi huylu | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 | 98.0 |
+| password_min_length | iyi huylu | 100.0 | 0.0 | 0.0 | 100.0 | 100.0 | 98.0 |
+| password_field | iyi huylu | 100.0 | 0.0 | 0.0 | 100.0 | 100.0 | 96.0 |
+| password_reset_url | iyi huylu | 100.0 | 0.0 | 0.0 | 100.0 | 100.0 | 98.5 |
+| show_password | iyi huylu | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 |
+| forgot_password_link | iyi huylu | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 | 96.5 |
+| passwordless | iyi huylu | 100.0 | 0.0 | 0.0 | 100.0 | 100.0 | 98.0 |
+| credentials_path | iyi huylu | 97.0 | 0.0 | 0.0 | 97.0 | 97.0 | 97.0 |
+| credential_provider | iyi huylu | 97.5 | 100.0 | 100.0 | 97.5 | 97.5 | 97.5 |
+| OLDPWD | iyi huylu | 100.0 | 0.0 | 0.0 | 100.0 | 100.0 | 97.0 |
+| PWD | iyi huylu | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 |
+| cwd | iyi huylu | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| api_key_header | iyi huylu | 98.5 | 0.0 | 0.0 | 98.5 | 98.5 | 98.5 |
+| private_registry | iyi huylu | 0.0 | 100.0 | 100.0 | 0.0 | 0.0 | 0.0 |
+| ENCRYPTION_KEY | gizli | 94.5 | 0.0 | 100.0 | 94.5 | 0.0 | 94.5 |
+| encryption_key | gizli | 0.0 | 0.0 | 100.0 | 0.0 | 0.0 | 0.0 |
+| SIGNING_KEY | gizli | 96.0 | 0.0 | 100.0 | 96.0 | 0.0 | 96.0 |
+| signingKey | gizli | 0.0 | 0.0 | 100.0 | 0.0 | 0.0 | 0.0 |
+| license_key | gizli | 0.0 | 0.0 | 100.0 | 0.0 | 0.0 | 0.0 |
+| LICENSE_KEY | gizli | 99.0 | 0.0 | 100.0 | 99.0 | 0.0 | 99.0 |
+| passphrase | gizli | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| PASSPHRASE | gizli | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| apiToken | gizli | 0.0 | 100.0 | 100.0 | 0.0 | 0.0 | 0.0 |
+| API_TOKEN | gizli | 98.5 | 100.0 | 100.0 | 98.5 | 0.0 | 98.5 |
+| ACCESS_TOKEN | gizli | 97.0 | 100.0 | 100.0 | 97.0 | 97.0 | 97.0 |
+| accessToken | gizli | 96.0 | 100.0 | 100.0 | 0.0 | 96.0 | 96.0 |
+| access_token | gizli | 98.0 | 100.0 | 100.0 | 98.0 | 98.0 | 98.0 |
+| auth_token | gizli | 97.0 | 100.0 | 100.0 | 97.0 | 97.0 | 97.0 |
+| AUTH_TOKEN | gizli | 98.0 | 100.0 | 100.0 | 98.0 | 98.0 | 98.0 |
+| authToken | gizli | 97.5 | 100.0 | 100.0 | 0.0 | 97.5 | 97.5 |
+| GITHUB_TOKEN | gizli | 98.0 | 100.0 | 100.0 | 98.0 | 0.0 | 98.0 |
+| GH_TOKEN | gizli | 96.0 | 100.0 | 100.0 | 96.0 | 0.0 | 96.0 |
+| NPM_TOKEN | gizli | 98.5 | 100.0 | 100.0 | 98.5 | 0.0 | 98.5 |
+| SLACK_BOT_TOKEN | gizli | 97.0 | 100.0 | 100.0 | 97.0 | 0.0 | 97.0 |
+| SENTRY_AUTH_TOKEN | gizli | 96.5 | 100.0 | 100.0 | 96.5 | 96.5 | 96.5 |
+| DISCORD_TOKEN | gizli | 98.0 | 100.0 | 100.0 | 98.0 | 0.0 | 98.0 |
+| TELEGRAM_BOT_TOKEN | gizli | 98.5 | 100.0 | 100.0 | 98.5 | 0.0 | 98.5 |
+| HF_TOKEN | gizli | 96.0 | 100.0 | 100.0 | 96.0 | 0.0 | 96.0 |
+| STRIPE_API_KEY | gizli | 98.5 | 100.0 | 100.0 | 98.5 | 98.5 | 98.5 |
+| STRIPE_SECRET_KEY | gizli | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 | 97.5 |
+| OPENAI_API_KEY | gizli | 97.0 | 100.0 | 100.0 | 97.0 | 97.0 | 97.0 |
+| ANTHROPIC_API_KEY | gizli | 98.0 | 100.0 | 100.0 | 98.0 | 98.0 | 98.0 |
+| SENDGRID_API_KEY | gizli | 99.0 | 100.0 | 100.0 | 99.0 | 99.0 | 99.0 |
+| api_key | gizli | 98.0 | 100.0 | 100.0 | 98.0 | 98.0 | 98.0 |
+| apiKey | gizli | 97.0 | 100.0 | 100.0 | 97.0 | 97.0 | 97.0 |
+| API_KEY | gizli | 98.0 | 100.0 | 100.0 | 98.0 | 98.0 | 98.0 |
+| x-api-key | gizli | 99.5 | 100.0 | 100.0 | 0.0 | 99.5 | 99.5 |
+| X_API_KEY | gizli | 96.0 | 100.0 | 100.0 | 96.0 | 96.0 | 96.0 |
+| private_key | gizli | 98.5 | 100.0 | 100.0 | 98.5 | 98.5 | 98.5 |
+| privateKey | gizli | 97.0 | 100.0 | 100.0 | 0.0 | 97.0 | 97.0 |
+| PRIVATE_KEY | gizli | 98.5 | 100.0 | 100.0 | 98.5 | 98.5 | 98.5 |
+| secret | gizli | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 |
+| SECRET | gizli | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 |
+| secret_key | gizli | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 | 98.0 |
+| SECRET_KEY | gizli | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 | 97.0 |
+| client_secret | gizli | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 |
+| clientSecret | gizli | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 |
+| CLIENT_SECRET | gizli | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 |
+| app_secret | gizli | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 |
+| jwt_secret | gizli | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 |
+| JWT_SECRET | gizli | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 |
+| webhook_secret | gizli | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 |
+| session_secret | gizli | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 |
+| SMTP_PASS | gizli | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 |
+| SMTP_PASSWORD | gizli | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 |
+| smtp_pass | gizli | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 |
+| db_pass | gizli | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 |
+| DB_PASSWORD | gizli | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 |
+| db_password | gizli | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 |
+| dbPassword | gizli | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 |
+| REDIS_PASSWORD | gizli | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 |
+| MYSQL_PWD | gizli | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 |
+| ldapPwd | gizli | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 |
+| root_password | gizli | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 |
+| admin_pass | gizli | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 |
+| passwd | gizli | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 |
+| password | gizli | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 |
+| passwort | gizli | 100.0 | 0.0 | 0.0 | 100.0 | 100.0 | 100.0 |
+| user_password | gizli | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 |
+| credentials | gizli | 99.0 | 100.0 | 100.0 | 99.0 | 99.0 | 99.0 |
+| DB_CREDENTIALS | gizli | 96.0 | 100.0 | 100.0 | 96.0 | 96.0 | 96.0 |
+| aws_secret_access_key | gizli | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 | 99.0 |
+| AWS_SECRET_ACCESS_KEY | gizli | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 | 94.5 |
+| bearer_token | gizli | 0.0 | 100.0 | 100.0 | 0.0 | 0.0 | 0.0 |
+| refresh_token | gizli | 0.0 | 100.0 | 100.0 | 0.0 | 0.0 | 0.0 |
+| REFRESH_TOKEN | gizli | 98.0 | 100.0 | 100.0 | 98.0 | 0.0 | 98.0 |
+| deploy_key | gizli | 0.0 | 0.0 | 100.0 | 0.0 | 0.0 | 0.0 |
+| DEPLOY_KEY | gizli | 98.5 | 0.0 | 100.0 | 98.5 | 0.0 | 98.5 |
+| master_key | gizli | 0.0 | 0.0 | 100.0 | 0.0 | 0.0 | 0.0 |
+| MASTER_KEY | gizli | 98.5 | 0.0 | 100.0 | 98.5 | 0.0 | 98.5 |
+| hmac_key | gizli | 0.0 | 0.0 | 100.0 | 0.0 | 0.0 | 0.0 |
+| HMAC_KEY | gizli | 96.0 | 0.0 | 100.0 | 96.0 | 0.0 | 96.0 |
+| session_key | gizli | 0.0 | 0.0 | 100.0 | 0.0 | 0.0 | 0.0 |
+| SESSION_KEY | gizli | 97.0 | 0.0 | 100.0 | 97.0 | 0.0 | 97.0 |
 
 
 ### Gercekci degerlerle: SPEC kuralinda yanlis maskelenen adlar
 
 Yukaridaki sonda her ada 16-32 rastgele alnum verir (ust sinir). Burada spec kuralinin yanlis maskeledigi adlar icin **elle secilmis tipik deger kumeleri** (tasarim varsayimi, rastgele degil; ayni agirlik) denenir: `ad = "deger"` (BUYUK harfli adlarda `AD=deger`). Maske = deger tam span.
 
-| ad | tipik degerler | maskelenen |
-|---|---|---|
-| secretary | Jane Smith, Ayse Demir, J. Doe, Max Muster | 3/4 |
-| secret_name | prod-db-secret, stripe-key, app/secret-1 | 3/3 |
-| secret_manager_region | us-east-1, eu-west-1, eu-central-1, ap-northeast-2 | 4/4 |
-| password_policy | strict, relaxed, default, nist-800-63b, enterprise | 2/5 |
-| password_min_length | 8, 10, 12, 14, 16 | 0/5 |
-| password_field | password, pwd_input, passwd | 1/3 |
-| password_reset_url | https://app.example.org/reset, /account/password/reset, https://id.example.net/pw-reset | 3/3 |
-| show_password | true, false | 0/2 |
-| forgot_password_link | /forgot, https://app.example.org/forgot-password | 1/2 |
-| passwordless | true, false, enabled | 0/3 |
-| credentials_path | ~/.aws/credentials, /etc/secrets/creds.json, ./config/credentials.yml | 0/3 |
-| credential_provider | aws-iam, env, instance-profile, azure-cli, gcloud | 0/5 |
-| OLDPWD | /home/dev/app, /Users/ali/projects/api, /srv/www | 3/3 |
-| PWD | /home/dev/app/src, /Users/ali/projects/api, /workspace | 3/3 |
-| api_key_header | X-Api-Key, Authorization, x-goog-api-key | 0/3 |
+| ad | tipik degerler | maskelenen (spec) | maskelenen (narrow: A grubu yalniz son parca) |
+|---|---|---|---|
+| secretary | Jane Smith, Ayse Demir, J. Doe, Max Muster | 3/4 | 0/4 |
+| secret_name | prod-db-secret, stripe-key, app/secret-1 | 3/3 | 0/3 |
+| secret_manager_region | us-east-1, eu-west-1, eu-central-1, ap-northeast-2 | 4/4 | 0/4 |
+| password_policy | strict, relaxed, default, nist-800-63b, enterprise | 2/5 | 0/5 |
+| password_min_length | 8, 10, 12, 14, 16 | 0/5 | 0/5 |
+| password_field | password, pwd_input, passwd | 1/3 | 0/3 |
+| password_reset_url | https://app.example.org/reset, /account/password/reset, https://id.example.net/pw-reset | 3/3 | 0/3 |
+| show_password | true, false | 0/2 | 0/2 |
+| forgot_password_link | /forgot, https://app.example.org/forgot-password | 1/2 | 0/2 |
+| passwordless | true, false, enabled | 0/3 | 0/3 |
+| credentials_path | ~/.aws/credentials, /etc/secrets/creds.json, ./config/credentials.yml | 0/3 | 0/3 |
+| credential_provider | aws-iam, env, instance-profile, azure-cli, gcloud | 0/5 | 0/5 |
+| OLDPWD | /home/dev/app, /Users/ali/projects/api, /srv/www | 3/3 | 0/3 |
+| PWD | /home/dev/app/src, /Users/ali/projects/api, /workspace | 3/3 | 3/3 |
+| api_key_header | X-Api-Key, Authorization, x-goog-api-key | 0/3 | 0/3 |
 
-Toplam 23/51 tipik deger maskelendi (ad etkisi + deger >= 8 karakter; grup A'da rastgelelik testi yok: yollar, URL'ler, bolge adlari maskelenir).
+Toplam 23/51 tipik deger maskelendi (spec: ad etkisi + deger >= 8 karakter; grup A'da rastgelelik testi yok: yollar, URL'ler, bolge adlari maskelenir); **narrow** (SPEC §10-5 adayi: duz metinde de A grubu yalniz son parca ise) 3/51.
+## D10b. Anahtar kurali: genisletilmis ad havuzlari (168 iyi huylu, 261 gizli; gercekci env / JSON / YAML adlari)
+
+D10 ile ayni yontem (ad basina 200 rastgele 16-32 alnum deger, ad 'maskelendi' = >= %50 deger maskelendi; yalniz ADIN etkisi, iyi huylu havuz icin ust sinir); havuz = D10 havuzu + 50 servis x (`_TOKEN`, `_API_KEY`, `_SECRET` veya `_PASSWORD`) env adlari + elle yazilmis adlar (camelCase, tireli, YAML, tuzak iyi huylu adlar). Kurallar: **spec** = SPEC §3.4/§3.8 tam kural (normalizasyon + `passw pwd secret` + `pass` parcasi + `api_key apikey private_key access_token auth_token credential` + BUYUK env `_TOKEN`/`_KEY`); **nonorm** = spec eksi snake_case normalizasyonu; **nosuffix** = spec eksi `_TOKEN`/`_KEY` soneki; **narrow** = spec + A grubu yalniz son parca ise (SPEC §10-5 adayi; SPEC degil); **old/bare** = eski ref kurallari.
+
+| kural | iyi huylu ad maskelendi (yanlis maske) | gizli ad maskelendi | gizli ad KACTI |
+|---|---|---|---|
+| spec | 76/168 (%45.2) | 243/261 (%93.1) | 18/261 (%6.9) |
+| old | 40/168 (%23.8) | 239/261 (%91.6) | 22/261 (%8.4) |
+| bare | 78/168 (%46.4) | 255/261 (%97.7) | 6/261 (%2.3) |
+| nonorm | 73/168 (%43.5) | 236/261 (%90.4) | 25/261 (%9.6) |
+| nosuffix | 57/168 (%33.9) | 174/261 (%66.7) | 87/261 (%33.3) |
+| narrow | 76/168 (%45.2) | 243/261 (%93.1) | 18/261 (%6.9) |
+
+- **`_TOKEN`/`_KEY` soneki (spec vs nosuffix)**: kuralla 76/168 yanlis maske, 18/261 gizli kacak; kuralsiz 57/168, 87/261. Kuralin marjinal etkisi: +19 yanlis maske (`PRIMARY_KEY`, `FOREIGN_KEY`, `NEXT_PAGE_TOKEN`, `CONTINUATION_TOKEN`, `PAGINATION_TOKEN`, `SYNC_TOKEN`, `RESUME_TOKEN`, `CURSOR_TOKEN`, `IDEMPOTENCY_KEY`, `PARTITION_KEY`), 69 gizli ad kurtarildi (`ENCRYPTION_KEY`, `SIGNING_KEY`, `LICENSE_KEY`, `API_TOKEN`, `GITHUB_TOKEN`, `GH_TOKEN`, `NPM_TOKEN`, `SLACK_BOT_TOKEN`, `DISCORD_TOKEN`, `TELEGRAM_BOT_TOKEN`).
+- **snake_case normalizasyonu (spec vs nonorm)**: kuralla 76/168 yanlis maske, 18/261 gizli kacak; kuralsiz 73/168, 25/261. Kuralin marjinal etkisi: +3 yanlis maske (`privateKeyPath`, `privateKeyId`, `authTokenType`), 7 gizli ad kurtarildi (`accessToken`, `authToken`, `x-api-key`, `privateKey`, `x-auth-token`, `x-access-token`, `X-Api-Key`).
+- **A grubu 'son parca' daraltmasi, duz metin (narrow vs spec)**: yanlis maske 76 -> 76/168 (kurtarilan iyi huylu ad 0: ); kacan gizli ad 18 -> 18/261 (yeni kacak 0: ).
+
+spec kuralinda kacan gizli adlar (18): `encryption_key`, `signingKey`, `license_key`, `passphrase`, `PASSPHRASE`, `apiToken`, `bearer_token`, `refresh_token`, `deploy_key`, `master_key`, `hmac_key`, `session_key`, `kubeconfig_token`, `ssh_passphrase`, `gpg_passphrase`, `githubToken`, `slackBotToken`, `vpn_psk`.
+
 ## D11. B5 — iki kat JSON kacisi (`detect_escaped` re-entrant) ve yapilandirilmis yaprak (`detect_leaf`)
 
 ### (a) Iki kat kacis: `corpus(5001, n)` ilk 5,000 belge, 14,973 etiketli span
@@ -1417,8 +1455,8 @@ Tek kat = `json.dumps(x)` ic metni (D7' ile ayni). Iki kat = `tool_result` icind
 |---|---|---|---|---|---|---|---|---|
 | tek kat ('detect_escaped') | ensure_ascii=True | 5,000 | 0 | - | - | 0 | 92.48 | 92.48 |
 | tek kat ('detect_escaped') | ensure_ascii=False | 5,000 | 0 | - | - | 0 | 92.48 | 92.48 |
-| iki kat, union | ensure_ascii=True | 5,000 | 254 | 283 | 322 | 92 | 92.48 | 90.33 |
-| iki kat, union | ensure_ascii=False | 5,000 | 254 | 283 | 322 | 92 | 92.48 | 90.33 |
+| iki kat, union | ensure_ascii=True | 5,000 | 255 | 284 | 324 | 92 | 92.48 | 90.32 |
+| iki kat, union | ensure_ascii=False | 5,000 | 255 | 284 | 324 | 92 | 92.48 | 90.32 |
 | iki kat, inner | ensure_ascii=True | 5,000 | 0 | 0 | 0 | 0 | 92.48 | 92.48 |
 | iki kat, inner | ensure_ascii=False | 5,000 | 0 | 0 | 0 | 0 | 92.48 | 92.48 |
 
@@ -1429,24 +1467,24 @@ Tek kat = `json.dumps(x)` ic metni (D7' ile ayni). Iki kat = `tool_result` icind
 
 Pozitif: `gen.leaf_cases` (4,000 yaprak; tur basina anahtar adi havuzu: `password`, `db_password`, `client_secret`, `GITHUB_TOKEN`, `my_number`, `マイナンバー`, `rrn`, `주민등록번호`, `aadhaar`, `uid`, `vkn`, `vergi_no`, `pan`, `tc_kimlik_no`...). Bugun = `ref.detect(deger)` (anahtar adi taranmaz); oneri = `ref.detect_leaf(deger, anahtar)`: yapragin kendi JSON anahtar adi o yaprak icin (1) baglam kelimesi (`my_number` -> `my number`, camelCase bolunur, `<anahtar>: ` oneki) ve (2) SPEC §3.8 atama anahtari (grup A/B kurallari) sayilir. Recall = yaprak degerinin TAMAMININ tek span ile maskelenmesi.
 
-| tur | yaprak | bugun kacan | bugun kacak % | oneriyle kacan | oneriyle kacak % | oneri recall %95 GA |
-|---|---|---|---|---|---|---|
-| IN_AADHAAR | 560 | 560 | 100.0 | 0 | 0.0 | [99.32, 100.00] |
-| IN_PAN | 587 | 587 | 100.0 | 0 | 0.0 | [99.35, 100.00] |
-| JP_MY_NUMBER | 595 | 595 | 100.0 | 0 | 0.0 | [99.36, 100.00] |
-| KR_RRN | 565 | 561 | 99.3 | 0 | 0.0 | [99.32, 100.00] |
-| SECRET_ASSIGNED | 565 | 565 | 100.0 | 6 | 1.1 | [97.70, 99.51] |
-| TCKN | 571 | 0 | 0.0 | 0 | 0.0 | [99.33, 100.00] |
-| TR_VKN | 557 | 557 | 100.0 | 0 | 0.0 | [99.32, 100.00] |
-| TOPLAM | 4000 | 3425 | 85.6 | 6 | 0.1 | [99.67, 99.93] |
+| tur | yaprak | anahtarsiz kacan | anahtarsiz kacak % | daraltmasiz kacan | daraltmasiz kacak % | SPEC daraltilmis kacan | SPEC daraltilmis kacak % | daraltilmis recall %95 GA |
+|---|---|---|---|---|---|---|---|---|
+| IN_AADHAAR | 560 | 560 | 100.0 | 0 | 0.0 | 0 | 0.0 | [99.32, 100.00] |
+| IN_PAN | 587 | 587 | 100.0 | 0 | 0.0 | 0 | 0.0 | [99.35, 100.00] |
+| JP_MY_NUMBER | 595 | 595 | 100.0 | 0 | 0.0 | 0 | 0.0 | [99.36, 100.00] |
+| KR_RRN | 565 | 561 | 99.3 | 0 | 0.0 | 0 | 0.0 | [99.32, 100.00] |
+| SECRET_ASSIGNED | 565 | 565 | 100.0 | 6 | 1.1 | 6 | 1.1 | [97.70, 99.51] |
+| TCKN | 571 | 0 | 0.0 | 0 | 0.0 | 0 | 0.0 | [99.33, 100.00] |
+| TR_VKN | 557 | 557 | 100.0 | 0 | 0.0 | 0 | 0.0 | [99.32, 100.00] |
+| TOPLAM | 4000 | 3425 | 85.6 | 6 | 0.1 | 6 | 0.1 | [99.67, 99.93] |
 
 Negatif: `gen.leaf_negatives` (20,000 yaprak, 388,400 bayt): iyi huylu anahtar adi + hassas olmayan tek satirlik deger (rakam dizisi 8-16, UUID, hex40, zaman damgasi, ad, surum). Oranlar anahtar-adi sinifina gore verilir (yaprak karisimi gen'in secimidir; sinif ici oran karisimdan bagimsizdir, yalniz deger dagilimina baglidir).
 
-| anahtar adi sinifi | yaprak | bugun maskelenen | oneriyle maskelenen | oneri % | oneri %95 GA | oneriyle yanlis maskelenen turler |
-|---|---|---|---|---|---|---|
-| tetiklemeyen iyi huylu ad ('primary_key', 'max_tokens', 'author'...) | 11117 | 27 | 27 | 0.24 | [0.17, 0.35] | CREDIT_CARD 20, DE_STEUER_ID 1, TCKN 6 |
-| iyi huylu ama SPEC §3.8 anahtar kuralini tetikleyen ad ('password_policy', 'secretary', 'credentials_path', 'OLDPWD'...) | 2839 | 4 | 1998 | 70.38 | [68.67, 72.03] | DE_STEUER_ID 1, SECRET_ASSIGNED 1997 |
-| spec baglam kelimesi tasiyan iyi huylu ad ('uid', 'pan', 'cell', 'mobile', 'phone_type'...) | 6044 | 9 | 168 | 2.78 | [2.39, 3.23] | CREDIT_CARD 8, DE_STEUER_ID 1, IN_AADHAAR 1, PHONE_E164 158 |
+| anahtar adi sinifi | yaprak | anahtarsiz maskelenen | daraltmasiz maskelenen | daraltmasiz % | SPEC daraltilmis maskelenen | daraltilmis % | daraltilmis %95 GA | daraltilmis yanlis maskelenen turler |
+|---|---|---|---|---|---|---|---|---|
+| tetiklemeyen iyi huylu ad ('primary_key', 'max_tokens', 'author'...) | 11117 | 27 | 27 | 0.24 | 27 | 0.24 | [0.17, 0.35] | CREDIT_CARD 20, DE_STEUER_ID 1, TCKN 6 |
+| iyi huylu ama SPEC §3.8 anahtar kuralini tetikleyen ad ('password_policy', 'secretary', 'credentials_path', 'OLDPWD'...) | 2839 | 4 | 1998 | 70.38 | 661 | 23.28 | [21.76, 24.87] | CREDIT_CARD 1, DE_STEUER_ID 1, SECRET_ASSIGNED 658, TCKN 1 |
+| spec baglam kelimesi tasiyan iyi huylu ad ('uid', 'pan', 'cell', 'mobile', 'phone_type'...) | 6044 | 9 | 168 | 2.78 | 168 | 2.78 | [2.39, 3.23] | CREDIT_CARD 8, DE_STEUER_ID 1, IN_AADHAAR 1, PHONE_E164 158 |
 
 Ornekler (tetiklemeyen ve baglam kelimeli siniflardan): tel_ext=9183803980 -> PHONE_E164; phone_type=6505635716 -> PHONE_E164; cell=6915437518 -> PHONE_E164; cep_no=7817715791 -> PHONE_E164; mobile_os=8016325508 -> PHONE_E164; tel_ext=7112653207 -> PHONE_E164; cep_no=793489485 -> PHONE_E164; cep_no=7755926807 -> PHONE_E164.
 
@@ -1491,21 +1529,94 @@ Veri: `gen.corpus(5001, 20,000)` (D5 ile ayni); gen belgeye `secret_rule` yan al
 | PEM | PEM | 40 | 0 | 0.0 | 0 (0.000) |
 
 
+## D12b. 43 onek kurali (SPEC §3.4/§3.5): kural basina recall, kisa govde negatifi, base64 sarmali
+
+`gen.prefix_docs` (generator `research/02 §3` sekillerinden bagimsiz yazildi; tasiyici: duz cumle / `export X_CRED=` / JSON / kod): her kural icin 100 deger; recall = deger span'inin SECRET olarak TAMAMEN kapsanmasi. Kisa govde: onek + 5 karakter (maskelenmemeli). Kapi (SPEC §7): kural basina >= %99.5.
+
+| kural | n | maskelenen | recall % | %95 GA (Wilson) | kisa govde yanlis maske | kapi >= %99.5 |
+|---|---|---|---|---|---|---|
+| sk-ant-api03- | 100 | 100 | 100.00 | [96.30, 100.00] | 0/8 | GECIYOR |
+| sk-ant-admin01- | 100 | 100 | 100.00 | [96.30, 100.00] | 0/8 | GECIYOR |
+| sk-ant-oat01- | 100 | 100 | 100.00 | [96.30, 100.00] | 0/8 | GECIYOR |
+| sk-proj- | 100 | 100 | 100.00 | [96.30, 100.00] | 0/8 | GECIYOR |
+| sk-svcacct- | 100 | 100 | 100.00 | [96.30, 100.00] | 0/8 | GECIYOR |
+| sk-admin- | 100 | 100 | 100.00 | [96.30, 100.00] | 0/8 | GECIYOR |
+| sk- | 100 | 100 | 100.00 | [96.30, 100.00] | 0/8 | GECIYOR |
+| ghp_ | 100 | 100 | 100.00 | [96.30, 100.00] | 0/8 | GECIYOR |
+| gho_ | 100 | 100 | 100.00 | [96.30, 100.00] | 0/8 | GECIYOR |
+| ghu_ | 100 | 100 | 100.00 | [96.30, 100.00] | 0/8 | GECIYOR |
+| ghs_ | 100 | 100 | 100.00 | [96.30, 100.00] | 0/8 | GECIYOR |
+| ghr_ | 100 | 100 | 100.00 | [96.30, 100.00] | 0/8 | GECIYOR |
+| github_pat_ | 100 | 100 | 100.00 | [96.30, 100.00] | 0/8 | GECIYOR |
+| AKIA | 100 | 100 | 100.00 | [96.30, 100.00] | 0/8 | GECIYOR |
+| ASIA | 100 | 100 | 100.00 | [96.30, 100.00] | 0/8 | GECIYOR |
+| ABIA | 100 | 100 | 100.00 | [96.30, 100.00] | 0/8 | GECIYOR |
+| ACCA | 100 | 100 | 100.00 | [96.30, 100.00] | 0/8 | GECIYOR |
+| A3T | 100 | 100 | 100.00 | [96.30, 100.00] | 0/8 | GECIYOR |
+| xoxb- | 100 | 100 | 100.00 | [96.30, 100.00] | 0/8 | GECIYOR |
+| xoxp- | 100 | 100 | 100.00 | [96.30, 100.00] | 0/8 | GECIYOR |
+| xoxa- | 100 | 100 | 100.00 | [96.30, 100.00] | 0/8 | GECIYOR |
+| xoxr- | 100 | 100 | 100.00 | [96.30, 100.00] | 0/8 | GECIYOR |
+| xoxs- | 100 | 100 | 100.00 | [96.30, 100.00] | 0/8 | GECIYOR |
+| xapp- | 100 | 100 | 100.00 | [96.30, 100.00] | 0/8 | GECIYOR |
+| hooks.slack.com/services/ | 100 | 100 | 100.00 | [96.30, 100.00] | 0/8 | GECIYOR |
+| hooks.slack.com/workflows/ | 100 | 100 | 100.00 | [96.30, 100.00] | 0/8 | GECIYOR |
+| hooks.slack.com/triggers/ | 100 | 100 | 100.00 | [96.30, 100.00] | 0/8 | GECIYOR |
+| AIza | 100 | 100 | 100.00 | [96.30, 100.00] | 0/8 | GECIYOR |
+| glpat- | 100 | 100 | 100.00 | [96.30, 100.00] | 0/8 | GECIYOR |
+| glrt- | 100 | 100 | 100.00 | [96.30, 100.00] | 0/8 | GECIYOR |
+| npm_ | 100 | 100 | 100.00 | [96.30, 100.00] | 0/8 | GECIYOR |
+| hf_ | 100 | 100 | 100.00 | [96.30, 100.00] | 0/8 | GECIYOR |
+| sk_live_ | 100 | 100 | 100.00 | [96.30, 100.00] | 0/8 | GECIYOR |
+| rk_live_ | 100 | 100 | 100.00 | [96.30, 100.00] | 0/8 | GECIYOR |
+| sk_test_ | 100 | 100 | 100.00 | [96.30, 100.00] | 0/8 | GECIYOR |
+| rk_test_ | 100 | 100 | 100.00 | [96.30, 100.00] | 0/8 | GECIYOR |
+| whsec_ | 100 | 100 | 100.00 | [96.30, 100.00] | 0/8 | GECIYOR |
+| sq0atp- | 100 | 100 | 100.00 | [96.30, 100.00] | 0/8 | GECIYOR |
+| SG. | 100 | 100 | 100.00 | [96.30, 100.00] | 0/8 | GECIYOR |
+| dop_v1_ | 100 | 100 | 100.00 | [96.30, 100.00] | 0/8 | GECIYOR |
+| shpat_ | 100 | 100 | 100.00 | [96.30, 100.00] | 0/8 | GECIYOR |
+| pypi-AgEIcHlwaS5vcmc | 100 | 100 | 100.00 | [96.30, 100.00] | 0/8 | GECIYOR |
+| discord.com/api/webhooks/ | 100 | 100 | 100.00 | [96.30, 100.00] | 0/8 | GECIYOR |
+
+En dusuk recall %100.00; en dusuk Wilson alt siniri %96.30; kapi alti kural: yok; kisa govdede toplam yanlis maske 0/344.
+
+### base64 sarmali secret (`Authorization: Basic <b64>`, `token=<b64>`, `{"auth": "<b64>"}`; onek baytlari ile 3 hizalama)
+
+| ic secret | hizalama (onek bayt % 3) | n | tum run maskelendi | % |
+|---|---|---|---|---|
+| AKIA | 0 | 12 | 12 | 100.0 |
+| AKIA | 1 | 12 | 12 | 100.0 |
+| AKIA | 2 | 12 | 12 | 100.0 |
+| ghp_ | 0 | 12 | 12 | 100.0 |
+| ghp_ | 1 | 12 | 12 | 100.0 |
+| ghp_ | 2 | 12 | 12 | 100.0 |
+| github_pat_ | 0 | 12 | 12 | 100.0 |
+| github_pat_ | 1 | 12 | 12 | 100.0 |
+| github_pat_ | 2 | 12 | 12 | 100.0 |
+| sk-ant-api03- | 0 | 12 | 12 | 100.0 |
+| sk-ant-api03- | 1 | 12 | 12 | 100.0 |
+| sk-ant-api03- | 2 | 12 | 12 | 100.0 |
+| xoxb- | 0 | 12 | 12 | 100.0 |
+| xoxb- | 1 | 12 | 12 | 100.0 |
+| xoxb- | 2 | 12 | 12 | 100.0 |
+
+Toplam 180/180 (100.0%); secret icermeyen base64 blob'larda yanlis maske: 0/160.
+
 ## D13. B6-b — ulusal cep numaralari (SPEC §4: desen once, baglam sonra)
 
-Veri: `gen.nat_phone_docs` (3,000 belge x 2 tasiyici); ulke basina gecerli numara (TR `05xx`, DE `01[567]x`, ES `[67]xxxxxxxx`, JP `0[789]0`, KR `010`, IN `[6-9]xxxxxxxxx`, US `(NXX) NXX-XXXX`; duz ve ayracli yazim). **Baglamli** tasiyici: numaranin yaninda SPEC §4 baglam kelimesi (`tel`, `teléfono`, `電話`, `전화`, `mobile`, `phone`); **baglamsiz**: yok. Recall = numara span'inin tam eslesmesi (tur PHONE_E164). DE SPEC §4'te yoktur; gorev geregi olculur.
+Veri: `gen.nat_phone_docs` (3,000 belge x 2 tasiyici); ulke basina gecerli numara (TR `05xx`, ES `[67]xxxxxxxx`, JP `0[789]0`, KR `010`, IN `[6-9]xxxxxxxxx`, US `(NXX) NXX-XXXX`; duz ve ayracli yazim). **Baglamli** tasiyici: numaranin yaninda SPEC §4 baglam kelimesi (`tel`, `teléfono`, `電話`, `전화`, `mobile`, `phone`); **baglamsiz**: yok. Recall = numara span'inin tam eslesmesi (tur PHONE_E164).
 
 | ulke | baglamli n | maskelenen | recall % | %95 GA | baglamsiz n | maskelenen | % |
 |---|---|---|---|---|---|---|---|
 | TR | 419 | 419 | 100.00 | [99.09, 100.00] | 439 | 0 | 0.00 |
-| DE | 439 | 221 | 50.34 | [45.68, 55.00] | 436 | 0 | 0.00 |
 | ES | 421 | 421 | 100.00 | [99.10, 100.00] | 413 | 0 | 0.00 |
 | JP | 424 | 424 | 100.00 | [99.10, 100.00] | 438 | 0 | 0.00 |
 | KR | 460 | 460 | 100.00 | [99.17, 100.00] | 449 | 0 | 0.00 |
 | IN | 416 | 416 | 100.00 | [99.08, 100.00] | 453 | 0 | 0.00 |
 | US | 421 | 421 | 100.00 | [99.10, 100.00] | 372 | 0 | 0.00 |
 
-DE haric baglamli toplam recall: 2561/2561 = %100.00 (SPEC hedefi >= %95, hedef, olculmedi -> bu olcum).
+Baglamli toplam recall (6 ulke; DE SPEC'te yok, olcumden kaldirildi): 2561/2561 = %100.00 (SPEC hedefi >= %95, hedef, olculmedi -> bu olcum).
 
 ### Negatifler: FP / 100 KB (SPEC kapisi <= 0.1)
 
@@ -1520,17 +1631,17 @@ Stres korpusunda baglam kelimeli rastgele sayi satiri basina yanlis maske: 4652/
 
 Veri: `gen.name_terms(seed, 200)` — 200 kurgusal isim terimi (TR/DE/ES/JA/KO/HI; yaygin ad/soyad havuzlarindan rastgele eslesme; gercek kisi yok). Hepsi ayni anda `terms={'mask': [...]}` olarak yuklenir. Her terim icin tasiyici metinde gen'in KENDI yazdigi bicimler (yazildigi gibi, TR/genel BUYUK, TR/genel kucuk, ASCII katlama, DE `ae/oe/ue`, TR apostrofla ek `Ahmet'in`/`Ayse'ye`) ve bilincli kacak (apostrofsuz cekim `Ahmetin`). Recall = terimin beklenen span'inin tam eslesmesi (tur TERM). Son sutun: `terms={'lower': False}` (OLCUM ADAYI, SPEC degil: kucuk harf varyantlari uretilmez).
 
-| bicim | n | maskelenen (tam span) | recall % | %95 GA | bilincli kacak: yine de maskelenen | recall %, kucuk harf varyanti yok |
-|---|---|---|---|---|---|---|
-| written | 200 | 200 | 100.00 | [98.12, 100.00] | - | 100.00 |
-| tr_upper | 104 | 104 | 100.00 | [96.44, 100.00] | - | 100.00 |
-| upper | 29 | 29 | 100.00 | [88.30, 100.00] | - | 100.00 |
-| tr_lower | 104 | 104 | 100.00 | [96.44, 100.00] | - | 0.00 |
-| lower | 20 | 20 | 100.00 | [83.89, 100.00] | - | 0.00 |
-| ascii | 99 | 99 | 100.00 | [96.26, 100.00] | - | 100.00 |
-| de_ascii | 30 | 30 | 100.00 | [88.65, 100.00] | - | 100.00 |
-| apos | 35 | 35 | 100.00 | [90.11, 100.00] | - | 100.00 |
-| miss_noapos | 35 | - | - | - | 0 | - |
+| bicim | n | maskelenen (tam span, tum varyantlar) | recall % | %95 GA | bilincli kacak: yine de maskelenen | recall %, kucuk harf varyanti yok | recall %, SPEC kurali (yalniz cok kelimeli) |
+|---|---|---|---|---|---|---|---|
+| written | 200 | 200 | 100.00 | [98.12, 100.00] | - | 100.00 | 100.00 |
+| tr_upper | 104 | 104 | 100.00 | [96.44, 100.00] | - | 100.00 | 100.00 |
+| upper | 29 | 29 | 100.00 | [88.30, 100.00] | - | 100.00 | 100.00 |
+| tr_lower | 104 | 104 | 100.00 | [96.44, 100.00] | - | 0.00 | 100.00 |
+| lower | 20 | 20 | 100.00 | [83.89, 100.00] | - | 0.00 | 100.00 |
+| ascii | 99 | 99 | 100.00 | [96.26, 100.00] | - | 100.00 | 100.00 |
+| de_ascii | 30 | 30 | 100.00 | [88.65, 100.00] | - | 100.00 | 100.00 |
+| apos | 35 | 35 | 100.00 | [90.11, 100.00] | - | 100.00 | 100.00 |
+| miss_noapos | 35 | - | - | - | 0 | - | - |
 
 | dil | terim | bicim n | maskelenen | recall % |
 |---|---|---|---|---|
@@ -1541,27 +1652,224 @@ Veri: `gen.name_terms(seed, 200)` — 200 kurgusal isim terimi (TR/DE/ES/JA/KO/H
 | ko | 40 | 40 | 40 | 100.00 |
 | hi | 35 | 35 | 35 | 100.00 |
 
-Tum beklenen bicimler: 621/621 = %100.00 (SPEC hedefi %100, hedef, olculmedi -> bu olcum); kucuk harf varyanti uretilmezse 497/621 = %80.03.
+Tum beklenen bicimler: 621/621 = %100.00 (SPEC hedefi %100, hedef, olculmedi -> bu olcum); kucuk harf varyanti hic uretilmezse 497/621 = %80.03; SPEC kurali (yalniz cok kelimeli terimde kucuk harf) 621/621 = %100.00.
 
 ### Sozluk kelimesiyle cakisan terimler (`Deniz`, `Can`, `Will`, `May`, ...): duz metinde yanlis maske
 
 Veri: `gen.collision_prose(seed, 100)` = 102,433 bayt, 18,490 kelime; gercek isim iceren cumle YOK (can/will/may modal fiilleri, `deniz` = deniz, mark/bill/rose/grace/hope/art sozluk anlamlariyla; `Cancel/Canada/Mayor/Willow` alt-dizi tuzaklari). Terimler: Deniz, Can, Will, May, Bill, Mark, Rose, Grace, Hope, Art. Bu metinde her TERM maskesi yanlis maskedir. Metin 30 cumlelik bir kumeden secildigi ve cumlelerin cogu bu kelimeleri icerdigi icin 'kelime basina' oran **stres** degeridir; yorumlanacak olan terim-kelime esleslerindeki (gecis) orandir.
 
-| terim | metinde sozcuk sayisi (buyuk/kucuk harf fark etmez) | maske: tum varyantlar | % | maske: kucuk harf varyanti yok | % |
-|---|---|---|---|---|---|
-| Deniz | 310 | 310 | 100.0 | 98 | 31.6 |
-| Can | 463 | 463 | 100.0 | 122 | 26.3 |
-| Will | 308 | 308 | 100.0 | 0 | 0.0 |
-| May | 435 | 435 | 100.0 | 124 | 28.5 |
-| Bill | 90 | 90 | 100.0 | 0 | 0.0 |
-| Mark | 213 | 213 | 100.0 | 117 | 54.9 |
-| Rose | 99 | 99 | 100.0 | 0 | 0.0 |
-| Grace | 114 | 114 | 100.0 | 0 | 0.0 |
-| Hope | 114 | 114 | 100.0 | 114 | 100.0 |
-| Art | 123 | 123 | 100.0 | 0 | 0.0 |
-| TOPLAM | 2269 | 2269 | 100.0 | 575 | 25.3 |
+| terim | metinde sozcuk sayisi (buyuk/kucuk harf fark etmez) | maske: tum varyantlar | % | maske: kucuk harf varyanti yok | % | maske: SPEC kurali | % |
+|---|---|---|---|---|---|---|---|
+| Deniz | 310 | 310 | 100.0 | 98 | 31.6 | 98 | 31.6 |
+| Can | 463 | 463 | 100.0 | 122 | 26.3 | 122 | 26.3 |
+| Will | 308 | 308 | 100.0 | 0 | 0.0 | 0 | 0.0 |
+| May | 435 | 435 | 100.0 | 124 | 28.5 | 124 | 28.5 |
+| Bill | 90 | 90 | 100.0 | 0 | 0.0 | 0 | 0.0 |
+| Mark | 213 | 213 | 100.0 | 117 | 54.9 | 117 | 54.9 |
+| Rose | 99 | 99 | 100.0 | 0 | 0.0 | 0 | 0.0 |
+| Grace | 114 | 114 | 100.0 | 0 | 0.0 | 0 | 0.0 |
+| Hope | 114 | 114 | 100.0 | 114 | 100.0 | 114 | 100.0 |
+| Art | 123 | 123 | 100.0 | 0 | 0.0 | 0 | 0.0 |
+| TOPLAM | 2269 | 2269 | 100.0 | 575 | 25.3 | 575 | 25.3 |
 
 Alt-dizi tuzagi (`Can` ⊂ `Cancel`...): 18 tuzak kelimenin (Cancel, Canada, Mayor, Willow, Market, Marketing...) 0'i maskelendi (SPEC kapisi 0).
+
+## D14m. `terms.txt` kucuk harf varyanti: cok kelimeli sozluk-kelimesi terimleri (SPEC §8 'cok kelimeli terim istisnasi ölçülmedi' maddesinin olcumu)
+
+| kural | bigram-stres metni: TERM maskesi (yanlis) | % (kelime basina) | dogal sozluk metni (`collision_prose`): TERM maskesi (yanlis) | % (kelime basina) | kucuk harfli yazim yakalandi |
+|---|---|---|---|---|---|
+| tum varyantlar (lower=True) | 3650 | 17.98 | 0 | 0.00 | 6/6 |
+| kucuk harf varyanti yok (lower=False) | 0 | 0.00 | 0 | 0.00 | 0/6 |
+| SPEC kurali (cok kelimeli: kucuk harf VAR) | 3650 | 17.98 | 0 | 0.00 | 6/6 |
+
+Veri: `gen.collision_multi` = 102,409 bayt, 20,296 kelime; terimler: Will Mark, May Hope, Will Grace, Bill May, Art Will, Mark May; metinde `will mark`, `may hope`, `will grace`, `bill may`... gibi dogal kucuk harfli bigramlar vardir (gercek isim yok; her maske yanlistir).
+
+## D15. SPEC §3.4 / §3.5 / §3.6 / §4 tarama kurallari (referans <-> SPEC farklarinin olcumu)
+
+### (a) Ayrac bicimleri (SPEC §3.4: bosluk, `-`, `.`, U+00A0, U+202F, U+3000; zero-width yok sayilir)
+
+| ayrac bicimi (kart) | n | tam span maskelendi | % |
+|---|---|---|---|
+| bitisik | 1500 | 1500 | 100.00 |
+| bosluk | 1500 | 1500 | 100.00 |
+| tire | 1500 | 1500 | 100.00 |
+| nokta | 1500 | 1500 | 100.00 |
+| NBSP | 1500 | 1500 | 100.00 |
+| NNBSP | 1500 | 1500 | 100.00 |
+| U+3000 | 1500 | 1500 | 100.00 |
+| zero-width (her 4 rakamda) | 1500 | 1500 | 100.00 |
+| nokta + zero-width | 1500 | 1500 | 100.00 |
+| FEFF bitisik (rakam arasi) | 1500 | 1500 | 100.00 |
+
+Ondalik sayi (`d.ddd...`, tam kisim 1-5 hane, toplam 7-19 rakam; `.` artik ayrac): 6000 sayinin 95'i (1.58%) kimlik/kart olarak maskelendi; karsilastirma: ayni sayida duz 11 haneli rastgele sayi 86/6000 (1.43%). Ondalik/us komsuluk kurali (§3.5) yalniz adayin DISINDAKI komsulara bakar; ondalik sayinin kendisi `.` ayracli bir run'dir.
+
+### (b) hex run >= 16 ve base64 run >= 24 (SPEC §3.5)
+
+| olcum | SPEC kurali (base64 run >= 24; alfabe A-Za-z0-9+/, sondaki = dolgu) | kural kapali | oneri: alfabe `/` haric (A-Za-z0-9+) |
+|---|---|---|---|
+| URL yolundaki kimlik ('GET /api/v1/customers/<kimlik>/profile', n=1500): maskelenen | 0 | 1500 | 1500 |
+| secret/kimlik icermeyen base64 blob (1500 adet): yanlis maske | 0 | 0 | 0 |
+| H1 kod negatifleri (10.0 x 100 KB): FP / 100 KB | 2.803 | 2.803 | 2.803 |
+
+hex run: `abcdef0123456789` + zero-width + kart numarasi onunde (16 hex + ZW) 200/200 maskelenmedi (SPEC: hex run >= 16 icindeki rakam adayi atlanir; zero-width yok sayilir).
+
+### (c) Belge degerleri allowlist'i (SPEC §3.5)
+
+SPEC'te adi gecen 21 belge degerinden maskelenen: 0 (hedef 0). Allowlist'e GIRMEYEN yakin degerlerden (`sk_test_`/`rk_test_`, alt alan/ek alan e-postalari, son hanesi bozuk test karti/SSN, EXAMPLF) maskelenen: 9/9 (hedef: 9). Allowlist kayit sayisi ref'te: 4 dize + 25 rakam-tabanli deger + e-posta kurallari (SPEC '~50 kayit').
+
+### (d) SSN (US_SSN, NATID; SPEC §4)
+
+`ssn:`/`SSN`/`social security number` baglamiyla gecerli SSN: 1500/1500 (100.00%); baglamsiz: 0/1500 maskelendi; gecersiz (area 000/666/9xx, group 00, serial 0000) + baglam: 0/1500 maskelendi.
+
+### (e) IBAN ulke tablosu (SPEC §4: ~80 ulke)
+
+Ref 87 ulke; her ulke icin 10 rastgele (yalniz rakamli BBAN, mod-97 gecerli, 4'lu gruplu) IBAN: tamami maskelenen ulke 87/87. Yalniz uzunluk tablosu + mod-97 olculur; harfli BBAN'lar bu testte yok.
+
+### (f) Context penceresi bayt tabanli (SPEC §3.6: [-64, +32] bayt)
+
+| dolgu (My Number baglam kelimesinden sonra) | 10 karakter | 20 | 21 | 22 | 40 | 60 | 64 | 70 |
+|---|---|---|---|---|---|---|---|---|
+| ASCII (1 bayt/karakter) | 100% | 100% | 100% | 100% | 100% | 0% | 0% | 0% |
+| CJK (3 bayt/karakter) | 100% | 0% | 0% | 0% | 0% | 0% | 0% | 0% |
+
+Baglam kelimesi `マイナンバー` (18 bayt) adayin SOLUNDA; pencere sol = 64 bayt. ASCII dolguda sinir ~46 karakter, CJK dolguda 15 karakter (46 bayt) olmali; karakter tabanli pencere her ikisinde 64 olurdu.
+
+### (g) H1 kapisi (i) sinif basina FP ve (ii) aday basina yanlis maske orani (D4 korpusu, dosya = leaf)
+
+5,114,696 bayt (49.9 x 100 KB); sinif basina isabet: CREDIT_CARD 69, DE_STEUER_ID 17, TCKN 49 (toplam 135 = 2.703 / 100 KB).
+
+| sayisal tur | aday (sinif icinde) | validator'i gecen = yanlis maske | aday basina % | SPEC §7 H1 (ii) tavani |
+|---|---|---|---|---|
+| TCKN | 6093 | 49 | 0.80 | <= 1.1 |
+| DE_STEUER_ID | 6093 | 17 | 0.28 | <= 0.5 |
+| CREDIT_CARD | 12079 | 69 | 0.57 | <= 3.1 |
+| ES_DNI | 0 | 0 | - | <= 4.1 |
+| ES_NIE | 0 | 0 | - | <= 4.1 |
+
+
+## D16. SPEC §3.10 vault tasarimi: birim / `first_unit`, Yol 1 (aday + sozluk, sayi siniri yok), Yol 2 (automaton, cap 256, turev formlar)
+
+Gercek `ref.redact_request` (Anthropic govdesi: user dokum -> assistant turu -> user; her istek sifirdan kurulur). 1. tur: N gecerli kimlik iceren dokum (`gen.id_dump`, `weak`: JP/KR/Aadhaar baglamli); 2. tur 'asistan' metni (`gen.assistant_turn`): vault'taki degerlerden rastgele 200 tanesi **acik**, baglam kelimesi OLMADAN (%60 duz, %20 bosluklu, %20 tireli yazim); ASSISTANT sinifi: taze tespit yok, yalniz vault-pass. Olcu: asistan metninde BIREBIR kalan (maskesiz) yerlestirme. 2 seed x N. Karsilastirma icin D9 tablosu (eski cap'li literal arama: 266 / 416 / 574 sizinti; ayracli 749/749).
+
+| tur | N | vault (ort.) | maskesiz kalan / yerlestirilen | % | duz | bosluklu | tireli | rakamli | harfli | LATE-DETECT (2. istekte) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| strong | 500 | 500 | 0/400 | 0.0 | 0/227 | 0/99 | 0/74 | 0/311 | 0/89 | 0 |
+| strong | 2000 | 2000 | 0/400 | 0.0 | 0/229 | 0/101 | 0/70 | 0/312 | 0/88 | 0 |
+| strong | 10000 | 10000 | 0/400 | 0.0 | 0/247 | 0/87 | 0/66 | 0/310 | 0/90 | 0 |
+| weak | 500 | 500 | 0/400 | 0.0 | 0/227 | 0/99 | 0/74 | 0/400 | 0/0 | 0 |
+| weak | 1500 | 1500 | 0/400 | 0.0 | 0/242 | 0/78 | 0/80 | 0/400 | 0/0 | 0 |
+
+Toplam maskesiz kalan: 0/2000 (hedef 0). Ayracli yazimlar (bosluk/tire) dahil: 0/828 (eski cap'li arama: 749/749).
+
+### Automaton cap'i (Yol 2): keyword-assignment secret'lari
+
+1. turda 400 satir `USER<i>_PASSWORD=<rastgele 16-40 karakter>`; her biri 1. turda yerinde maskelenir. 2. tur: bunlardan 200 tanesi anahtarsiz, acik yazilir. Yol 2 sarti (>= 8 B, rakam + >= 2 sinif) gecen degerler automaton slotlarina ilk gorulme sirasiyla girer; cap asilirsa yayilmaz.
+
+| cap | satir | yayilma sartini gecen | cap icindeki yerlestirme | cap icinde sizan | cap disindaki yerlestirme | cap disinda sizan | 'yayilamadi' sayaci | toplam yerlestirme | toplam sizan |
+|---|---|---|---|---|---|---|---|---|---|
+| 256 | 400 | 389 | 128 | 0 | 72 | 72 | 133 | 200 | 72 |
+| 1024 | 400 | 389 | 194 | 0 | 6 | 6 | 0 | 200 | 6 |
+
+
+## D17. SPEC §3.2 `inner` birlesimi: iki ve UC kat gomulu JSON (derinlik cap 2)
+
+`corpus(5001, n)` ilk 1,666 belge; k kat = metin `{"r": "..."}` icine k-1 kez gomulur, ham metin son kacis. Beklenen kume = `ref.detect(x)` span'lerinin kacis uzunluklariyla ham ofsete tasinmasi. `depth` = `ref.detect_escaped(depth=)`: SPEC cap'i 2; 3 = karsilastirma. 'maskeli JSON bozuk' = span'ler sabit bicimli placeholder ile degistirilince k kat `json.loads` ile cozulemiyor.
+
+| gomulu kat | derinlik cap | kacis | belge | kume farki (belge) | EKSIK span | maskeli JSON bozuk (belge) |
+|---|---|---|---|---|---|---|
+| 2 | 2 | ensure_ascii=True | 1666 | 0 | 0 | 0 |
+| 2 | 2 | ensure_ascii=False | 1666 | 0 | 0 | 0 |
+| 2 | 3 | ensure_ascii=True | 1666 | 0 | 0 | 0 |
+| 2 | 3 | ensure_ascii=False | 1666 | 0 | 0 | 0 |
+| 3 | 2 | ensure_ascii=True | 1666 | 461 | 752 | 25 |
+| 3 | 2 | ensure_ascii=False | 1666 | 355 | 469 | 25 |
+| 3 | 3 | ensure_ascii=True | 1666 | 0 | 0 | 0 |
+| 3 | 3 | ensure_ascii=False | 1666 | 0 | 0 | 0 |
+
+
+## D18. SPEC §3.1 byte-preserving walker + `redact_request` bayt-ozdes gecis
+
+`gen.random_json(seed)` ile 20,000 rastgele JSON (kok nesne, derinlik <= 10, tanınan key'ler nesne basina bir kez; bosluk bicimleri, `\uXXXX`/vekil cifti/`\/` kacislari, ham UTF-8, sayi/literal/bos kapsayici; hassas veri YOK). (i) `ref.redact_request(govde)` ciktisi girdiyle bayt-ozdes mi; (ii) walker'in string DEGER listesi `json.loads` agaciyla ayni sirada ayni mi (anahtarlar sayilmaz); (iii) `walk` leaf'leri bu kumenin altkumesi mi; (iv) 2,000 belgede ayni nesnede tanınan key iki kez -> reddedilmeli; (v) 2,000 kesik belge -> reddedilmeli; (vi) derinlik 128 kabul / 129 ret.
+
+| olcum | sonuc | hedef |
+|---|---|---|
+| bayt-ozdes passthrough | 20000/20000 (hata 0) | tamami |
+| walker string listesi == json.loads | 20000/20000 (129,122 string) | tamami |
+| walk leaf'leri altkume | 20000/20000 | tamami |
+| yinelenen tanınan key reddi | 2000/2000 | tamami |
+| kesik belge reddi | 2000/2000 | tamami |
+| derinlik 128 reddedilen / 129 reddedilen | False / True | False / True |
+
+
+## D19. Uctan uca: Anthropic Messages govdesi (`gen.anthropic_session` -> `ref.redact_request` -> `ref.restore_body`)
+
+400 oturum x 4 tur = 1,600 istek govdesi (system [attribution entry + metin, `cache_control`], 5 tool tanimi, cok turlu mesajlar: user text / `thinking`+`signature` / assistant text / `tool_use` / `tool_result` (duz, `[].text`, JSON-in-string); etiketli degerler `gen.corpus` belgelerinden; asistan metni ve `tool_use.input` daha once gecmis degerleri tekrarlar; thinking blogu da eski bir degeri anar). Her istek yeni bir vault ile islenir (client orijinalleri geri yollar). **Tespit edilebilir** = degerin kendi leaf'inin duz metninde `ref.detect` onu kapsiyor (anahtarsiz atama, baglamsiz zayif kimlik tasarim geregi kacar); asistan/tool_use tekrari = ilk gectigi yerde tespit edildiyse beklenen maske.
+
+| etiket turu | etiketli deger | tespit edilebilir | son govdede acik kalan (tumu) | tespit edilebilir olup acik kalan | bunlardan: SPEC §3.10 yayilma sarti disi (rakamsiz/tek sinif atama degeri, asistan tekrari; tasarim) | tasarim disi acik kalan | tasarim disi kacak % |
+|---|---|---|---|---|---|---|---|
+| CREDIT_CARD | 968 | 968 | 0 | 0 | 0 | 0 | 0.00 |
+| DE_STEUER_ID | 230 | 230 | 0 | 0 | 0 | 0 | 0.00 |
+| EMAIL | 1291 | 1291 | 0 | 0 | 0 | 0 | 0.00 |
+| ES_DNI | 179 | 179 | 0 | 0 | 0 | 0 | 0.00 |
+| ES_NIE | 186 | 186 | 0 | 0 | 0 | 0 | 0.00 |
+| IBAN | 529 | 529 | 0 | 0 | 0 | 0 | 0.00 |
+| IN_AADHAAR | 143 | 95 | 48 | 0 | 0 | 0 | 0.00 |
+| IN_GSTIN | 166 | 166 | 0 | 0 | 0 | 0 | 0.00 |
+| IN_PAN | 183 | 135 | 48 | 0 | 0 | 0 | 0.00 |
+| JP_MY_NUMBER | 319 | 176 | 143 | 0 | 0 | 0 | 0.00 |
+| KR_RRN | 296 | 232 | 64 | 0 | 0 | 0 | 0.00 |
+| PHONE_E164 | 1111 | 1111 | 0 | 0 | 0 | 0 | 0.00 |
+| SECRET_ASSIGNED | 782 | 588 | 197 | 3 | 3 | 0 | 0.00 |
+| SECRET_PREFIXED | 977 | 977 | 0 | 0 | 0 | 0 | 0.00 |
+| TCKN | 188 | 188 | 0 | 0 | 0 | 0 | 0.00 |
+| TR_VKN | 175 | 126 | 49 | 0 | 0 | 0 | 0.00 |
+| TOPLAM | 7723 | 7177 | 549 | 3 | 3 | 0 | 0.00 |
+
+- thinking/signature bayt-ozdesligi: 5187 (blok x govde) karsilastirmada 0 fark (hedef 0); thinking'de salt-okunur tarama isabeti: 1221.
+- onek determinizmi (govde N redakte hali, kapanis `]}` haric, govde N+1'in bayt oneki mi): 1200 ciftte 0 ihlal (hedef 0); system+tools bolumu tum turlerde bayt-ozdes degil: 0 oturum (hedef 0).
+- `restore_body` gidis-donus (`json.loads(restore(redact(x))) == json.loads(x)`): 1600 govdede 0 ihlal (hedef 0); fail-closed hata: 0 oturum (hedef 0).
+- tur bazinda maske sayisi (TYPE kodu): CARD 2301, EMAIL 3270, IBAN 1329, NATID 4167, PHONE 2745, SECRET 3778; LATE-DETECT sayaci toplam 0.
+
+## D20. Strong-checksum near-miss: gecerli degerin TEK rakami bozulur (SPEC §7: 'near-miss'lerin %100'u reddedilir')
+
+Tur basina 1,000 deger (`gen.VALID`), rastgele bir rakam konumu baska bir rakamla degistirilir (checksum'u bozar); ayni TURLE maskelenen oran (baska bir turun validator'unun rastgele gecmesi ayri sutunda: D1 rastgele gecis orani). Tek rakam degisimi Luhn / mod-97 / mod-23'te her zaman gecersiz kilar; TCKN / Steuer-ID / GSTIN'de her zaman degil.
+
+| tur | n | ayni turle maskelenen (near-miss reddedilmedi) | % | baska turle maskelenen (rastgele gecis) | % |
+|---|---|---|---|---|---|
+| TCKN | 1000 | 0 | 0.00 | 2 | 0.20 |
+| DE_STEUER_ID | 1000 | 0 | 0.00 | 11 | 1.10 |
+| CREDIT_CARD | 1000 | 0 | 0.00 | 0 | 0.00 |
+| IBAN | 1000 | 0 | 0.00 | 0 | 0.00 |
+| ES_DNI | 1000 | 0 | 0.00 | 0 | 0.00 |
+| ES_NIE | 1000 | 0 | 0.00 | 0 | 0.00 |
+| IN_GSTIN | 1000 | 0 | 0.00 | 0 | 0.00 |
+
+
+## D21. SPEC §7 tespit kapilari: hold-out sonucu, tek tablo
+
+Sentetik regresyon kapisidir, dogruluk iddiasi degildir (generator ve dedektor ayni spesifikasyondan yazildi; validator kodu paylasilmaz). Referans = Python; Rust urunu icin kapi sutunu gecerlidir. Hold-out = carrier sablonlarinin %30'u (gen `holdout` bayragi).
+
+| kapi | esik | olculen | karar |
+|---|---|---|---|
+| Prefix secret: kural basina recall (43 kural, bagimsiz tasiyici) | >= %99.5; canary %100 | en dusuk %100.00 (n=100/kural; en dusuk Wilson alt siniri %96.30); kapi alti: yok | GECTI |
+| Prefix secret: 13 kural, gen.corpus holdout | >= %99.5 | en dusuk %100.00 (n=8277) | GECTI |
+| Prefix secret: negatif (near-miss, kisa govde, kod korpusu) | 0 maske | near-miss 0/520; kisa govde 0/344; kod korpusu 0 isabet | GECTI |
+| Strong-checksum + email: satir basina recall (hold-out) | >= %99 | sinif %100.00 (n=15783); en kotu CREDIT_CARD %100.00 | GECTI |
+| Strong-checksum + email: carrier x kodlama hucresi | >= %97 her hucre | gate alti hucre/satir: 0 | GECTI |
+| Strong-checksum: near-miss reddi | %100 reddedilir | TCKN 0/1000, DE_STEUER_ID 0/1000, CREDIT_CARD 0/1000, IBAN 0/1000, ES_DNI 0/1000, ES_NIE 0/1000, IN_GSTIN 0/1000 ayni turle maskelendi (baska turle: TCKN 2, DE_STEUER_ID 11, CREDIT_CARD 0, IBAN 0, ES_DNI 0, ES_NIE 0, IN_GSTIN 0) | GECTI |
+| Weak + context: tetikleyici pencerede recall (hold-out) | >= %98 | sinif %100.00 (n=1497); en kotu IN_AADHAAR %100.00; gate alti hucre/satir 0 | GECTI |
+| Weak: tetikleyicisiz maske | 0 maske | VKN 0/2000, PAN 0/2000 | GECTI |
+| Keyword-assignment: anahtar adi degerden once (hold-out) | >= %95 (gate) | %99.45 (n=1451); tumunde %73.12 (n=6172; gate degil, README'de yayinlanir) | GECTI |
+| H1 (i): context'siz sayisal tipler disindaki her sinifta FP | 0 | tum siniflarda 0 | GECTI |
+| H1 (ii): sayisal tiplerde aday basina yanlis maske | TCKN <= 1.1, Steuer <= 0.5, kart <= 3.1, DNI/NIE <= 4.1 | TCKN %0.80 (49/6093) <= 1.1; DE_STEUER_ID %0.28 (17/6093) <= 0.5; CREDIT_CARD %0.57 (69/12079) <= 3.1; ES_DNI %0.00 (0/0) <= 4.1; ES_NIE %0.00 (0/0) <= 4.1 | GECTI |
+| H1 (iii): toplam FP / 100 KB ve A = B (dosya = leaf, satir = leaf) | <= 3.2 ve A = B | A 2.703; B 2.703 | GECTI |
+| H2 (sayi-yogun): yalniz (ii); rastgele gecis oranlari tavan altinda | TCKN <= 1.1, Steuer <= 0.5, kart <= 3.1, DNI/NIE <= 4.1 | TCKN %0.91; DE_STEUER_ID %0.30; CREDIT_CARD %2.90; ES_DNI %3.85; ES_NIE %3.89 | GECTI |
+| Escape esitligi: ham ve \uXXXX belgede span kumesi birebir | fark 0 | fark 0 belge-varyanti | GECTI |
+| terms.txt: uretilen tum varyantlar (SPEC kurali) | %100 | 621/621 (%100.00); alt-dizi tuzagi 0/18 maskelendi (hedef 0) | GECTI |
+| Ulusal mobil: ON'a gecis sarti (baglam kelimeli stres korpusu, ulke basina) | <= 0.1 FP / 100 KB | H1 0.000; stres en kotu ulke 58.43 (toplam 93.1) -> v0.1'de OFF kalir | KALDI |
+| Regresyon: onceki referansa (SPEC'te alintilanan) gore recall dususu | <= 0.5 puan her hucrede | strong: 100.00 -> 100.00; weak: 100.00 -> 100.00; keyed hold-out: 99.45 -> 99.45; prefix (13 kural, en dusuk): 100.00 -> 100.00 | GECTI |
+
+Gecen 16 / 17.
 
 ## OZET
 
@@ -1586,7 +1894,7 @@ Alt-dizi tuzagi (`Can` ⊂ `Cancel`...): 18 tuzak kelimenin (Cancel, Canada, May
 | StreamRestorer her bolunmede dogru | 0 ihlal | 0 (2-parca + rastgele), 0 (karakter karakter) | DOGRULANDI |
 | max_holdback <= L_MAX (<= 25) | <= 21 (SPEC tavani 25) | 20 bayt; ref placeholder en uzunu 21 bayt; L_MAX = 21 | DOGRULANDI |
 | bozulmus placeholder restore edilmez | dokunmaz | 0 ihlal / 1000 mutasyon | DOGRULANDI |
-| kacisli HAM metin decode edilmeden eslesmez (decode sart) | eslesmez | taban %92.48 -> ascii=True %77.97, ascii=False %83.28 | DOGRULANDI |
+| kacisli HAM metin decode edilmeden eslesmez (decode sart) | eslesmez | taban %92.48 -> ascii=True %77.96, ascii=False %83.27 | DOGRULANDI |
 | tam genislik rakamli kimlikler fold ile yakalanir | fold (§3.3) | recall %87.56 (taban %87.56) | DOGRULANDI |
 
 ### Tur-10 kural onerileri
@@ -1597,52 +1905,66 @@ Alt-dizi tuzagi (`Can` ⊂ `Cancel`...): 18 tuzak kelimenin (Cancel, Canada, May
 | excess (sec: gecen >= 2 ve oran > 3 x p) | FN ort. (vf<=.1, n>=20) dense %51.9 / mixed %53.2; FN(n=100,vf=.05) %52 / %52; rastgele-only FP dense %0.33 / mixed %0.44; kod FP/100 KB A 0.320, B 2.703; perf C4 (FN<=%10, n>=30, vf<=.1): gecmedi | RED (C1 FN(n=100,vf=.05)>%5; C2 rastgele-only FP>%0.3; C3 H1: A != B veya > 3.2) |
 | binom (detect: binom ust kuyrugu < 0.001) | FN ort. (vf<=.1, n>=20) dense %56.8 / mixed %57.5; FN(n=100,vf=.05) %63 / %64; rastgele-only FP dense %0.00 / mixed %0.09; kod FP/100 KB A 0.000, B 2.703; perf C4 (FN<=%10, n>=30, vf<=.1): gecmedi | RED (C1 FN(n=100,vf=.05)>%5; C3 H1: A != B veya > 3.2) |
 | always (yogunluk kurali yok; taban) | FN ort. (vf<=.1, n>=20) dense %0.0 / mixed %0.0; FN(n=100,vf=.05) %0 / %0; rastgele-only FP dense %2.49 / mixed %2.80; kod FP/100 KB A 2.703, B 2.703; perf C4 (FN<=%10, n>=30, vf<=.1): gecti | RED (C2 rastgele-only FP>%0.3) |
-| atama anahtari: SPEC §3.8 tam kural (spec) — r10 'pass' + '_TOKEN'/'_KEY' dahil | recall keyed %99.67 (spec) / %100.00 (old) / %100.00 (bare); tumu %73.12 / %73.36 / %73.36; negatif FP/100 KB 0.000 / 0.000 / 0.000; iyi huylu ad havuzu yanlis maske 15 / 18 / 36 (/74); gizli ad atlanan 16 / 17 / 3 (/80) | KABUL (spec); tumu payda %73.1 < %95 (anahtarsiz atama kapsam disi, gate degil) |
+| atama anahtari: SPEC §3.8 tam kural (spec) — r10 'pass' + '_TOKEN'/'_KEY' dahil | recall keyed %99.67 (spec) / %100.00 (old) / %100.00 (bare); tumu %73.12 / %73.36 / %73.36; negatif FP/100 KB 0.000 / 0.000 / 0.000; iyi huylu ad havuzu yanlis maske 15 / 18 / 36 (/74); gizli ad atlanan 12 / 17 / 3 (/80) | KABUL (spec); tumu payda %73.1 < %95 (anahtarsiz atama kapsam disi, gate degil) |
 | placeholder kisa TYPE kodu; L_MAX tablodan (r10-detect/proto/perf/sec) | L_MAX 21; en uzun placeholder 21 bayt; max_holdback 20 | KABUL |
 | decode + ofset haritasi: 'detect_escaped' (r10-proto D3, r10-advocate) | kume farki 0 belge-varyanti (ensure_ascii=True: 0; ensure_ascii=False: 0; ensure_ascii=True + emoji onek (surrogate cifti): 0); etiketli recall duz %92.48 -> kacisli %92.48 | KABUL |
 | VKN ve PAN baglam sartli (konsey karari) | baglamsiz maske VKN 0/2000, PAN 0/2000; baglamli VKN 2000/2000, PAN 2000/2000 | KABUL |
 | '%s' alt dizgisi artik degeri reddetmez (yalniz tam sablon) | D2 SECRET_ASSIGNED basarisiz 0/20000 | KABUL |
 
-### B3-B6: SPEC §10'da 'olculmedi' kalan maddeler
+### Tur-11: SPEC §10 'olculmedi' turetimleri ve referans<->SPEC hizalamasi (B1-B9)
 
 | madde | olculen | karar |
 |---|---|---|
-| B3 vault-pass, cap sonrası sızıntı (SPEC §10-B3: 'ölçülmedi') | 2. turda maskesiz kalan / yerlestirilen (guclu kimlikler, N=500/2000/10000): (a) cap 1024 266/600 / 416/600 / 574/600; (a) cap 4096 266/600 / 245/600 / 445/600; (b) hash 59/600 / 50/600 / 91/600 (kalanin tamami harfli kimlik: IBAN/DNI, N=10000'de 91/127); (b+) 0/600 / 0/600 / 0/600. Bosluk/tire ayracli yazim (a)'da cap'ten bagimsiz 749/749 sizdi. Zayif turler vault'taysa (N=500/1500): (a) 1024 266/600 / 379/600, (b) 0/600 / 0/600 -> baglamsiz yakalaniyor (yalniz cap/literal engeli). | KURAL DEĞİŞMELİ: §10-B3 önerisi (b) tek başına yetmez: rakam-dizisi sızıntısı 0 ama harfli kimlikler (IBAN/DNI/NIE) AC literal'i kalıp cap sonrası sızıyor; alnum kimlikler de HashMap'e alınınca (b+) tüm N'de 0 |
-| B4 anahtar listesi: SPEC §3.8 tam kural (ölçülmedi) | ad havuzu (74 iyi huylu / 80 gizli; yalniz ad etkisi): spec yanlis maske 15/74, atlanan gizli 16/80; old 18/74, 17/80; bare 36/74, 3/80; specn(aday) 15/74, 12/80. Etiketli korpus recall keyed (n=4528) spec %99.67 (holdout %99.45), old %100.00, bare %100.00; tumu spec %73.12; negatif FP/100 KB spec 0.000, old 0.000, bare 0.000. SPEC'in turetimi (§3.8 'iyi huylu 0/14, kacan yalniz license_key'): havuzdaki 11 eski iyi huylu adin 0'i, 8 eski gizli adin kacani: license_key. | SPEC'E GİRSİN (kapı tutuyor: keyed ≥ %95, negatif 0); SPEC SAYILARI DÜZELTİLMELİ (keyed %100 → %99.67; iyi huylu havuzda 15/74 yanlış maske, hepsi 'passw'/'pwd'/'secret'/'credential'/'api_key' alt dizisinden); KURAL DEĞİŞMELİ (küçük): ad snake_case normalizasyonu 4 gizli adı daha yakalıyor, yeni yanlış maske 0 |
-| B5 iki kat JSON + yapılandırılmış yaprak (SPEC §10-B5: 'ölçülmedi') | (a) iki kat JSON (5000 belge x 2 kacis): tek kat span kumesi farki 0; iki kat 'union' 508 belge-varyantinda fark, 184'inde maskeli JSON bozuk, kacisli recall %90.33 (kacissiz %92.48); 'inner' 0 fark, 0 bozuk, recall %92.48. (b) yapilandirilmis yaprak (4,000 pozitif): bugun kacan 3425 (%85.6; zayif turler+atama 3425/3429), oneriyle 6 (%0.15); negatif: tetiklemeyen ad 27/11117 (bugun 27), baglam kelimeli ad 168/6044 (%2.78), SPEC §3.8'i tetikleyen iyi huylu ad 1998/2839 (%70.4). | KURAL DEĞİŞMELİ: (a) §3.2 birleşimi 'union' JSON'u bozuyor → iç span'le kesişen dış span atılmalı ('inner': 0 fark, 0 bozuk); (b) SPEC'E GİRSİN (kaçak %85.6 → %0.15); bedel B4 ile aynı: anahtar adı §3.8'i tetikleyen iyi huylu yaprakların %70'ı, baglam kelimeli adlarda %2.78 maskelenir |
-| B6-a SECRET_PREFIXED kural bazında recall (SPEC §7/§10-B6: tek sınıf ölçüldü) | 13 kural, n=602-670/kural, en dusuk recall %100.00 (gate >= %99.5; gate alti kural: yok); near-miss 0/520 maskelendi; negatif korpus 0 isabet (0.000 / 100 KB) | SPEC'E GİRSİN (kural başına kapı tutuyor) |
-| B6-b ulusal cep numaraları, kapı ≤ 0.1 FP/100 KB (SPEC §4/§7: 'gate'e bağlı') | baglamli recall (DE haric 6 ulke): 2561/2561 = %100.00 (ulke basina n>=416); DE (SPEC'te desen yok) %50.3 (yalniz 11 haneli '015x', KO deseninden); baglamsiz maske 0/3000. FP/100 KB: H1 0.000 (kapi <= 0.1: gecer, ama H1'de baglam kelimesi yok = bos gecis); baglam kelimeli rastgele-sayi stres korpusu 93.1 (ulke: ES 28.68, IN 58.43, JP 0.46, KR 3.60, TR 1.94); baglam kelimeli rastgele sayi satirinda yanlis maske %21.9 | KURAL DEĞİŞMELİ (kapı tanımı): H1'de geçiyor ama boş; bağlam kelimeli negatiflerle hiçbir ülke ≤ 0.1 tutmuyor → kapı kuralıyla v0.1'de OFF; recall bağlamlı %100 (karar sahibi: OFF mu, bağlam-kelimesi yakınlığı sıkılaştırması mı) |
-| B6-c terms.txt varyantları (SPEC §7: 'hedef, ölçülmedi') | 200 terim x TR/DE/ES/JA/KO/HI, 621 beklenen bicim: recall 621/621 = %100.00; apostrofsuz cekim (bilincli kacak) 0 maskelendi; alt-dizi tuzagi 0/18 maskelendi. Sozluk kelimesiyle cakisan 10 terimde (2269 sozcuk / 18,490 kelime) duz metinde yanlis maske: tum varyantlar 2269 (%100.0 sozcuk), kucuk harf varyanti yok 575 (%25.3); kucuk harf varyantsiz recall %80.03 (kucuk harf bicimleri 0/124) | SPEC'E GİRSİN (varyant recall %100, tuzak 0); KURAL DEĞİŞMELİ: sözlük kelimesi terimlerde küçük harf varyantı |
+| (1) yapılandırılmış leaf, key adı kuralı: A grubu yalnız SON parça (SPEC §3.2) | kaçak (n=4,000 leaf): daraltmasız %0.15 → daraltılmış %0.15 (6 leaf); yanlış maske, SPEC §3.8'i tetikleyen iyi huylu adlarda: daraltmasız 1998/2839 (%70.4) → daraltılmış 661/2839 (%23.3); bağlam kelimeli adlarda 168/6044 (%2.78); tetiklemeyen adlarda 27/11117 (anahtarsız taban 27) | ÖLÇÜLDÜ → SPEC'te 'daraltılmış biçim ölçülmedi' cümlesi yeni sayılarla değişmeli (öneri 1) |
+| (2) BÜYÜK harfli '_TOKEN'/'_KEY' soneki (SPEC §3.4/§3.8) | havuz 168 iyi huylu / 261 gizli (≥150'şer): kuralla yanlış maske 76/168, kaçan gizli 18/261; kuralsız 57/168 ve 87/261; marjinal: +19 yanlış maske, 69 gizli ad kurtarıldı | KABUL (kural kaldırılırsa gizli kaçak %33.3'e çıkar) |
+| (3) anahtar adı snake_case normalizasyonu (SPEC §3.4) | normalizasyonlu 76/168 yanlış maske, 18/261 kaçan; normalizasyonsuz 73/168, 25/261; marjinal: +3 yanlış maske, 7 gizli ad kurtarıldı (74/80 havuzunda: spec 15/74, kaçan 12/80) | KABUL (SPEC'e girdi; sayılar güncellenir) |
+| (4) vault tasarımı (SPEC §3.10): 2. turda açık yazılan değerler; automaton cap 256 | kaçak 0/2000 (ayraçlı yazımlar 0/828; önceki cap'li arama 749/749); cap 256: 400 atama değerinden yayılma şartını geçen 389, cap içindeki 128 yerleştirmeden sızan 0, cap dışındaki 72'ten sızan 72 ('133 değer yayılamadı' sayacı); cap 1024'te sızan 6/200 (yayılma şartını geçemeyen: rakamsız/tek sınıf) | HEDEF TUTTU (0/2000); cap aşımı atama secret'ı sızdırıyor → bilinen/ölçülen |
+| (5) JSON-in-string 'inner' birleşim; üç kat (SPEC §3.2) | iki kat: fark 0/3332 belge-varyantı, bozuk JSON 0; üç kat (cap 2): fark 816, eksik span 1221, bozuk JSON 50; üç kat (cap 3): fark 0, bozuk 0 | HEDEF TUTTU: iki katta fark 0, bozuk 0; üç katta cap 2 TUTMUYOR (bozuk JSON 50), cap 3 tutuyor |
+| (6) walker: bayt-özdeş passthrough, leaf eşitliği, yinelenen key | 20,000 rastgele JSON: bayt-özdeş 20000, 'json.loads' leaf eşitliği 20000, yinelenen key reddi 2000/2000, kesik belge reddi 2000/2000, derinlik 128/129: (False, True) | HEDEF TUTTU |
+| (7) uçtan uca Anthropic Messages gövdesi | 1,600 gövde: tespit edilebilir etiketli değerden açık kalan 3/7177 (bunlardan 3 SPEC §3.10 yayılma şartı dışı: rakamsız atama değerinin asistan tekrarı; tasarım dışı 0; türe göre D19); thinking/signature fark 0/5187; önek determinizmi ihlali 0/1200; system+tools sabit kısım farkı 0; restore gidiş-dönüş ihlali 0/1600; fail-closed 0 | HEDEF TUTTU (tasarım dışı sızıntı 0; yayılma şartı dışı 3 tasarım gereği) |
+| (8) 'terms.txt' küçük harf varyantı (SPEC §8) | tek kelimeli sözlük-kelimesi terimler (10 terim, 2269 sözcük): tüm varyantlar 2269 yanlış maske, küçük harf kapalı 575, SPEC kuralı 575; küçük harfli yazım recall'u kapalıyken 0/124, SPEC kuralında 124/124; çok kelimeli sözlük-kelimesi terimler (bigram-stres metni): lower=True 3650, kapalı 0, SPEC kuralı 3650 yanlış maske; doğal metinde 0 / 0 / 0 | ÖLÇÜLDÜ; SPEC §8 çok kelimeli istisna: sözlük-kelimesi bigram terimlerde FP var (bkz. D14m) |
+| (9) SPEC §7 tespit kapıları (hold-out) tek tabloda | 16/17 kapı geçti (D21) | KALDI: Ulusal mobil: ON'a gecis sarti (baglam kelimeli stres korpusu, ulke basina) |
+
+### SPEC YANLIŞ / TUTARSIZ (olcumun SPEC kuralini yanlisladigi yerler)
+
+- SPEC YANLIŞ: §3.5 'base64 run ≥ 24 içindeki digit adayı atlanır' (alfabe `/` içerirse): URL yolundaki kimlik 0/1500 maskelendi (kural kapalıyken 1500/1500; `/` hariç alfabede 1500/1500); base64 blob yanlış maskesi kuralla 0, kuralsız 0, `/` hariç 0/1500.
+- SPEC YANLIŞ (ölçüme göre): §3.4 '`.` ayraç' ondalık sayıyı kimlik adayı yapıyor: toplam 7–19 haneli ondalık sayıların 95/6000'i (%1.58) maskelendi (düz 11 haneli rastgele sayı: 86/6000); §3.5 ondalık-komşu kuralı yalnız adayın dışındaki komşulara bakar.
+- SPEC TUTARSIZ: §3.4 'AC-A ≤ 64 literal' ile '~45 prefix' birlikte tutmaz: 45 + 5 (`-----BEGIN eyJ :// Bearer Basic`) + 16 base64 literal'i = 66 > 64; ref 43 prefix kuralı kullanır (43 + 5 + 16 = 64).
+- SPEC YANLIŞ: §3.2 'derinlik cap 2' + 'bozuk JSON 0': üç kat gömülü JSON'da cap 2 ile 50/3332 belge-varyantında maskelenmiş JSON bozuk, 816 varyantta span kümesi farklı (1221 eksik span); cap 3'te fark 0, bozuk 0 (dördüncü kat ölçülmedi).
 
 ## SPEC↔REF FARKI
 
+SPEC↔REF FARKI: kalan 0 (KAPSAM DIŞI: 6 madde)
+
 Kapatilan farklar (ref SPEC'e cekildi):
 
-- §3.7: `ref.detect` varsayilani yogunluk kurali YOK (`always`); `fixed30/excess/binom` yalniz `density_rule=` ile, verify.py karsilastirmasi icin.
-- §3.8 anahtar kurali: AC-B altdizileri (`passw pwd secret` | `api_key apikey private_key access_token auth_token credential`), tam parca `pass` (`_ - .` ve camelCase siniri, rakam siniri bolmez), BUYUK harfli env `_TOKEN`/`_KEY` soneki; cipli `token`/`key`/`auth`/`private` parcalari ve `BENIGN` son ek listesi (`id name url hash ...`) kalkti. Eski kurallar `key_rule='old'|'bare'` ile durur.
-- §3.8 deger kurali: grup A (`passw|pwd|secret|pass`) >= 8, rastgelelik yok; grup B >= 16 + rakam + Shannon >= 3.5 (yalniz-hex 3.0); <= 150; 5 tam-bicim sablon + `process.env.`/`os.environ[`; tek-karakter tekrari, ardisik dizi, `changeme`/`password`/`example`, UUID; hash baglami (satirda `integrity checksum digest hash commit rev etag nonce resolved`, `sha1-/sha256-/sha512-`, kelime sinirli). Spec kuralindan kalkan ref-only korumalar (old/bare kuralinda duruyor): `(` `)` `]` ile biten deger, `://` iceren (`@`'siz) deger, `null none undefined true false redacted xxx *** your_ change_me getenv`, 40/64 hex'in her zaman reddi, `%s` sablonu.
-- §3.5 onek secret'lar: uzun (>= 6 karakter) onekte sol sinir aranmaz; `sk_live_` ailesi ve `github_pat_` icin min govde 20.
-- §3.3 fold: U+FF01-FF5E tamami ASCII'ye (eskiden yalniz rakam ve U+FF0D); `ー ‐ ‑ –` -> `-`.
-- §3.4 rakam-dizisi ayraclari: U+00A0, U+202F, U+3000 eklendi (eskiden yalniz bosluk ve tire).
-- §4 zayif turlerin baglam listeleri (VKN, PAN, JP, KR, Aadhaar, ulusal mobil) SPEC listeleriyle birebir (ref'te genisti: `kimlik`, `identity`, `whatsapp`...).
-- §4 ulusal mobil: desen once (TR `05xx`, ES `[67]x`, JA `0[789]0`, KO `01x`, IN `[6-9]x`, US `(NXX) NXX-XXXX`), baglam sonra; eskiden 10-11 haneli her sayi + baglam; `+CC` telefon alt siniri 8 -> 7 hane.
-- §8 `terms`: `mask`/`allow`, <= 8 varyant (`term_variants`), Latin icin alnum-olmayan sinir, Han/Kana/Hangul/Devanagari sinirsiz >= 2, Latin < 3 harf ve > 512 satir hatasi.
-- §3.2/§3.9: `detect_escaped` re-entrant (derinlik cap 2, ofset haritasi bilesimi, birlesim).
+- §3.4 `.` ayracı ve zero-width (U+200B/C/D, FEFF) yok sayma: `SEPD`, `ZW`, `_dwin` (rakamlar arası ZW belirteç birleştirir); ölçüm D15(a), öz-test `§3.4 `.` ayraci + zero-width`.
+- §3.8 '≤ ~25 B içinde operatör': SPEC metni ölçülen kurala (ad belirtecinden hemen sonra operatör) çekildi; ref zaten uyumlu, fark kalmadı.
+- §3.5 belge değerleri allowlist'i: `ALLOW`/`ALLOWD`/e-posta kuralları/açık materyal (`ssh-rsa`, PUBLIC KEY, CERTIFICATE, `pk_live_`); ölçüm D15(c). SECRET_PREFIXED ve EMAIL davranışı değişti.
+- §3.4/§3.5 prefix kuralları: 43 kural (SPEC '~45'; AC-A ≤ 64 literal sınırı için 43), kural başına Shannon tabanı (2.0–3.0), base64 literal hit'i (5 secret × 3 hizalama + PEM, run ≤ 8 KB, iç validator), yürüyüş cap'leri (512 B / 256 B / 8 KB / 16 KB), validator iş bütçesi (8 × gövde, aşım = `BudgetExceeded`); ölçüm D12b.
+- §3.5 hex run ≥ 16 / base64 run ≥ 24 ve ondalık/üs/`0x` komşuluğu: `_nb_bad`, `RUNS`; ölçüm D15(b) (SPEC YANLIŞ bulgusu: bkz. aşağıda).
+- §3.6 bayt tabanlı pencere: `_win` (UTF-8, [-64, +32] bayt); ölçüm D15(f).
+- §3.9 `resolve`: kısmi kesişimde birleşim (tip = yüksek öncelikli), öncelik sırası PEM > DB-URL > prefix > JWT > atama > checksum ID > email > context'li > vault/terms, girdideki `[[TYPE_id]]` ile çakışan span reddi.
+- §3.10 vault tasarımının güncel hali: `Vault` (Yol 1: normalize `HashMap`, cap'siz, aday üreticileri digit-run/≤34 alnum belirteç/`@`/AC-A/+CC; Yol 2: yalnız atama secret'ları + türev formlar [base64 × 3 hizalama, percent], cap 256, yayılma şartı), birim/`first_unit`/LATE-DETECT, terms birim 0; ölçüm D16.
+- §3.1/§3.2 byte-preserving JSON walker + leaf sınıfları + `redact_request(body_bytes) -> bytes` (eşleşme yoksa girdi nesnesi aynen döner) + `restore_body`; ölçüm D18, D19.
+- §3.2 `inner` birleşim: `detect_escaped` varsayılanı `inner`, `union` yalnız ölçüm için; üç kat ölçümü D17.
+- §3.2 yapılandırılmış leaf key-adı kuralının daraltılmış hali: `spec_group(narrow=True)`, `detect_leaf(narrow=True)` (varsayılan); daraltmasız `narrow=False` ölçüm için; ölçüm D11-b.
+- §3.4 AC-B: anahtar adı snake_case normalizasyonu ve `_TOKEN`/`_KEY` son eki ref varsayılanı; `nonorm`/`nosuffix` ölçüm içindir; ölçüm D10b.
+- §4 SSN (US_SSN → NATID): tireli, area/group/serial kuralları, bağlam `ssn`/`social security`; ölçüm D15(d).
+- §4 IBAN: ülke tablosu 55 → 87 (SPEC ~80); ölçüm D15(e).
+- §4 DE ulusal mobil: SPEC'te yok; ref'te DE deseni hiç olmadı, D13'ten DE satırı ve metni kaldırıldı.
+- §4 KR RRN: SPEC 'tireli'; ref artık tiresiz 13 haneyi kabul etmez.
+- §3.4 rakam-dizisi uzunluğu 8–19 (ref 9–19 idi): 8 haneli aday türü yok, davranış değişmedi (aday türleri 9+).
+- §8 `terms.txt`: küçük harf varyantı yalnız çok kelimeli terimde (`term_variants(lower='spec')` varsayılan), ASCII küçük harf varyantı; ölçüm D14, D14m.
 
-KALAN farklar (neden ile; kapatilmadi):
+KAPSAM DIŞI (Rust'a ozgu ya da SPEC'in yazmadigi ayrinti; ref'te kapatilacak fark yok):
 
-- §3.4 `.` rakam ayraci ve zero-width (U+200B/C/D, FEFF) yoksayma ref'te YOK. Neden: `.` ondalik/us komsuluk kuralina (§3.5) cakisir ve oncelik belirsiz; zero-width ofset haritasini degistirir. Etkisi olculmedi.
-- §3.8 '<= ~25 byte icinde operator': ref ad belirtecinin hemen ardindan operator ister (araya kelime girmez). Neden: 25 byte penceresi duz yazida `secretary of state: ...` gibi eslesir; olculmedi. SPEC'e 'AC-B hit'ini iceren ad belirtecinden hemen sonra' yazilmasi onerilir (olculmeden).
-- §3.8 hash baglami iki cumlesi tek kural (baglam = listedeki kelimeler, kelime sinirli); `rev` alt-dizi degil kelime olarak aranir (`prev_password` reddedilmez). SPEC belirsiz; yorum.
-- §3.5 belge degerleri allowlist'i (~50 kayit) ref'te YOK: `AKIAIOSFODNN7EXAMPLE`, `12345678950` maskelenir ve ref oz-testleri bu vektorlere dayanir. Neden: rastgele veride tetiklenmez; eklemek test vektorlerini kirar.
-- §3.5 ~45 prefix kurali / Shannon tabani kural basina 2.0-3.0: ref 30 onek literal'i + JWT/PEM/DB-URL/Bearer, tek Shannon tabani 2.5; base64 literal hit'i, yuruyus cap'leri (512 B / 256 B / 8 KB / 16 KB) ve validator is butcesi (8 x) yok.
-- §3.5 sinir: hex run >= 16, base64 run >= 24 ve us/`0x` komsulugu ref'te yok (ref: 40/64 hex, UUID, `sha*-` ve ondalik komsulugu). H1 kapisini etkilemedi (D4: 135 isabet, A = B).
-- §3.6 pencere ref'te karakter (spec: byte); ASCII baglam kelimeleri kelime-sinirli (spec yalniz 'case-insensitive' der).
-- §3.4 rakam-dizisi uzunlugu 8-19 / ref 9-19 (9 yalniz ES mobil icin); IBAN/DNI/NIE/GSTIN/PAN spec'te run'in sol/sag 1-5 buyuk harfine bakilarak, ref'te belirtec tabanli (`iban_end`, 9 karakterlik DNI/NIE belirteci).
-- §3.9 overlap: `ref.resolve` kismi kesisimde dusuk oncelikliyi atar (spec: birlesim); birlesim yalniz `merge_spans` ile (`detect_leaf`, `detect_escaped`).
-- §3.10 vault-pass: `ref.redact` her vault degerini tam eslestirir; birim/`first_unit`, yayilim sarti (>= 8 byte, SECRET icin rakam + 2 sinif), cap 1024, turev formlar (base64/percent) ref'te yok. B3 olcumu `ref.vault_spans` (cap'li / hash) ile ayri yapilir.
-- §3.1-§3.2 walker ve leaf siniflari: ref tek duz metin tarar; JSON key'leri ref'te duz metindir (spec: key taranmaz). `detect_leaf` spec onerisini (B5) olcer, spec metni degil.
-- §4 IBAN ~80 ulke / ref 55 ulke uzunluk tablosu; SSN (NATID) ref'te YOK; KR RRN spec'te 'tireli', ref tiresiz 13 haneyi de baglamla kabul eder; DE ulusal mobil spec'te yok (D13 olcer: yalniz KO desenine uyan 11 haneliler).
+- §3.4 IBAN/DNI/NIE/GSTIN/PAN'ın 'aynı digit-run geçişinden, run'ın sol/sağındaki 1–5 büyük harfe bakarak' türetilmesi: KAPSAM DIŞI: Rust'a özgü aday-türetme yöntemi; ref aynı kümeyi belirteç tabanlı bulur (D2 çapraz doğrulama 16/16, D5 recall); davranış farkı ölçülmedi (iki yöntemin aynı geçiş sayısı hedefi Rust performans konusu).
+- §3.1 walker'ın veri yapıları (`frame[depth]` bitmask, 16 B leaf kaydı, sorted-slice key tablosu, `memchr2`, `u32` ofsetler) ve §3.3 sparse offset map: KAPSAM DIŞI: Rust'a özgü bellek/hız ayrıntısı; ref aynı semantiği (leaf kümesi, sınıflar, fail-closed) Python ağacıyla uygular ve D18 `json.loads` ile doğrular.
+- §3.4 AC-A / AC-B / vault automaton'u 'Teddy' ve Aho-Corasick: KAPSAM DIŞI: ref `str.find` döngüsüyle aynı eşleşme kümesini verir; cap 256 ve literal sayısı (64) davranış olarak uygulanır ve assert edilir.
+- §8 'tek kelimelik terim için yüklemede uyarı basılır' ve `Latin < 3 harf / > 512 satır = child başlamadan hata`: KAPSAM DIŞI (uyarı kısmı): CLI davranışı, Python referansında CLI yok; hata kısmı ref'te `ValueError`.
+- §3.6 ASCII bağlam kelimelerinin 'kelime sınırlı' aranması ve §3.8 hash bağlamında kelime sınırı (`rev` alt-dizi değil): KAPSAM DIŞI: SPEC bu ayrıntıyı yazmıyor ('ASCII case-insensitive', 'aynı satırda ... rev'); ref kelime sınırlı okur; Rust'un alt-dizi okuması farklı sonuç verirdi → SPEC'e yazılmalı (öneri 9).
+- §3.11 HMAC (`ring::hmac`), `Zeroizing`, `Debug` yok, `forbid(unsafe_code)`: KAPSAM DIŞI: Rust tipleri; ref `hmac` stdlib ve aynı girdi kuralıyla (TYPE ‖ 0x00 ‖ decoded bayt) id üretir.
 
 ## BULGULAR
 
@@ -1652,11 +1974,11 @@ KALAN farklar (neden ile; kapatilmadi):
 4. SECRET_ASSIGNED recall'u (D5') SPEC §3.8 tam kuraliyla: keyed %99.67 (n=4528; eski kural %100.00), holdout %99.45; tumu %73.12 (n=6172); anahtarsiz 1644 span'in 0'i maskelendi. Kacan keyed span'ler B grubu anahtarlarda (`AUTH_TOKEN`) rakamsiz ya da dusuk entropili degerlerdir (SPEC §3.8: >= 16 + rakam + Shannon >= 3.5).
 5. ref.py placeholder'i SPEC §3.11'e cekili (TYPE kodu tablosu, base32lower id): L_MAX = 21 (tablodan turetilir), korpusta en uzun placeholder 21 bayt, max_holdback 20 bayt.
 6. Redact sizintisi: 4542 etiketli deger D5'te tam tespit edilemedigi icin cikista kaldi (ayrinti D5 hucreleri); tam tespit edilmis degerlerde sizinti 0.
-7. Decode adimi SART: kacisli ham metinde recall %92.48 -> %77.97 (ensure_ascii=True) / %83.28 (False); 1318 belgede span kumesi tabandan farkli (D7). `detect_escaped` ile (D7') 0 belge-varyantinda fark kaldi.
+7. Decode adimi SART: kacisli ham metinde recall %92.48 -> %77.96 (ensure_ascii=True) / %83.27 (False); 1318 belgede span kumesi tabandan farkli (D7). `detect_escaped` ile (D7') 0 belge-varyantinda fark kaldi.
 8. H1 negatiflerinde FP/100 KB (D4): dosya=leaf 2.703, satir=leaf 2.703 (SPEC §7: A = B ve <= 3.2); D4' dort kuralda A/B: fixed30 0.000/2.703; excess 0.320/2.703; binom 0.000/2.703; always 2.703/2.703. Yaprak bolunmesinden bagimsiz tek kural `always`.
 9. Yogunluk kurali (D3, fixed30 esik taramasi): FN adim fonksiyonu; ort. FN vf=.1'de esik 0.1 %0, esik 0.2 %98, esik 0.3 %100, esik 0.5 %100; vf=.3'te esik 0.1 %0, esik 0.2 %0, esik 0.3 %0, esik 0.5 %100; 1/3 senaryosunda 0.1 %0, 0.2 %0, 0.3 %0, 0.5 %100.
 10. Yogunluk kurallari (D3'): gercek orani <= %10 sutunlarda ort. FN (dense / mixed): fixed30 %100.0 / %100.0; excess %51.9 / %53.2; binom %56.8 / %57.5; always %0.0 / %0.0; rastgele-only FP (dense / mixed): fixed30 %0.00 / %0.12; excess %0.33 / %0.44; binom %0.00 / %0.09; always %2.49 / %2.80.
-11. Davranis degisiklikleri (sayi icermez): `ref.detect` varsayilani SPEC §3.7 (yogunluk kurali yok); anahtar kurali SPEC §3.8 tam kural (`key_rule`); weak baglam listeleri ve ulusal mobil deseni SPEC §4; `terms`, `detect_leaf`, re-entrant `detect_escaped`, `vault_spans` eklendi; ayrinti 'SPEC↔REF FARKI' bolumunde.
+11. Davranis degisiklikleri (sayi icermez; ayrinti 'SPEC↔REF FARKI'): tur-10: `ref.detect` varsayilani SPEC §3.7, anahtar kurali SPEC §3.8, weak baglam listeleri ve ulusal mobil deseni SPEC §4, `terms`/`detect_leaf`/re-entrant `detect_escaped`/`vault_spans` eklendi. tur-11: **SECRET_PREFIXED ve EMAIL DAVRANISI DEGISTI** (Rust diferansiyel testi icin): (a) belge degeri allowlist'i (`AKIAIOSFODNN7EXAMPLE`, AWS dokuman secret'i, jwt.io ornegi, test kartlari, `12345678950`, SSN ornekleri maskelenmez; e-posta: `example.com/.org/.net`, `.test/.example/.invalid/.localhost`, local-part `noreply|no-reply|git`, `users.noreply.github.com` maskelenmez; `pk_live_/pk_test_`, `ssh-rsa`, PUBLIC KEY, CERTIFICATE icindeki adaylar atlanir; `sk_test_`/`rk_test_` maskelenir); (b) prefix tablosu 30 -> 43 kural (yeni: `sk-ant-admin01-`, `sk-ant-oat01-`, `sk-svcacct-`/`sk-admin-` ayri, `A3T`, `xoxr-`/`xoxs-`, `hooks.slack.com/workflows|triggers/`, `glrt-`, `whsec_`, `sq0atp-`, `SG.`, `dop_v1_`, `shpat_`, `pypi-AgEIcHlwaS5vcmc`, `discord.com/api/webhooks/`); `sk-ant-` genel onek yerine yalniz `api03-/admin01-/oat01-`; (c) kural basina Shannon tabani (hex govdeli `dop_v1_`/`shpat_` 2.0, digerleri 2.5; once tek 2.5); (d) yuruyus cap'leri: onek govdesi <= 512 B, DB-URL <= 256 B, JWT <= 8 KB, PEM END <= 16 KB; basarili eslesme cursor'i ilerletir; validator is butcesi 8 x govde (asim = `BudgetExceeded`); (e) base64 sarmali secret (5 secret x 3 hizalama + PEM) tum run olarak maskelenir; (f) kismi kesisimde BIRLESIM (eskiden dusuk oncelikli atiliyordu): span genisleyebilir; EMAIL ve SECRET_PREFIXED SPEC §3.9 onceligiyle (PEM > DB-URL > prefix > JWT > atama > checksum ID > EMAIL > baglamli > vault/terms); (g) girdide zaten bulunan `[[TYPE_id]]` ile cakisan span reddedilir; (h) vault-pass: onceki turdaki degerler ayracli/base64/percent bicimleriyle de maskelenir (EMAIL/SECRET_PREFIXED Yol 1 sozlugu).
 12. Etiket-turu uyusmazligi (span ayni, tur farkli): 35 adet (TCKN/Steuer-ID cakisimi tipik).
 
 SPEC §3.7 KARARI (olcumle uyumlu): yogunluk kurali YOK (`always`). FN: n=100, vf=.05 sutununda always dense %0 / mixed %0 (fixed30 %100 / %100; excess %52 / %52; binom %63 / %64); gercek orani <= %10 sutunlarda ortalama FN always %0.0 (fixed30 %100.0; excess %52.5; binom %57.2). Bedel: rastgele-only FP dense %2.49 / mixed %2.80; kod FP A 2.703 = B 2.703 / 100 KB; yaprak bolunmesinden bagimsiz tek kural always (fixed30 A 0.000 / B 2.703; excess A 0.320 / B 2.703; binom A 0.000 / B 2.703); tur kirilimi (dense, n=100, vf=.05): dusuk-p turlerde (TCKN, Steuer-ID) FN %0, yuksek-p turlerde (kart, DNI, NIE) FN %0.
@@ -1665,14 +1987,14 @@ SPEC §3.7 KARARI (olcumle uyumlu): yogunluk kurali YOK (`always`). FN: n=100, v
 
 Her madde: SPEC yeri, TAM degistirme cumlesi, dayandigi sayi (SONUC.md bolumu). Hepsi Python referansinda olculmustur; Rust urunu icin kanit degildir.
 
-1. **§3.10 (yayılım cap'i cümlesi, B3)** — "Yayılan değer cap'i (1024) yalnız Aho-Corasick'e giren secret ve terim literal'leri içindir; rakamlı ve harfli (alnum, ≤ 34 karakter) strong-checksum kimlik değerleri ve context'li kimlik değerleri vault'ta normalize edilmiş biçimleriyle (ayraç ve fold atılmış) bir `HashMap`'te tutulur, leaf'teki aday run'ları bu sözlükte O(1) aranır ve sayıca sınırlanmaz (serve vault cap'i 65 536 geçerli kalır)." — dayanak: D9: (a) cap 1024 N=2000/10000'de 416/600 ve 574/600 sızar, cap 4096 245/600 ve 445/600; yalnız rakam-dizisi hash'i (b) 91/600 (hepsi harfli kimlik), alnum hash (b+) her N'de 0/600; ayraçlı yazımda (a) cap'siz bile 749/749 sızar
-2. **§10-B3 son cümlesi ('Ölçülmedi.')** — "Ölçüldü (SONUC.md D9): cap 1024 ile N=2000 geçerli kimlikli dökümde 2. turda açık yazılan 600 değerin 416'ü, N=10000'de 574'ü maskesiz gider; zayıf türlerde (JP/KR/Aadhaar) vault'taysa bağlamsız yakalanır, cap'ten sonra yakalanmaz; karar: hash araması alnum kimlikleri de kapsar (§3.10)." — dayanak: D9 zayıf türler N=1500: (a) 379/600, (b) 0/600
-3. **§3.8 (son iki cümle: 'Ölçüm (...D5')...' ve 'Ad sondası: ...')** — "Ölçüm (ölçüldü, Python referansı, experiments/SONUC.md D5', D10): anahtar adı değerden önce gelen span'lerde recall %99.67 (n=4528; hold-out %99.45, n=1451; kaçanlar `AUTH_TOKEN` gibi B grubu adlarda rakamsız ya da düşük entropili değerler); tüm etiketli atanmış secret'larda %73.12 (n=6172); negatif korpusta FP 0.000 / 100 KB. Ad havuzu: 74 iyi huylu adın 15'i maskelenir (`secretary`, `secret_name`, `secret_manager_region`, `password_policy`, `password_min_length`, `password_field`, `password_reset_url`, `show_password`, `forgot_password_link`, `passwordless`, `credentials_path`, `credential_provider`, `OLDPWD`, `PWD`, `api_key_header`); 80 gizli adın 16'ı atlanır (`encryption_key`, `signingKey`, `license_key`, `passphrase`, `PASSPHRASE`, `apiToken`, `accessToken`, `authToken`, `x-api-key`, `privateKey`, `bearer_token`, `refresh_token`, `deploy_key`, `master_key`, `hmac_key`, `session_key`). Çıplak `key`/`token`/`auth` alınırsa iyi huylu 36/74 maskelenir, eski `token`/`auth`/`private` parçalarıyla 18/74." — dayanak: D5', D10 (spec/old/bare, aynı havuzlar)
-4. **§3.4 AC-B ve §3.8 (anahtar adı eşleşmesi)** — "AC-B eşleşmesinden önce anahtar adı küçük harfli snake_case'e normalize edilir (`-` ve `.` → `_`, camelCase sınırı → `_`): `privateKey`, `accessToken`, `authToken`, `x-api-key` tetikler; `passw`/`pwd`/`secret` ve büyük harfli env `_TOKEN`/`_KEY` kuralları değişmez." — dayanak: D10: atlanan gizli ad 16 → 12/80, yanlış maske 15 → 15/74; D5' keyed recall %99.67 → %99.67; negatif FP 0.000
-5. **§3.2 (JSON-in-string maddesi; 'İkinci kat çözme ölçülmedi' ve 'span'leri §3.9 ile birleşir')** — "İç JSON metnindeki her string value'nun taranması re-entrant sürer (derinlik cap 2); iç taramanın span'iyle kesişen dış (düz metin) taraması span'i atılır, kesişmeyen dış span'ler korunur, birleşim (§3.9) yalnız iç span'ler arasında kalır. İkinci kat çözme ölçüldü: iki kat gömülü JSON'da recall tek katla aynıdır." — dayanak: D11: 5000 belge x ensure_ascii True/False; `union` (SPEC bugün) 508/10000 belge-varyantında span kümesi farkı, 184'inde maskelenmiş JSON bozuk (kaçış dizisi bölünüyor), recall %92.48 → %90.33; `inner` 0 fark, 0 bozuk, recall %92.48
-6. **§3.2 / §3.6 / §3.8 (yapılandırılmış leaf; §10-B5 önerisinin hükmü)** — "Bir string value'nun kendi JSON key adı o leaf için atama anahtarı (§3.8 kuralı: `passw`/`pwd`/`secret`/`pass` değer ≥ 8; diğer anahtarlar ≥ 16 + rakam + Shannon) ve bağlam kelimesi (§3.6: key adında `_`, `-`, `.` ve camelCase sınırı boşluğa çevrilir) sayılır; key adı başka bir leaf'e taşınmaz. Gemini'de zorunlu, diğer dialect'lerde `tool_use.input` / `function.arguments` için geçerlidir." — dayanak: D11 (b): bugün kaçak %85.6 (zayıf türler ve atama %100, TCKN %0) → %0.15; bedel: §3.8'i tetikleyen iyi huylu key adlarında %70.4 (B4 ile aynı ad kümesi), baglam kelimeli adlarda (`uid`, `pan`, `cell`, `mobile`...) %2.78 (PHONE 158, Aadhaar 1), diğer iyi huylu adlarda sayı tabanı %0.24
-7. **§7 tespit gate tablosu, 'Prefix secret' satırı, Referans ve Negatif sütunları** — "Referans: kural başına %100 (13 kural, n=602–670, en düşük Wilson alt sınırı %99.37); Negatif gate'i: sahte-secret'ta 0 maske (referans 0/520 near-miss, kod korpusunda 0 isabet)." — dayanak: D12: sk-ant, sk-proj, ghp, github_pat, AKIA, xoxb, AIza, glpat, npm, hf, sk_live, JWT, PEM; kısa gövde, düşük entropi, sol sınır ihlali, alg'siz JWT, PUBLIC KEY/CERTIFICATE
-8. **§7 tespit gate tablosu, 'Ulusal mobil' satırı (Negatif gate'i) ve §4 'Ulusal mobil' Default sütunu** — "Negatif gate'i: H1 **ve** bağlam kelimesi (`tel`, `phone`, `mobile`, `cell`, `gsm`, `cep`...) taşıyan 9–11 haneli rastgele sayı satırları içeren korpusta ülke başına ≤ 0.1 FP / 100 KB; H1 tek başına yeterli değildir (bağlam kelimesi içermediği için boş geçer). Referans: bağlamlı recall %100.0 (TR/ES/JA/KO/IN/US); stres korpusunda ülke başına FP/100 KB ES 28.68, IN 58.43, JP 0.46, KR 3.60, TR 1.94 (hepsi > 0.1) → Default: v0.1'de OFF." — dayanak: D13: H1 0.000; stres 93.1/100 KB (4652/21229 bağlamlı satır); tarama artışı ≤ %5 Python'da ölçülmedi
-9. **§8 `terms.txt` (varyant cümlesi)** — "Yüklemede literal başına ≤ 8 deterministik varyant: yazıldığı gibi; BÜYÜK harf (TR ve genel kuralla: `Deniz` → `DENİZ`, `DENIZ`); ASCII katlama (`Ayse Yilmaz`; DE için `Mueller`). Büyük harfle başlayan Latin terim için küçük harf varyantı üretilmez (`Deniz` → `deniz` yok); küçük harfli yazımı da isteyen kullanıcı terimi küçük harfle ayrı satır olarak yazar." — dayanak: D14: sözlük kelimesi çakışmasında yanlış maske 2269 → 575 (2269 sözcükte; %100.0 → %25.3); bedel: küçük harf biçimlerinin recall'u 124/124 → 0/124, diğer tüm biçimler %100 kalır; ölçülmedi: gerçek metinde sözlük kelimesi olmayan adların küçük harf yazımı
-10. **§7 tespit gate tablosu, `terms.txt` satırı (Referans sütunu)** — "Referans: üretilen tüm varyantlarda %100 (621/621; 200 terim, TR/DE/ES/JA/KO/HI, apostrofla ek dahil); apostrofsuz çekim bilinçli kaçak (0/35 maskelendi); alt-dizi tuzağında 0 maske (0/18)." — dayanak: D14
-11. **§1 ('Tanımadığını gizleyemez' paragrafı), §3.3 ve §11 sayıları (ref SPEC'e hizalanınca değişti)** — "Aynı 20,000 belgede 59,885 etiketli değerin 4542'i maskelenmeden kaldı; tam tespit edilmiş değerlerde sızıntı 0. Kalanlar: anahtar adı olmayan atanmış secret 1644, §3.8 B grubu değer kuralıyla (≥ 16 + rakam + Shannon) kaçan anahtarlı atanmış secret 15, yanında tetikleyici olmayan My Number 1260, RRN 497, PAN 394, VKN 384, Aadhaar 348. Decode edilmeden taranınca recall %92.48 → %77.97 (`ensure_ascii=True`). Keyword-assignment: anahtarlıda %99.67 (n=4528), tümünde %73.12 (n=6172)." — dayanak: D5, D6-c, D7, D5' (aynı korpus corpus(5001, 20000); eski değerler: 4525, %92.50 → %77.70, %100 / %73.4)
+1. **§3.2 'Yapılandırılmış leaf'in key adı' maddesinin son cümlesi ('**daraltılmış biçim ölçülmedi** (§10-5)') ve §10-5 ilk öğesi** — "Daraltılmış biçim ölçüldü (ölçüldü, Python referansı, experiments/SONUC.md D11-b): kaçak daraltmasız %0.15 → daraltılmış %0.15 (n=4,000); SPEC §3.8'i tetikleyen iyi huylu adların altındaki leaf'lerde yanlış maske %70.4 → %23.3, bağlam kelimeli adlarda %2.78, tetiklemeyen adlarda %0.24." — dayanak: D11-b (daraltmasız / daraltılmış sütunları aynı leaf'lerde)
+2. **§3.8 'Ad havuzu' cümlesi (74/80 sayıları) ve §3.4 AC-B normalizasyon cümlesi** — "Ad havuzu (yalnız adın etkisi, üst sınır): 74 iyi huylu adın 15'i maskelenir, 80 gizli adın 12'i kaçar (snake_case normalizasyonu artık kuralın parçasıdır; normalizasyonsuz 16); genişletilmiş havuzda (168 iyi huylu / 261 gizli, env/JSON/YAML adları) yanlış maske 76/168, kaçan gizli 18/261; BÜYÜK harfli `_TOKEN`/`_KEY` soneki kaldırılırsa kaçan gizli 87/261'e, yanlış maske 57/168'e değişir; normalizasyon kaldırılırsa kaçan 25/261." — dayanak: D10, D10b
+3. **§3.5 'Sınır' maddesi (base64 run ≥ 24) — SPEC YANLIŞ** — "Digit adayı hex run ≥ 16 (zero-width yok sayılır) veya **`/` içermeyen** base64 run (alfabe `A-Za-z0-9+`) ≥ 24 içindeyse ya da ondalık/üs/`0x` komşusuysa atlanır; `/` ile ayrılmış yol parçaları base64 sayılmaz. Ölçüm: `/` dahil alfabede URL yolundaki kimlik 0/1500 maskelendi, `/` hariçte 1500/1500; secret içermeyen base64 blob'larda yanlış maske ikisinde 0 / 0; H1 FP/100 KB 2.803 / 2.803." — dayanak: D15(b)
+4. **§3.4 'Digit-run tarayıcı' (`.` ayracı) ve §3.5 ondalık-komşu kuralı** — "`.` ayraç olarak yalnız ardışık ≥ 3 haneli gruplar (en az iki `.` ayracı) arasında geçerlidir; tek `.` içeren `d.ddd` biçimi ondalık sayıdır ve aday olmaz. Ölçüm (bugünkü SPEC): toplam 7–19 haneli ondalık sayıların %1.58'i (95/6000) kimlik/kart sayıldı; düz 11 haneli rastgele sayılarda %1.43." — dayanak: D15(a) (öneri cümlesi ölçülmedi: yalnız bugünkü kuralın FP'si ölçüldü)
+5. **§3.10 'Neden (ölçüm)' maddesi son cümleleri** — "Gerçek vault-pass ile ölçüldü (ölçüldü, Python referansı, experiments/SONUC.md D16): 2. turda açık yazılan değerlerin maskesiz kalanı 0/2000 (bosluklu/tireli yazımlar dahil; D9'daki cap'li literal aramada 266 / 416 / 574 ve ayraçlı 749/749); automaton cap 256'da 400 atama değerinden yayılma şartını geçen 389'nin 133 tanesi yayılamadı, cap dışı yerleştirmelerin 72/72'i 2. turda açık gitti (cap içindekilerden 0/128)." — dayanak: D16
+6. **§3.2 'JSON-in-string' maddesi: '(derinlik cap 2, offset map bileşimi)' ve 'Ölçüm' cümlesi** — "(derinlik cap 3, offset map bileşimi). Ölçüm (ölçüldü, Python referansı, experiments/SONUC.md D11-a, D17): iki kat gömülü JSON'da `inner` ile span kümesi farkı 0, bozuk JSON 0; üç kat gömülüde derinlik cap'i 2 ile 816/3332 belge-varyantında span eksik (1221 span), bozuk JSON 50; cap 3 ile fark 0." — dayanak: D17
+7. **§3.4 AC-A maddesi ve §4 'Prefix secret' satırı ('~45 kural')** — "AC-A (case-sensitive, ≤ 64 literal): 43 secret prefix'i, `-----BEGIN`, `eyJ`, `://`, `Bearer `, `Basic `, 16 base64 literal'i (43 + 5 + 16 = 64). Referansta 43 kural tek tek ölçüldü: en düşük recall %100.00 (n=100/kural, bağımsız taşıyıcı), kısa gövdede yanlış maske 0/344; base64 sarmalı (3 hizalama) 180/180." — dayanak: D12b
+8. **§3.5 'Belge değerleri' maddesi ('~50 kayıt')** — "Belge değerleri (tam eşleşme; referansta 4 dize ve 25 rakam-tabanlı değer, ayrıca e-posta ve açık materyal kuralları) maskelenmez: <§3.5'teki mevcut liste aynen>. Ölçüm: SPEC'te adı geçen 21 değerden 0 maskelendi; listeye girmeyen 9 yakın değerden (`sk_test_`, alt alan e-postası, bozuk SSN, EXAMPLF) 9 maskelendi." — dayanak: D15(c); kayıt sayısı '~50' yerine SPEC listesinin açık sayısı yazılmalı
+9. **§3.6 ve §3.8 (bağlam kelimesi ve hash bağlamı)** — "ASCII bağlam kelimeleri ve §3.8 hash-bağlam kelimeleri **kelime sınırlıdır** (kelimenin iki yanı ASCII alnum değil); alt-dizi eşleşmesi yapılmaz (`prev_password` içindeki `rev` hash bağlamı sayılmaz)." — dayanak: ref davranışı; SPEC'teki mevcut ifade ('ASCII case-insensitive') yetmiyor — Rust ile ref'in ayrışmaması için
+10. **§8 `terms.txt` küçük harf varyantı cümlesi ve §10-5 ('çok kelimeli terimde ... ölçülmedi')** — "Çok kelimeli terim istisnası ölçüldü (ölçüldü, Python referansı, experiments/SONUC.md D14m): sözlük kelimelerinden oluşan 6 çok kelimeli terimde (`Will Mark`, `May Hope`...) bigram-stres metninde (3650 / 0 / 3650 yanlış maske: tüm varyantlar / küçük harf kapalı / SPEC kuralı) küçük harf varyantı yanlış maske üretir; doğal metinde 0 / 0 / 0; gerçek ad+soyad çiftleri sözlük bigram'ı olmadığında bedel ölçülmedi. Karar: istisna korunur ve README'ye 'sözlük kelimelerinden oluşan çok kelimeli terimde küçük harf yazımı da maskelenir' yazılır." — dayanak: D14m
+11. **§3.3 / §7 'Escape eşitliği' ve §1 sayıları (referans SPEC'e hizalanınca değişen sayılar)** — "Aynı 20,000 belgede (corpus(5001, n)) yeni referansla: strong+email hold-out %100.00, weak+context hold-out %100.00; etiketli değerlerden maskelenmeden kalan 4542; keyword-assignment keyed hold-out %99.45, tümü %73.12; kod negatiflerinde FP/100 KB A 2.703, B 2.703." — dayanak: D5, D5', D6, D4 (SPEC §1'deki sayılar bu değerlerle yeniden kontrol edilmeli)

@@ -1,0 +1,49 @@
+ALIGN KO [('▁모', 1), ('▁패', 1), ('러', 1)] | gold: [('모 패러', 'PERSON')]
+ALIGN KO [('▁', 1), ('쿠', 1), ('빌', 1), ('라이', 1), ('▁', 1), ('칸', 1)] | gold: [('몽골', 'ORG'), ('쿠빌라이 칸', 'PERSON')]
+ALIGN JA [] | gold: [('さいたまスーパーアリーナ', 'ORG')]
+ALIGN KO [] | gold: [('장평동', 'LOC')]
+ALIGN JA [('フレ', 1), ('ッ', 1), ('チャー', 1), ('・', 1), ('コ', 1), ('ックス', 1)] | gold: [('フレッチャー・コックス', 'PERSON')]
+ALIGN KO [('▁현상', 1)] | gold: [('현상', 'PERSON')]
+ALIGN EN [('▁Vic', 1), ('▁Bon', 1), ('et', 1)] | gold: [('Vic Bonet', 'PERSON')]
+ALIGN KO [('▁이', 1), ('케', 1), ('르', 1), ('▁카', 1), ('시', 1), ('야', 1), ('스', 1)] | gold: [('이케르 카시야스', 'PERSON')]
+ALIGN KO [] | gold: [('1963년 팬아메리칸 게임', 'ORG')]
+ALIGN KO [] | gold: [('바르샤바에서', 'LOC'), ('비아위스토크에서', 'LOC')]
+ALIGN JA [('〒', 2), ('50', 2), ('2', 2), ('-47', 2), ('64', 2), ('▁', 2), ('岡', 2), ('山', 2), ('県', 2), ('岡', 2), ('山市', 2), ('北', 2), ('区', 2), ('表', 2), ('町', 2), ('1', 2), ('丁目', 2), ('30', 2), ('-14', 2)] | gold: [('〒502-4764 岡山県岡山市北区表町1丁目30-14', 'ADDRESS')]
+ALIGN DE [('▁En', 1), ('go', 1), ('ul', 1), ('vent', 1)] | gold: [('Engoulvent', 'PERSON')]
+ALIGN JA [] | gold: [('サウスゲイト', 'LOC')]
+ALIGN TR [('▁Lo', 1), ('rik', 1), ('▁Ar', 1), ('ron', 1)] | gold: [('Lorik Arron', 'PERSON')]
+ALIGN DE [('▁Beethoven', 2), ('straße', 2), ('▁163', 2), (',', 2), ('▁10', 2), ('115', 2), ('▁Berlin', 2)] | gold: [('Beethovenstraße 163, 10115 Berlin', 'ADDRESS')]
+ALIGN JA [('▁', 1), ('原', 1), ('川', 1)] | gold: [('原川', 'PERSON')]
+ALIGN KO [('▁대구', 2), ('광역시', 2), ('▁수', 2), ('성', 2), ('구', 2), ('▁동', 2), ('대구', 2), ('로', 2), ('▁', 2), ('349', 2), (',', 2), ('▁102', 2), ('동', 2), ('▁', 2), ('647', 2), ('호', 2)] | gold: [('대구광역시 수성구 동대구로 349, 102동 647호', 'ADDRESS')]
+ALIGN EN [] | gold: [('Zlaté Hory', 'LOC')]
+ALIGN JA [] | gold: [('手塚プロダクション', 'ORG')]
+ALIGN HI [('▁मार्क', 1), ('▁', 1), ('वु', 1), ('ड', 1), ('फो', 1), ('र्ड', 1), ('▁टॉ', 1), ('ड', 1), ('▁', 1), ('वु', 1), ('ड', 1), ('ब्र', 1), ('िज', 1), ('▁', 1), ('रिक', 1), ('▁ली', 1), ('च', 1), ('▁जो', 1), ('नाथ', 1), ('न', 1), ('▁स्टार', 1), ('्क', 1)] | gold: [('मार्क वुडफोर्ड', 'PERSON'), ('टॉड वुडब्रिज', 'PERSON'), ('रिक लीच', 'PERSON'), ('जोनाथन स्टार्क', 'PERSON')]
+ALIGN KO [] | gold: [('라그랑주의 네 제곱수 정리', 'ORG')]
+ALIGN KO [('▁하', 1), ('세', 1), ('가', 1), ('와', 1), ('▁요', 1), ('시', 1), ('미', 1), ('치', 1)] | gold: [('하세가와 요시미치', 'PERSON')]
+ALIGN HI [] | gold: [('24 ( टीवी शृंखला )', 'ORG')]
+ALIGN TR [('▁Pet', 1), ('ko', 1), ('▁Dil', 1), ('lane', 1)] | gold: [('Petko Dillane', 'PERSON')]
+ALIGN TR [] | gold: [("Alfred Hitchcock'un cameo rolleri listesi", 'ORG')]
+ALIGN JA [] | gold: [('ヴェネツィア共和国', 'LOC')]
+ALIGN EN [('▁5', 2), ('105', 2), ('▁Hill', 2), ('cre', 2), ('st', 2), ('▁Way', 2), (',', 2), ('▁Ap', 2), ('t', 2), ('▁5', 2), ('B', 2), (',', 2), ('▁O', 2), ('maha', 2), (',', 2), ('▁NE', 2), ('▁68', 2), ('102', 2)] | gold: [('5105 Hillcrest Way, Apt 5B, Omaha, NE 68102', 'ADDRESS')]
+ALIGN ES [('▁Du', 1), ('ccio', 1), ('▁Zidane', 1)] | gold: [('Duccio Zidane', 'PERSON')]
+ALIGN DE [('▁Fay', 1), ('e', 1), ('▁Court', 1), ('er', 1)] | gold: [('Faye Courter', 'PERSON')]
+ALIGN JA [('▁', 1), ('レッド', 1), ('・', 1), ('レ', 1), ('ヴィ', 1), ('ン', 1)] | gold: [('レッド・', 'PERSON'), ('レヴィン', 'PERSON')]
+ALIGN KO [('▁서', 1), ('창', 1), ('호', 1)] | gold: [('서창호', 'PERSON')]
+ALIGN HI [] | gold: [('तंजावुर', 'LOC')]
+ALIGN JA [] | gold: [('アメリカ合衆国', 'LOC'), ('ニューヨーク', 'LOC')]
+train: 26000 sequences, 813 steps, batch 32, max_len 96, lr 6.150061500615006e-07, trainable params 10.7M, layers 12, loadavg 10.02
+step 5/813 loss 0.0126 tokens 2916 elapsed 22s loadavg 10.95
+step 10/813 loss 0.0080 tokens 8520 elapsed 44s loadavg 10.97
+step 20/813 loss 0.0333 tokens 14152 elapsed 69s loadavg 12.84
+step 50/813 loss 0.0654 tokens 35347 elapsed 177s loadavg 11.92
+step 100/813 loss 0.1253 tokens 70158 elapsed 406s loadavg 15.63
+step 150/813 loss 0.1195 tokens 106549 elapsed 510s loadavg 13.03
+step 200/813 loss 0.1178 tokens 140939 elapsed 770s loadavg 14.29
+step 250/813 loss 0.1052 tokens 175408 elapsed 888s loadavg 12.89
+step 300/813 loss 0.1036 tokens 210688 elapsed 986s loadavg 10.91
+step 350/813 loss 0.1059 tokens 246000 elapsed 1203s loadavg 18.20
+step 400/813 loss 0.1113 tokens 280945 elapsed 1981s loadavg 32.49
+step 450/813 loss 0.1184 tokens 314984 elapsed 2826s loadavg 35.77
+step 500/813 loss 0.1163 tokens 349577 elapsed 3561s loadavg 23.24
+TIME CAP reached at step 515/813
+saved /root/.cache/kakure-v2/models/ft2/pt train time 3922s

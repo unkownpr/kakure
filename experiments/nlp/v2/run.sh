@@ -21,17 +21,22 @@ if [ "${FULL:-0}" = 1 ]; then
   has $V/models/ft/pt/config.json || DENV="-e N_TRAIN=32000 -e TIME_CAP_S=6600 -e FREEZE_BELOW=6 -e LR=4e-5 -e OMP_WAIT_POLICY=passive" $D train-ft 4 $PY train4.py train ft
   has $V/models/ft/model_int8.onnx || $D export-ft 2 $PY train4.py export ft
   has $V/models/ft-pruned/model_int8.onnx || $D export-ftp 2 $PY train4.py export ft prune
-  for m in privaite scnsoft davlan-distil wikineural ft ft-pruned; do
+  for m in privaite scnsoft davlan-distil ft-pruned; do
     has $V/probs/$m.rtest.pkl || $D infer-$m 4 $PY k2.py infer $m dev rdev test test2 rtest
   done
+  for m in wikineural ft; do   # dev-only references (wikineural: non-commercial licence; ft: unpruned twin for the pruning before/after)
+    has $V/probs/$m.rdev.pkl || $D infer-$m 4 $PY k2.py infer $m dev rdev
+  done
+  [ -f configs/wikineural.R2m.json ] || $D tune-wikineural 2 $PY k2.py tune wikineural R2m > logs/tune-wikineural-R2m.log 2>&1
 fi
 # route table: <model> <route> ; tuning touches dev + rdev only, and is skipped when the frozen config already exists
 while read -r m r; do
   [ -f configs/$m.$r.json ] || $D tune-$m-$r 2 $PY k2.py tune $m $r > logs/tune-$m-$r.log 2>&1
 done < routes.txt
+$D score-dev 2 sh -c "$PY k2.py score wikineural R2m dev rdev >/dev/null; $PY k2.py score ft R1 dev rdev >/dev/null; $PY k2.py score ft2-pruned R1 dev rdev >/dev/null"
 $D score 2 sh -c "while read -r m r; do $PY k2.py score \$m \$r dev rdev >/dev/null; $PY k2.py score \$m \$r test rtest >/dev/null; done < routes.txt; [ -f routes_test2.txt ] && while read -r m r; do $PY k2.py score \$m \$r test2 rtest >/dev/null; done < routes_test2.txt"
 if [ "${LAT:-0}" = 1 ]; then
-  while read -r m r; do [ "$r" = R1 ] && [ "$m" = privaite ] && continue; $D lat-$m 2 $PY k2.py lat $m $r; done < routes.txt
+  for mr in ft-pruned:R1 privaite:R2 ft:R1 davlan-distil:R2m scnsoft:R2m wikineural:R2m; do DENV="-e N_SHORT=${N_SHORT:-100} -e N_LONG=${N_LONG:-30} -e REPS=5 -e K2_BATCH1=1" $D lat-${mr%%:*} 2 $PY k2.py lat ${mr%%:*} ${mr##*:}; done
 fi
 $D report 1 $PY k2.py report | tee results/report.md
 docker run --rm --name kakure-nlp-du -v nlp-hf-cache:/c python:3.12-slim du -sm /c | awk '{print "named volume nlp-hf-cache MB:", $1}'

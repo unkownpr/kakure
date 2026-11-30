@@ -1,0 +1,6 @@
+dev PERSON recall with / without code filter: {'TR': '299/300 vs 299/300', 'EN': '300/300 vs 300/300', 'DE': '296/300 vs 296/300', 'ES': '299/300 vs 299/300', 'JA': '293/300 vs 293/300', 'KO': '291/300 vs 291/300', 'HI': '293/300 vs 293/300'} | code-line spans with / without: 0 0
+dev gold names sitting on a line the heuristic calls code, by carrier: {}
+test PERSON recall with / without code filter: {'TR': '407/420 vs 407/420', 'EN': '415/420 vs 415/420', 'DE': '417/420 vs 417/420', 'ES': '416/420 vs 416/420', 'JA': '415/420 vs 415/420', 'KO': '402/420 vs 402/420', 'HI': '406/420 vs 406/420'} | code-line spans with / without: 0 0
+test gold names sitting on a line the heuristic calls code, by carrier: {}
+test2 PERSON recall with / without code filter: {'TR': '385/420 vs 408/420', 'EN': '401/420 vs 419/420', 'DE': '391/420 vs 416/420', 'ES': '389/420 vs 411/420', 'JA': '369/420 vs 399/420', 'KO': '389/420 vs 406/420', 'HI': '379/420 vs 404/420'} | code-line spans with / without: 0 0
+test2 gold names sitting on a line the heuristic calls code, by carrier: {'trace': 174}

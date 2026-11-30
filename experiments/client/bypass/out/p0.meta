@@ -1,0 +1,4 @@
+exit_code=0
+flags=--dangerously-skip-permissions
+marker=MARKER_P0 EXISTS
+cwd_files=MARKER_P0 

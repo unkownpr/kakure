@@ -43,6 +43,19 @@ def make_data():
         for r in recs: fh.write(json.dumps(r, ensure_ascii=False) + "\n")
     print("train records:", len(recs), "synthetic", len(synth), "wikiann", len(wiki), "| train tech terms", len(set(tech)), "| eval tech terms excluded", len(eval_tech), "| eval names excluded", len(eval_names))
 
+def make_data2():
+    """Second pass (decided on DEV results only: real-text JA/KO were weakest): unseen synthetic records + more WikiANN-train JA/KO."""
+    R = random.Random("kakure-v2-traindata2"); first = [json.loads(l) for l in open(f"{DATA}/train/train.jsonl", encoding="utf-8")]
+    seen = {r["text"] for r in first[:32000]}; rest = first[32000:]
+    synth = [r for r in rest if r["kind"] != "real"][:9000]
+    real = [json.loads(l) for l in open(f"{DATA}/real/train.jsonl", encoding="utf-8")]; R.shuffle(real); wiki = []
+    for loc, n in (("JA", 6000), ("KO", 6000), ("TR", 1000), ("EN", 1000), ("DE", 1000), ("ES", 1000), ("HI", 1000)):
+        wiki += [r for r in real if r["loc"] == loc and r["text"] not in seen][:n]
+    recs = synth + wiki; R.shuffle(recs)
+    with open(f"{DATA}/train/train2.jsonl", "w", encoding="utf-8") as fh:
+        for r in recs: fh.write(json.dumps(r, ensure_ascii=False) + "\n")
+    print("train2 records:", len(recs), "synthetic", len(synth), "wikiann", len(wiki))
+
 def groups_of(id2label):  # collapsed groups: 0 = everything else, 1 = PERSON (B+I), 2 = ADDRESS (B+I)
     return [1 if l.endswith("-PERSON") else 2 if l.endswith("-ADDRESS") else 0 for l in (id2label[i] for i in range(len(id2label)))]
 
@@ -62,7 +75,7 @@ def train(key):
     drop = [int(x) for x in os.environ.get("KEEP_LAYERS", "").split()]
     if drop: model.base_model.encoder.layer = torch.nn.ModuleList([model.base_model.encoder.layer[i] for i in drop]); model.config.num_hidden_layers = len(drop)
     grp = torch.tensor(groups_of(model.config.id2label)); G3 = torch.nn.functional.one_hot(grp, 3).float()  # [labels, 3]
-    recs = [json.loads(l) for l in open(f"{DATA}/train/train.jsonl", encoding="utf-8")]
+    recs = [json.loads(l) for l in open(f"{DATA}/train/" + os.environ.get("TRAIN_FILE", "train.jsonl"), encoding="utf-8")]
     skip = int(os.environ.get("N_SKIP", 0)); recs = recs[skip:skip + int(os.environ.get("N_TRAIN", len(recs)))]
     feats = []
     for r, enc in zip(recs, tok.encode_batch([r["text"] for r in recs])):
@@ -151,4 +164,4 @@ def export_hub(repo, key, rev=None):
     print("exported", repo, {f: round(os.path.getsize(f"{out}/{f}") / 1e6, 1) for f in sorted(os.listdir(out))})
 
 if __name__ == "__main__":
-    {"data": make_data, "train": train, "export": export, "export_hub": export_hub}[sys.argv[1]](*sys.argv[2:])
+    {"data": make_data, "data2": make_data2, "train": train, "export": export, "export_hub": export_hub}[sys.argv[1]](*sys.argv[2:])

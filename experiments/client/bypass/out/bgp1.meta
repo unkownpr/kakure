@@ -1,0 +1,10 @@
+exit_code=0
+flags=--bg --dangerously-skip-permissions
+marker=MARKER_BGP1 ABSENT
+cwd_files=
+bg_id=74d71159
+bg_state=working | DONE |needs= None
+worker_pid=none worker_env=(no ANTHROPIC_BASE_URL / no process)
+daemon_env=ANTHROPIC_BASE_URL=http://127.0.0.1:8765/bgp1
+daemon_log=
+bglog= done ~ ⎿   Error: No such tool available: Bash__REDACTION_BLOCKED~ ● DONE ~ ✻ Cooked for 1s · done 2:27 PM~

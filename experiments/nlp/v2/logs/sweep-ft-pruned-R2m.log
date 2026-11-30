@@ -1,0 +1,56 @@
+latin 0.2 TR synth P0.929 R1.000 | real P0.777 R0.915 EN synth P0.958 R1.000 | real P0.751 R0.850 DE synth P0.949 R0.993 | real P0.844 R0.939 ES synth P0.958 R0.997 | real P0.787 R0.864
+latin 0.3 TR synth P0.955 R1.000 | real P0.824 R0.903 EN synth P0.980 R1.000 | real P0.798 R0.843 DE synth P0.958 R0.990 | real P0.886 R0.931 ES synth P0.984 R0.997 | real P0.849 R0.853
+latin 0.4 TR synth P0.968 R1.000 | real P0.855 R0.879 EN synth P0.990 R1.000 | real P0.830 R0.830 DE synth P0.967 R0.990 | real P0.909 R0.925 ES synth P0.984 R0.997 | real P0.871 R0.848
+latin 0.5 TR synth P0.974 R1.000 | real P0.878 R0.865 EN synth P0.993 R1.000 | real P0.852 R0.820 DE synth P0.974 R0.990 | real P0.921 R0.917 ES synth P0.987 R0.997 | real P0.894 R0.848
+latin 0.6 TR synth P0.984 R0.997 | real P0.891 R0.857 EN synth P0.997 R1.000 | real P0.866 R0.811 DE synth P0.977 R0.990 | real P0.926 R0.911 ES synth P0.987 R0.997 | real P0.912 R0.846
+latin 0.7 TR synth P0.993 R0.997 | real P0.920 R0.826 EN synth P1.000 R1.000 | real P0.878 R0.805 DE synth P0.987 R0.987 | real P0.938 R0.901 ES synth P0.990 R0.997 | real P0.920 R0.836
+latin 0.75 TR synth P0.993 R0.997 | real P0.929 R0.809 EN synth P1.000 R1.000 | real P0.882 R0.802 DE synth P0.993 R0.987 | real P0.943 R0.899 ES synth P0.993 R0.997 | real P0.924 R0.832
+latin 0.8 TR synth P0.997 R0.993 | real P0.944 R0.790 EN synth P1.000 R1.000 | real P0.888 R0.793 DE synth P0.993 R0.987 | real P0.945 R0.889 ES synth P0.997 R0.997 | real P0.934 R0.823
+latin 0.85 TR synth P0.997 R0.990 | real P0.951 R0.773 EN synth P1.000 R1.000 | real P0.902 R0.770 DE synth P0.997 R0.987 | real P0.946 R0.868 ES synth P1.000 R0.997 | real P0.948 R0.806
+latin 0.9 TR synth P1.000 R0.983 | real P0.965 R0.751 EN synth P1.000 R1.000 | real P0.910 R0.730 DE synth P1.000 R0.983 | real P0.949 R0.842 ES synth P1.000 R0.997 | real P0.949 R0.788
+latin 0.93 TR synth P1.000 R0.977 | real P0.966 R0.698 EN synth P1.000 R0.997 | real P0.919 R0.709 DE synth P1.000 R0.960 | real P0.955 R0.824 ES synth P1.000 R0.993 | real P0.962 R0.770
+latin 0.95 TR synth P1.000 R0.967 | real P0.971 R0.652 EN synth P1.000 R0.997 | real P0.931 R0.693 DE synth P1.000 R0.950 | real P0.958 R0.794 ES synth P1.000 R0.977 | real P0.970 R0.751
+latin 0.97 TR synth P1.000 R0.923 | real P0.980 R0.609 EN synth P1.000 R0.973 | real P0.938 R0.627 DE synth P1.000 R0.933 | real P0.960 R0.739 ES synth P1.000 R0.963 | real P0.981 R0.712
+latin 0.99 TR synth P1.000 R0.837 | real P0.994 R0.432 EN synth P1.000 R0.890 | real P0.950 R0.441 DE synth P1.000 R0.860 | real P0.968 R0.567 ES synth P1.000 R0.887 | real P0.985 R0.611
+cjk 0.2 JA synth P0.934 R0.993 | real P0.605 R0.886
+cjk 0.3 JA synth P0.952 R0.993 | real P0.649 R0.874
+cjk 0.4 JA synth P0.964 R0.990 | real P0.679 R0.841
+cjk 0.5 JA synth P0.967 R0.980 | real P0.709 R0.805
+cjk 0.6 JA synth P0.970 R0.977 | real P0.731 R0.785
+cjk 0.7 JA synth P0.980 R0.970 | real P0.753 R0.749
+cjk 0.75 JA synth P0.980 R0.960 | real P0.764 R0.726
+cjk 0.8 JA synth P0.979 R0.950 | real P0.784 R0.702
+cjk 0.85 JA synth P0.983 R0.937 | real P0.789 R0.632
+cjk 0.9 JA synth P0.986 R0.923 | real P0.785 R0.527
+cjk 0.93 JA synth P0.989 R0.907 | real P0.785 R0.448
+cjk 0.95 JA synth P0.996 R0.893 | real P0.775 R0.370
+cjk 0.97 JA synth P0.996 R0.843 | real P0.761 R0.269
+cjk 0.99 JA synth P1.000 R0.707 | real P0.708 R0.103
+hangul 0.2 KO synth P0.946 R0.987 | real P0.649 R0.779
+hangul 0.3 KO synth P0.970 R0.987 | real P0.698 R0.761
+hangul 0.4 KO synth P0.974 R0.980 | real P0.742 R0.732
+hangul 0.5 KO synth P0.980 R0.970 | real P0.779 R0.716
+hangul 0.6 KO synth P0.983 R0.953 | real P0.796 R0.678
+hangul 0.7 KO synth P0.996 R0.947 | real P0.848 R0.626
+hangul 0.75 KO synth P0.996 R0.933 | real P0.853 R0.581
+hangul 0.8 KO synth P1.000 R0.923 | real P0.857 R0.559
+hangul 0.85 KO synth P1.000 R0.900 | real P0.876 R0.507
+hangul 0.9 KO synth P1.000 R0.860 | real P0.892 R0.437
+hangul 0.93 KO synth P1.000 R0.823 | real P0.903 R0.383
+hangul 0.95 KO synth P1.000 R0.793 | real P0.901 R0.333
+hangul 0.97 KO synth P1.000 R0.760 | real P0.915 R0.270
+hangul 0.99 KO synth P1.000 R0.670 | real P0.885 R0.124
+deva 0.2 HI synth P0.942 R0.977 | real P0.784 R0.922
+deva 0.3 HI synth P0.967 R0.977 | real P0.809 R0.919
+deva 0.4 HI synth P0.987 R0.977 | real P0.831 R0.914
+deva 0.5 HI synth P0.987 R0.977 | real P0.850 R0.909
+deva 0.6 HI synth P0.993 R0.977 | real P0.859 R0.902
+deva 0.7 HI synth P1.000 R0.973 | real P0.872 R0.882
+deva 0.75 HI synth P1.000 R0.970 | real P0.887 R0.861
+deva 0.8 HI synth P1.000 R0.970 | real P0.897 R0.844
+deva 0.85 HI synth P1.000 R0.970 | real P0.906 R0.836
+deva 0.9 HI synth P1.000 R0.967 | real P0.919 R0.801
+deva 0.93 HI synth P1.000 R0.957 | real P0.922 R0.781
+deva 0.95 HI synth P1.000 R0.947 | real P0.925 R0.751
+deva 0.97 HI synth P1.000 R0.927 | real P0.929 R0.700
+deva 0.99 HI synth P1.000 R0.883 | real P0.944 R0.476

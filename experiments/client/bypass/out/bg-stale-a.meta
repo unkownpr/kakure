@@ -1,0 +1,9 @@
+exit_code=0
+flags=--bg 
+cwd_files=
+bg_id=a8fb1e19
+bg_state=working | DONE |needs= None
+worker_pid=none worker_env=(no ANTHROPIC_BASE_URL / no process)
+daemon_env=ANTHROPIC_BASE_URL=http://127.0.0.1:8765/bg-stale-a
+daemon_log=
+bglog= done ~ ● DONE~ ✻ Baked for 1s · done 2:29 PM~

@@ -1,0 +1,43 @@
+1540	/c/kakure-v2/models
+225	/c/kakure-v2/probs
+20	/c/kakure-v2/real
+17	/c/kakure-v2/train
+1501	/c/venv2
+2425	/c/huggingface
+354	/c/pip
+6079	/c
+/c/kakure-v2/models/davlan-distil:
+config.json
+model_int8.onnx
+tokenizer.json
+
+/c/kakure-v2/models/ft:
+config.json
+model_int8.onnx
+pt
+tokenizer.json
+train_meta.json
+
+/c/kakure-v2/models/ft-pruned:
+config.json
+model_int8.onnx
+prune_meta.json
+tokenizer.json
+
+/c/kakure-v2/models/ft2:
+config.json
+model_int8.onnx
+pt
+tokenizer.json
+train_meta.json
+
+/c/kakure-v2/models/ft2-pruned:
+config.json
+model_int8.onnx
+prune_meta.json
+tokenizer.json
+
+/c/kakure-v2/models/wikineural:
+config.json
+model_int8.onnx
+tokenizer.json

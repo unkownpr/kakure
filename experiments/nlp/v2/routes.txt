@@ -1,2 +1,6 @@
 privaite R1
 privaite R2
+scnsoft R2m
+davlan-distil R2m
+ft-pruned R1
+ft-pruned R2m
