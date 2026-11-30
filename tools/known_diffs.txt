@@ -7,3 +7,9 @@
 #    maskeler (ref.detect = [(15, 40)]); noktasiz host'ta yalniz parola (15, 36). Rust: iki durumda da yalniz parola (tests/detect.rs db_url_bearer_and_priority).
 # Rust'in ref'ten bilerek ayrildigi diger yerler (VARSAYIM): PEM `-----END`'ten sonraki `-----` aramasi 16 KB cap'iyle sinirli (ref sinirsiz: O(n^2) onlemi);
 # validator is butcesi (8 x govde + 4 KB taban); ref'in base64-literal (B64) taramasi M2.
+# Bilerek ayrilan uc nokta daha (ref.py duzeltilecek; ref'e dokunulmaz):
+#  - Email userinfo muafiyeti dar: yalniz `:`'li RFC 3986 userinfo ya da `:`'siz yalin kullanici adi (`A-Za-z0-9-._~%`) `@`'i muaf; ASCII disi/`|`/`:`'siz virgul
+#    iceren yetki alani sonrasi `@` email sayilir (ref'te userinfo kurali yok; ikisi de maskeler yonunde guvenli).
+#  - PUBLIC KEY/CERTIFICATE muafiyeti yalniz 16 KB icinde END'li, gövdesi base64/bosluk/`-`/`\` olan blokta; END'siz BEGIN'de yalniz BEGIN literal'i muaf
+#    (ref END yoksa leaf sonuna kadar muaf tutar: ayni leaf'teki secret sizar). Bolge `-----END <AD>-----`'te biter (ref END+1 bayt).
+#  - pk_live_/pk_test_ muaf run'i yalniz alnum (ref `/` `_` `+` `=` da yutar: `pk_test_x/sk_live_...` komsu secret'i muaf tutardi).

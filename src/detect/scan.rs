@@ -127,6 +127,7 @@ pub fn scan_leaf(det: &Detector, raw: &[u8], has_bs: bool, sc: &mut Scratch, bud
         }
     }
     if sc.dec.capacity() > RETAIN {
+        zeroize::Zeroize::zeroize(&mut sc.dec); // duz metin birakilmaz
         sc.dec = Vec::new();
     }
     if sc.map.capacity() > RETAIN / 8 {

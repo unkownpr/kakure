@@ -345,3 +345,42 @@ fn documented_values_are_allowlisted_by_exact_match() {
     assert_eq!(spans("ssh-rsa AAAA ali@corp.io"), vec![(13, 24, Type::Email)]);
     assert_eq!(spans(&format!("-----BEGIN PUBLIC KEY-----\nMFww\n-----END PUBLIC KEY-----\n{gh}")).len(), 1);
 }
+
+#[test]
+fn url_userinfo_exemption_is_narrow() {
+    // `@` yalniz gercek userinfo ayraci ise email degil; aksi halde email maskelenir
+    let e = |t: &str, m: &str| {
+        let s = t.find(m).unwrap();
+        assert!(spans(t).contains(&(s, s + m.len(), Type::Email)), "{t}: {:?}", spans(t));
+    };
+    e("仓库https://git.corp.cn，联系zhang.san@corp.cn", "zhang.san@corp.cn");
+    e("|http://x|bob@corp.com|", "bob@corp.com");
+    e("see http://a.io,bob@corp.io", "bob@corp.io");
+    // ozel karakterli parola: yalniz parola
+    let t = "postgres://app:p,w!d$x@db.example.io/x";
+    assert_eq!(spans(t), vec![(15, 22, Type::Secret)]);
+}
+
+#[test]
+fn open_material_regions_are_tight() {
+    let key = "sk-ant-api03-aB3dE5gH7jK9mN1pQ3sT5vW7yZ9bD1fH3jL5xR8";
+    // END'siz BEGIN baslik: yalniz literal muaf, devami maskelenir
+    let t = format!("if pem.startswith(\"-----BEGIN PUBLIC KEY-----\")\nAPI_KEY=\"{key}\" bob@corp.io");
+    let sp = spans(&t);
+    assert!(sp.iter().any(|s| s.2 == Type::Secret) && sp.iter().any(|s| s.2 == Type::Email), "{sp:?}");
+    // gercek blok hala muaf
+    assert_eq!(spans("-----BEGIN CERTIFICATE-----\nMIIBkTCB+wIJAL\nabc=\n-----END CERTIFICATE-----"), vec![]);
+    // bitisik: sertifika maskelenmez, private key maskelenir
+    let pk = "-----BEGIN PRIVATE KEY-----\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASC\n-----END PRIVATE KEY-----";
+    let joined = format!("-----BEGIN CERTIFICATE-----\nMIIBkTCB\n-----END CERTIFICATE-----{pk}");
+    let sp = spans(&joined);
+    let s = joined.find("-----BEGIN PRIVATE").unwrap();
+    assert_eq!(sp, vec![(s, joined.len(), Type::Secret)]);
+    // literal muafiyetleri komsu secret'i yutmaz
+    let sk = "sk_live_aB3dE5gH7jK9mN1pQ3sT5vW7";
+    let t = format!("pk_test_abc/{sk}");
+    assert!(spans(&t).iter().any(|s| s.2 == Type::Secret && s.1 == t.len()), "{:?}", spans(&t));
+    let gh = "ghp_aB3dE5gH7jK9mN1pQ3sT5vW7yZ9bD1fH3jL5";
+    let t = format!("ssh-rsa AAAAB3Nza {gh}");
+    assert_eq!(spans(&t).len(), 1, "{:?}", spans(&t));
+}

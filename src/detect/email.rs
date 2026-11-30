@@ -34,11 +34,22 @@ fn documented(local: &[u8], dom: &[u8]) -> bool {
     ["test", "example", "invalid", "localhost"].iter().any(|t| eq(tld, t))
 }
 
+/// Yetki alani basindan son `@`'e kadar olan kisim gercek userinfo mu? (a) `:` var + hepsi RFC 3986 userinfo (parolayi `url()` uretir);
+/// (b) `:` yok, bos degil, hepsi `A-Za-z0-9-._~%`. Aksi halde (ASCII disi, `|`, `:`'siz virgul...) `@` email adayidir (guvenli yon: maskele).
+fn userinfo(u: &[u8]) -> bool {
+    let base = |c: u8| c.is_ascii_alphanumeric() || matches!(c, b'-' | b'.' | b'_' | b'~' | b'%');
+    if u.contains(&b':') {
+        u.iter().all(|&c| base(c) || matches!(c, b'!' | b'$' | b'&' | b'\'' | b'(' | b')' | b'*' | b'+' | b',' | b';' | b'=' | b':'))
+    } else {
+        !u.is_empty() && u.iter().all(|&c| base(c))
+    }
+}
+
 pub fn scan(t: &[u8], out: &mut Vec<Span>, bud: &mut Budget) -> Result<(), Error> {
     let n = t.len();
     // SPEC §3.9 URL userinfo kurali: `scheme://` yetki alaninda userinfo'yu host'tan ayiran (SON) `@` email adayi uretmez.
     // `://` olusumlari ve '@'lar soldan saga tek gecis (lineer): (ucur = `://` arama cursor'i, aend = guncel yetki alani sonu, at = onun son '@'i).
-    let (mut ucur, mut aend, mut at) = (0usize, 0usize, usize::MAX);
+    let (mut ucur, mut aend, mut at, mut au) = (0usize, 0usize, usize::MAX, 0usize);
     for p in memchr_iter(b'@', t) {
         while aend <= p && ucur < n {
             match memmem::find(&t[ucur..], b"://") {
@@ -51,11 +62,12 @@ pub fn scan(t: &[u8], out: &mut Vec<Span>, bud: &mut Budget) -> Result<(), Error
                     aend = super::secrets::authority_end(t, a0);
                     bud.spend(aend - a0 + 1)?;
                     at = t[a0..aend].iter().rposition(|&c| c == b'@').map_or(usize::MAX, |r| a0 + r);
+                    au = a0;
                     ucur = a0;
                 }
             }
         }
-        if p == at {
+        if p == at && userinfo(&t[au..at]) {
             continue;
         }
         let mut a = p;

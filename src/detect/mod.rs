@@ -74,7 +74,7 @@ impl Detector {
 /// bloklari. Bunlarla kesisen aday atilir (maskelenmez). Literal yoksa tahsis yok (sicak yol).
 fn drop_open_material(t: &[u8], sp: &mut Vec<Span>) {
     const RUN: [&[u8]; 4] = [b"ssh-rsa ", b"ssh-ed25519 ", b"pk_live_", b"pk_test_"];
-    const BLK: [(&[u8], &[u8], usize); 2] = [(b"-----BEGIN PUBLIC KEY-----", b"-----END PUBLIC KEY-----", 10 + 10 + 5), (b"-----BEGIN CERTIFICATE-----", b"-----END CERTIFICATE-----", 10 + 11 + 5)];
+    const BLK: [(&[u8], &[u8]); 2] = [(b"-----BEGIN PUBLIC KEY-----", b"-----END PUBLIC KEY-----"), (b"-----BEGIN CERTIFICATE-----", b"-----END CERTIFICATE-----")];
     if sp.is_empty() || !(RUN.iter().any(|l| memchr::memmem::find(t, l).is_some()) || BLK.iter().any(|b| memchr::memmem::find(t, b.0).is_some())) {
         return;
     }
@@ -84,18 +84,24 @@ fn drop_open_material(t: &[u8], sp: &mut Vec<Span>) {
         let mut i = memchr::memmem::find(t, lit);
         while let Some(a) = i {
             let mut j = a + lit.len();
-            while j < n && (t[j].is_ascii_alphanumeric() || matches!(t[j], b'+' | b'/' | b'=' | b'_')) {
+            let pk = lit.starts_with(b"pk_"); // pk_ anahtari alnum: `/`,`_` komsu secret'a gecit olmasin
+            while j < n && (t[j].is_ascii_alphanumeric() || (!pk && matches!(t[j], b'+' | b'/' | b'=' | b'_'))) {
                 j += 1;
             }
             om.push((a, j));
             i = memchr::memmem::find(&t[j..], lit).map(|x| x + j);
         }
     }
-    for (begin, end, extra) in BLK {
+    for (begin, end) in BLK {
         let mut from = 0;
         while let Some(x) = memchr::memmem::find(&t[from..], begin) {
             let a = from + x;
-            let j = memchr::memmem::find(&t[a..], end).map_or(n, |y| (a + y + extra).min(n)); // ref: END + 1 bayt (`j + 10 + len(k) + 5`)
+            let hdr = a + begin.len();
+            // Gercek blok: PEM_CAP icinde END + arada yalniz base64/bosluk/`-`/`\` (literal `\n`); degilse yalniz BEGIN literal'i muaf.
+            let lim = (a + secrets::PEM_CAP).min(n);
+            let j = memchr::memmem::find(&t[hdr..lim], end)
+                .filter(|&y| t[hdr..hdr + y].iter().all(|&c| c.is_ascii_alphanumeric() || c.is_ascii_whitespace() || matches!(c, b'+' | b'/' | b'=' | b'_' | b'-' | b'\\')))
+                .map_or(hdr, |y| hdr + y + end.len());
             om.push((a, j));
             from = j;
         }
