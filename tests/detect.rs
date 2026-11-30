@@ -359,6 +359,9 @@ fn url_userinfo_exemption_is_narrow() {
     // ozel karakterli parola: yalniz parola
     let t = "postgres://app:p,w!d$x@db.example.io/x";
     assert_eq!(spans(t), vec![(15, 22, Type::Secret)]);
+    // parolada `@`: ayrac son `@`, host maskelenmez (noktali ve noktasiz ayni)
+    assert_eq!(spans("postgres://u:p@ss:w0rd9X@db.example.io/x"), vec![(13, 24, Type::Secret)]);
+    assert_eq!(spans("postgres://u:p@ss:w0rd9X@db/x"), vec![(13, 24, Type::Secret)]);
 }
 
 #[test]

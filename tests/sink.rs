@@ -230,6 +230,11 @@ fn only_top_level_blocks_are_destinations() {
         format!(r#"{{"content":[{{"type":"tool_result","content":[{{"type":"text","text":"{p}"}}]}}]}}"#),
         format!(r#"{{"content":[{{"type":"text","meta":{{"type":"text","text":"{p}"}}}}]}}"#),
         format!(r#"{{"content":[[{{"type":"text","text":"{p}"}}]]}}"#),
+        // hedef kosulunun her kolu ayri ayri: holder != content, parent != kok, derinlik != 3
+        format!(r#"{{"messages":[{{"type":"text","text":"{p}"}}]}}"#),
+        format!(r#"{{"error":{{"content":{{"type":"text","text":"{p}"}}}}}}"#),
+        format!(r#"{{"meta":{{"x":{{"type":"text","text":"{p}"}}}}}}"#),
+        format!(r#"{{"messages":[{{"type":"tool_use","id":"t","name":"Write","input":{{"a":"{p}"}}}}]}}"#),
     ] {
         let o = nonstream(fx.r.vault(), &resp);
         assert_eq!(o, resp, "dokunulmamali");

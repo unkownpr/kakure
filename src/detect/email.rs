@@ -39,7 +39,7 @@ fn documented(local: &[u8], dom: &[u8]) -> bool {
 fn userinfo(u: &[u8]) -> bool {
     let base = |c: u8| c.is_ascii_alphanumeric() || matches!(c, b'-' | b'.' | b'_' | b'~' | b'%');
     if u.contains(&b':') {
-        u.iter().all(|&c| base(c) || matches!(c, b'!' | b'$' | b'&' | b'\'' | b'(' | b')' | b'*' | b'+' | b',' | b';' | b'=' | b':'))
+        u.iter().all(|&c| base(c) || matches!(c, b'!' | b'$' | b'&' | b'\'' | b'(' | b')' | b'*' | b'+' | b',' | b';' | b'=' | b':' | b'@')) // '@': parolada gecebilir, ayrac SON '@'
     } else {
         !u.is_empty() && u.iter().all(|&c| base(c))
     }
