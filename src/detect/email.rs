@@ -1,0 +1,63 @@
+// SPDX-License-Identifier: Apache-2.0
+//! Email adaylari (SPEC §3.4 `memchr('@')`, §3.5 belge degerleri). Semantik ref.py `_cands` email dongusu + SPEC allowlist.
+use super::{Budget, Span, P_EMAIL};
+use crate::{error::Error, vault::Type};
+use memchr::memchr_iter;
+
+const fn tbl(extra: &[u8]) -> [bool; 256] {
+    let mut t = [false; 256];
+    let mut c = 0;
+    while c < 256 {
+        t[c] = (c as u8).is_ascii_alphanumeric();
+        c += 1;
+    }
+    let mut i = 0;
+    while i < extra.len() {
+        t[extra[i] as usize] = true;
+        i += 1;
+    }
+    t
+}
+static LOC: [bool; 256] = tbl(b"._%+-");
+static DOM: [bool; 256] = tbl(b".-");
+
+/// SPEC §3.5 belge degerleri (maskelenmez). VARSAYIM: `example.com/.org/.net` tam etki alani eslesmesi.
+fn documented(local: &[u8], dom: &[u8]) -> bool {
+    let eq = |a: &[u8], b: &str| a.eq_ignore_ascii_case(b.as_bytes());
+    if eq(local, "noreply") || eq(local, "no-reply") || eq(local, "git") {
+        return true;
+    }
+    if eq(dom, "example.com") || eq(dom, "example.org") || eq(dom, "example.net") || eq(dom, "users.noreply.github.com") {
+        return true;
+    }
+    let tld = dom.rsplit(|&c| c == b'.').next().unwrap_or(&[]);
+    ["test", "example", "invalid", "localhost"].iter().any(|t| eq(tld, t))
+}
+
+pub fn scan(t: &[u8], out: &mut Vec<Span>, bud: &mut Budget) -> Result<(), Error> {
+    let n = t.len();
+    for p in memchr_iter(b'@', t) {
+        let mut a = p;
+        while a > 0 && LOC[t[a - 1] as usize] {
+            a -= 1;
+        }
+        let mut b = p + 1;
+        while b < n && DOM[t[b] as usize] {
+            b += 1;
+        }
+        bud.spend(b - a)?;
+        while b > p + 1 && matches!(t[b - 1], b'.' | b'-') {
+            b -= 1;
+        }
+        let (local, dom) = (&t[a..p], &t[p + 1..b]);
+        if local.is_empty() || dom.is_empty() || !dom.contains(&b'.') || matches!(dom[0], b'.' | b'-') || dom.windows(2).any(|w| w == b"..") {
+            continue;
+        }
+        let tld = dom.rsplit(|&c| c == b'.').next().unwrap_or(&[]);
+        if tld.len() < 2 || !tld.iter().all(u8::is_ascii_alphabetic) || documented(local, dom) {
+            continue;
+        }
+        out.push(Span { start: a as u32, end: b as u32, ty: Type::Email, prio: P_EMAIL, rule: 0 });
+    }
+    Ok(())
+}

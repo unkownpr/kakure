@@ -1,0 +1,5 @@
+# SPEC §6: izinli dogrudan (normal) bagimliliklar. Yeni crate = ayni PR'da buraya + gerekce.
+aho-corasick
+memchr
+ring
+zeroize
