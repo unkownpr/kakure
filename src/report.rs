@@ -62,7 +62,7 @@ impl Report {
     pub fn add_restore(&mut self, c: &Counts) {
         self.counts.restored += c.restored;
         self.counts.unknown += c.unknown;
-        self.counts.not_inert += c.not_inert;
+        self.counts.held += c.held;
     }
     /// `--log` satiri: yalniz sayac ve rota sinifi. Hata olursa sessizce birakilir (log istegi bozmaz).
     pub fn log_line(&mut self, route: &str, status: u16, body: usize, masked: u64, ms: f64) {
@@ -86,7 +86,7 @@ impl Report {
         let m: Vec<String> = st.masked.iter().zip(names).filter(|(n, _)| **n > 0).map(|(n, k)| format!("{n} {k}")).collect();
         let _ = writeln!(o, "Maskelenen : {}", if m.is_empty() { "yok".into() } else { m.join(" · ") });
         let c = &self.counts;
-        let _ = writeln!(o, "Geri konan : {} · bilinmeyen etiket: {} · tool argümanında bırakılan (shell için güvenli değil): {}", c.restored, c.unknown, c.not_inert);
+        let _ = writeln!(o, "Geri konan : {} · bilinmeyen etiket: {} · tool argümanında tutulan (secret yalnız yerel dosya tool'una geri konur): {}", c.restored, c.unknown, c.held);
         let f = |x: Option<f32>| x.map_or("-".into(), |v| format!("{v:.2}"));
         let rss = peak_rss_kb.map_or("-".into(), |k| format!("{:.1}", k as f64 / 1024.0));
         let _ = writeln!(o, "Ölçüm      : tarama p99 {} ms/100 KB · eklenen gecikme p99 {} ms · tepe RSS {rss} MB", f(self.scan.p99()), f(self.added.p99()));
