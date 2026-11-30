@@ -254,7 +254,7 @@ A `SECURITY.md` with the threat model and a private reporting channel is planned
 
 ## Licence
 
-Apache-2.0. A `LICENSE` file is not in the tree yet and must be added before the first release.
+Apache-2.0; the full text is in [`LICENSE`](LICENSE).
 
 ## Brand assets
 
