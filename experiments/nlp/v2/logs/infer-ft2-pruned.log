@@ -1,0 +1,2 @@
+infer ft2-pruned dev: 5200 texts in 436 s, loadavg 26.11
+infer ft2-pruned rdev: 6834 texts in 499 s, loadavg 40.69

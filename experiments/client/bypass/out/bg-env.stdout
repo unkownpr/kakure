@@ -1,0 +1,5 @@
+backgrounded · 0561fa57
+  claude agents             list sessions
+  claude attach 0561fa57    open in this terminal
+  claude logs 0561fa57      show recent output
+  claude stop 0561fa57      stop this session

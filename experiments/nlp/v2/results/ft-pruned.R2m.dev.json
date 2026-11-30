@@ -1,0 +1,1910 @@
+{
+ "model": "ft-pruned",
+ "route": "R2m",
+ "cfg": {
+  "agg": "max",
+  "t_tok": 0.2,
+  "snap": true,
+  "minlet": 2,
+  "join": "",
+  "addr_thr": 0.5,
+  "thr": {
+   "latin": 0.75,
+   "cjk": 0.6,
+   "hangul": 0.5,
+   "deva": 0.6
+  },
+  "code_filter": true,
+  "stoplist": true,
+  "shape": false,
+  "rules": true,
+  "stop_mixed": true
+ },
+ "synth_set": "dev",
+ "real_set": "rdev",
+ "synth": {
+  "CODE": {
+   "p": 0.0,
+   "r": 0.0,
+   "f1": 0.0,
+   "exact_f1": 0.0,
+   "addr_r": null,
+   "addr_cov": null,
+   "counts": {
+    "n_pred": 0,
+    "tp_pred": 0,
+    "n_gold": 0,
+    "tp_gold": 0,
+    "ex": 0,
+    "a_gold": 0,
+    "a_hit": 0,
+    "a_cov": 0,
+    "code": 300,
+    "code_person": 0,
+    "code_addr": 0
+   }
+  },
+  "DE": {
+   "p": 0.9932885906040269,
+   "r": 0.9866666666666667,
+   "f1": 0.9899665551839465,
+   "exact_f1": 0.9832775919732442,
+   "addr_r": 1.0,
+   "addr_cov": 1.0,
+   "counts": {
+    "n_pred": 298,
+    "tp_pred": 296,
+    "n_gold": 300,
+    "tp_gold": 296,
+    "ex": 294,
+    "g:prose": 59,
+    "hit:prose": 59,
+    "a_gold": 100,
+    "a_hit": 100,
+    "a_cov": 100.0,
+    "g:trace": 30,
+    "hit:trace": 30,
+    "g:commit+hon": 19,
+    "hit:commit+hon": 19,
+    "g:comment+hon": 11,
+    "hit:comment+hon": 11,
+    "g:json": 27,
+    "hit:json": 27,
+    "g:prose+single": 15,
+    "hit:prose+single": 13,
+    "g:prose+hon": 35,
+    "hit:prose+hon": 35,
+    "g:csv": 32,
+    "hit:csv": 31,
+    "g:email": 20,
+    "hit:email": 20,
+    "g:commit+single": 8,
+    "hit:commit+single": 8,
+    "g:commit": 18,
+    "hit:commit": 17,
+    "g:comment": 13,
+    "hit:comment": 13,
+    "g:comment+single": 13,
+    "hit:comment+single": 13,
+    "neg": 300,
+    "neg_fp": 2
+   }
+  },
+  "EN": {
+   "p": 1.0,
+   "r": 1.0,
+   "f1": 1.0,
+   "exact_f1": 0.98,
+   "addr_r": 1.0,
+   "addr_cov": 1.0,
+   "counts": {
+    "n_pred": 300,
+    "tp_pred": 300,
+    "n_gold": 300,
+    "tp_gold": 300,
+    "ex": 294,
+    "g:email": 35,
+    "hit:email": 35,
+    "a_gold": 100,
+    "a_hit": 100,
+    "a_cov": 100.0,
+    "g:prose+hon": 19,
+    "hit:prose+hon": 19,
+    "g:commit+hon": 12,
+    "hit:commit+hon": 12,
+    "g:commit": 16,
+    "hit:commit": 16,
+    "g:prose": 60,
+    "hit:prose": 60,
+    "g:json": 19,
+    "hit:json": 19,
+    "g:prose+single": 19,
+    "hit:prose+single": 19,
+    "g:trace": 40,
+    "hit:trace": 40,
+    "g:csv": 48,
+    "hit:csv": 48,
+    "g:comment+hon": 9,
+    "hit:comment+hon": 9,
+    "g:comment+single": 5,
+    "hit:comment+single": 5,
+    "g:comment": 13,
+    "hit:comment": 13,
+    "g:commit+single": 5,
+    "hit:commit+single": 5,
+    "neg": 300,
+    "neg_fp": 0
+   }
+  },
+  "ES": {
+   "p": 0.9933554817275747,
+   "r": 0.9966666666666667,
+   "f1": 0.995008319467554,
+   "exact_f1": 0.9384359400998337,
+   "addr_r": 1.0,
+   "addr_cov": 1.0,
+   "counts": {
+    "n_pred": 301,
+    "tp_pred": 299,
+    "n_gold": 300,
+    "tp_gold": 299,
+    "ex": 282,
+    "g:csv": 35,
+    "hit:csv": 35,
+    "a_gold": 100,
+    "a_hit": 100,
+    "a_cov": 100.0,
+    "g:prose+hon": 30,
+    "hit:prose+hon": 30,
+    "g:prose": 71,
+    "hit:prose": 71,
+    "g:email": 33,
+    "hit:email": 33,
+    "g:comment": 9,
+    "hit:comment": 9,
+    "g:comment+hon": 9,
+    "hit:comment+hon": 9,
+    "g:prose+single": 19,
+    "hit:prose+single": 19,
+    "g:trace": 31,
+    "hit:trace": 31,
+    "g:json": 30,
+    "hit:json": 30,
+    "g:commit+single": 5,
+    "hit:commit+single": 5,
+    "g:commit+hon": 12,
+    "hit:commit+hon": 12,
+    "g:commit": 9,
+    "hit:commit": 9,
+    "g:comment+single": 7,
+    "hit:comment+single": 6,
+    "neg": 300,
+    "neg_fp": 2
+   }
+  },
+  "HI": {
+   "p": 0.9932203389830508,
+   "r": 0.9766666666666667,
+   "f1": 0.9848739495798319,
+   "exact_f1": 0.9647058823529412,
+   "addr_r": 1.0,
+   "addr_cov": 1.0,
+   "counts": {
+    "n_pred": 295,
+    "tp_pred": 293,
+    "n_gold": 300,
+    "tp_gold": 293,
+    "ex": 287,
+    "g:email+romanised": 4,
+    "hit:email+romanised": 4,
+    "a_gold": 100,
+    "a_hit": 100,
+    "a_cov": 100.0,
+    "g:prose+single": 12,
+    "hit:prose+single": 12,
+    "g:prose": 39,
+    "hit:prose": 39,
+    "g:commit+hon": 11,
+    "hit:commit+hon": 11,
+    "g:prose+hon+romanised": 14,
+    "hit:prose+hon+romanised": 14,
+    "g:prose+hon": 20,
+    "hit:prose+hon": 20,
+    "g:json+romanised": 11,
+    "hit:json+romanised": 11,
+    "g:trace": 25,
+    "hit:trace": 25,
+    "g:comment": 9,
+    "hit:comment": 9,
+    "g:email": 20,
+    "hit:email": 20,
+    "g:csv+romanised": 10,
+    "hit:csv+romanised": 8,
+    "g:csv": 27,
+    "hit:csv": 27,
+    "g:commit": 8,
+    "hit:commit": 8,
+    "g:comment+hon": 7,
+    "hit:comment+hon": 7,
+    "g:comment+hon+romanised": 6,
+    "hit:comment+hon+romanised": 6,
+    "g:json": 20,
+    "hit:json": 20,
+    "g:commit+romanised": 4,
+    "hit:commit+romanised": 4,
+    "g:prose+single+romanised": 9,
+    "hit:prose+single+romanised": 6,
+    "g:prose+romanised": 19,
+    "hit:prose+romanised": 19,
+    "g:trace+romanised": 6,
+    "hit:trace+romanised": 6,
+    "g:comment+single": 4,
+    "hit:comment+single": 4,
+    "g:commit+hon+romanised": 1,
+    "hit:commit+hon+romanised": 1,
+    "g:commit+single": 6,
+    "hit:commit+single": 5,
+    "g:commit+single+romanised": 2,
+    "hit:commit+single+romanised": 1,
+    "g:comment+single+romanised": 1,
+    "hit:comment+single+romanised": 1,
+    "g:comment+romanised": 5,
+    "hit:comment+romanised": 5,
+    "neg": 300,
+    "neg_fp": 2
+   }
+  },
+  "JA": {
+   "p": 0.9701986754966887,
+   "r": 0.9766666666666667,
+   "f1": 0.9734219269102989,
+   "exact_f1": 0.973421926910299,
+   "addr_r": 1.0,
+   "addr_cov": 1.0,
+   "counts": {
+    "n_pred": 302,
+    "tp_pred": 293,
+    "n_gold": 300,
+    "tp_gold": 293,
+    "ex": 293,
+    "g:csv": 38,
+    "hit:csv": 37,
+    "a_gold": 100,
+    "a_hit": 100,
+    "a_cov": 100.0,
+    "g:trace": 38,
+    "hit:trace": 38,
+    "g:json": 34,
+    "hit:json": 34,
+    "g:commit+hon": 20,
+    "hit:commit+hon": 20,
+    "g:prose": 47,
+    "hit:prose": 47,
+    "g:prose+single": 11,
+    "hit:prose+single": 7,
+    "g:comment": 10,
+    "hit:comment": 9,
+    "g:comment+hon": 12,
+    "hit:comment+hon": 12,
+    "g:commit+single": 7,
+    "hit:commit+single": 6,
+    "g:prose+hon": 26,
+    "hit:prose+hon": 26,
+    "g:commit": 18,
+    "hit:commit": 18,
+    "g:email": 35,
+    "hit:email": 35,
+    "g:comment+single": 4,
+    "hit:comment+single": 4,
+    "neg": 300,
+    "neg_fp": 9
+   }
+  },
+  "KO": {
+   "p": 0.9797979797979798,
+   "r": 0.97,
+   "f1": 0.9748743718592964,
+   "exact_f1": 0.559463986599665,
+   "addr_r": 1.0,
+   "addr_cov": 1.0,
+   "counts": {
+    "n_pred": 297,
+    "tp_pred": 291,
+    "n_gold": 300,
+    "tp_gold": 291,
+    "ex": 167,
+    "g:csv": 37,
+    "hit:csv": 36,
+    "a_gold": 100,
+    "a_hit": 100,
+    "a_cov": 100.0,
+    "g:trace": 33,
+    "hit:trace": 30,
+    "g:comment+single": 10,
+    "hit:comment+single": 9,
+    "g:commit+single": 9,
+    "hit:commit+single": 9,
+    "g:prose+single": 16,
+    "hit:prose+single": 14,
+    "g:commit": 14,
+    "hit:commit": 12,
+    "g:email": 31,
+    "hit:email": 31,
+    "g:prose": 46,
+    "hit:prose": 46,
+    "g:prose+hon": 25,
+    "hit:prose+hon": 25,
+    "g:comment+hon": 15,
+    "hit:comment+hon": 15,
+    "g:comment": 14,
+    "hit:comment": 14,
+    "g:json": 35,
+    "hit:json": 35,
+    "g:commit+hon": 15,
+    "hit:commit+hon": 15,
+    "neg": 300,
+    "neg_fp": 6
+   }
+  },
+  "TR": {
+   "p": 0.9933554817275747,
+   "r": 0.9966666666666667,
+   "f1": 0.995008319467554,
+   "exact_f1": 0.9118136439267887,
+   "addr_r": 1.0,
+   "addr_cov": 1.0,
+   "counts": {
+    "n_pred": 301,
+    "tp_pred": 299,
+    "n_gold": 300,
+    "tp_gold": 299,
+    "ex": 274,
+    "g:commit+single": 7,
+    "hit:commit+single": 7,
+    "a_gold": 100,
+    "a_hit": 100,
+    "a_cov": 100.0,
+    "g:json": 42,
+    "hit:json": 42,
+    "g:commit": 22,
+    "hit:commit": 22,
+    "g:comment": 9,
+    "hit:comment": 9,
+    "g:email": 32,
+    "hit:email": 32,
+    "g:comment+hon": 18,
+    "hit:comment+hon": 18,
+    "g:prose+single": 9,
+    "hit:prose+single": 9,
+    "g:csv": 35,
+    "hit:csv": 34,
+    "g:trace": 26,
+    "hit:trace": 26,
+    "g:commit+hon": 9,
+    "hit:commit+hon": 9,
+    "g:prose": 26,
+    "hit:prose": 26,
+    "g:prose+suffix": 39,
+    "hit:prose+suffix": 39,
+    "g:prose+hon": 21,
+    "hit:prose+hon": 21,
+    "g:comment+single": 5,
+    "hit:comment+single": 5,
+    "neg": 300,
+    "neg_fp": 2
+   }
+  }
+ },
+ "synth_fp": [
+  [
+   "TR",
+   "Go ile Jenkins arasındaki bağlantı zaman aşımına uğruyor.",
+   [
+    "Go"
+   ]
+  ],
+  [
+   "TR",
+   "{\"level\":\"warn\",\"id\":9655,\"msg\":\"Yağmur yüzünden internet kesildi.\"}",
+   [
+    "Yağmur"
+   ]
+  ],
+  [
+   "DE",
+   "chore(ci): Der Kaiser von China ist ein bekanntes Märchen.",
+   [
+    "Kaiser von China"
+   ]
+  ],
+  [
+   "DE",
+   "{\"level\":\"warn\",\"id\":8335,\"msg\":\"Der Koch empfiehlt heute die Suppe.\"}",
+   [
+    "Der Koch"
+   ]
+  ],
+  [
+   "ES",
+   "# Dolores de cabeza por culpa del despliegue.",
+   [
+    "Dolores de cabeza"
+   ]
+  ],
+  [
+   "ES",
+   "{\"level\":\"warn\",\"id\":5888,\"msg\":\"Dolores de cabeza por culpa del despliegue.\"}",
+   [
+    "Dolores de cabeza por"
+   ]
+  ],
+  [
+   "JA",
+   "葵の花が庭に咲いた。",
+   [
+    "葵の花"
+   ]
+  ],
+  [
+   "JA",
+   "chore(ci): 葵の花が庭に咲いた。",
+   [
+    "葵の花"
+   ]
+  ],
+  [
+   "JA",
+   "6365,葵の花が庭に咲いた。,open",
+   [
+    "葵の花"
+   ]
+  ],
+  [
+   "JA",
+   "{\"level\":\"warn\",\"id\":8635,\"msg\":\"葵の花が庭に咲いた。\"}",
+   [
+    "葵の花"
+   ]
+  ],
+  [
+   "JA",
+   "{\"level\":\"warn\",\"id\":4717,\"msg\":\"葵の花が庭に咲いた。\"}",
+   [
+    "葵の花"
+   ]
+  ],
+  [
+   "JA",
+   "# 葵の花が庭に咲いた。",
+   [
+    "葵の花"
+   ]
+  ],
+  [
+   "JA",
+   "2503,葵の花が庭に咲いた。,open",
+   [
+    "葵の花"
+   ]
+  ],
+  [
+   "JA",
+   "{\"level\":\"warn\",\"id\":8479,\"msg\":\"葵の花が庭に咲いた。\"}",
+   [
+    "葵の花"
+   ]
+  ],
+  [
+   "JA",
+   "{\"level\":\"warn\",\"id\":9500,\"msg\":\"葵の花が庭に咲いた。\"}",
+   [
+    "葵の花"
+   ]
+  ],
+  [
+   "KO",
+   "4102,이슬이 풀잎에 맺혔다.,open",
+   [
+    "이슬이 풀잎에"
+   ]
+  ],
+  [
+   "KO",
+   "# 이슬이 풀잎에 맺혔다.",
+   [
+    "이슬이 풀잎에"
+   ]
+  ],
+  [
+   "KO",
+   "// 이슬이 풀잎에 맺혔다.",
+   [
+    "이슬이 풀잎에"
+   ]
+  ],
+  [
+   "KO",
+   "6306,이슬이 풀잎에 맺혔다.,open",
+   [
+    "이슬이 풀잎에"
+   ]
+  ],
+  [
+   "KO",
+   "chore(ci): 이슬이 풀잎에 맺혔다.",
+   [
+    "이슬이"
+   ]
+  ],
+  [
+   "KO",
+   "4016,이슬이 풀잎에 맺혔다.,open",
+   [
+    "이슬이 풀잎에"
+   ]
+  ],
+  [
+   "HI",
+   "{\"level\":\"warn\",\"id\":8070,\"msg\":\"सोमवार बैठक नोट्स: Redis माइग्रेशन स्थगित कर दि",
+   [
+    "Redis माइग्रेशन"
+   ]
+  ],
+  [
+   "HI",
+   "{\"level\":\"warn\",\"id\":7778,\"msg\":\"दीये की ज्योति जल रही है।\"}",
+   [
+    "दीये की ज्योति"
+   ]
+  ]
+ ],
+ "synth_miss": [
+  [
+   "TR",
+   "Batuhan Taş\t9203\tpending\t2026-02-01",
+   [
+    "Batuhan Taş"
+   ]
+  ],
+  [
+   "DE",
+   "Kannst du eine Antwort an Ute wegen der Erstattung schreiben?",
+   [
+    "Ute"
+   ]
+  ],
+  [
+   "DE",
+   "docs: Installationshinweise für Ute König ergänzt",
+   [
+    "Ute König"
+   ]
+  ],
+  [
+   "DE",
+   "Ute Reuter\t4531\tpending\t2026-02-01",
+   [
+    "Ute Reuter"
+   ]
+  ],
+  [
+   "DE",
+   "Ute ist morgen nicht da, deshalb mache ich das Review.",
+   [
+    "Ute"
+   ]
+  ],
+  [
+   "ES",
+   "// añadido por Hugo, no tocar",
+   [
+    "Hugo"
+   ]
+  ],
+  [
+   "JA",
+   "// 大橋菜摘が追加、触らないこと",
+   [
+    "大橋菜摘"
+   ]
+  ],
+  [
+   "JA",
+   "松井は明日休みなので、私がレビューします。",
+   [
+    "松井"
+   ]
+  ],
+  [
+   "JA",
+   "このチケットは関が起票しました。優先度は高いです。",
+   [
+    "関"
+   ]
+  ],
+  [
+   "JA",
+   "昨日大橋とデプロイ計画について打ち合わせをしました。",
+   [
+    "大橋"
+   ]
+  ],
+  [
+   "JA",
+   "docs: 星野向けのセットアップ手順を追加",
+   [
+    "星野"
+   ]
+  ],
+  [
+   "JA",
+   "昨日宮崎とデプロイ計画について打ち合わせをしました。",
+   [
+    "宮崎"
+   ]
+  ],
+  [
+   "JA",
+   "村上菜摘\t6691\tpending\t2026-02-01",
+   [
+    "村上菜摘"
+   ]
+  ],
+  [
+   "KO",
+   "java.lang.IllegalStateException: no invoice for customer 문은서\n\tat com.acme.billin",
+   [
+    "문은서"
+   ]
+  ],
+  [
+   "KO",
+   "어제 순자에게 배포 계획을 설명했습니다.",
+   [
+    "순자"
+   ]
+  ],
+  [
+   "KO",
+   "Error: profile for 연은서 is locked\n    at saveProfile (/app/src/profile.js:8197:13",
+   [
+    "연은서"
+   ]
+  ],
+  [
+   "KO",
+   "// 순자의 추가분, 수정 금지",
+   [
+    "순자"
+   ]
+  ],
+  [
+   "KO",
+   "어제 순자에게 배포 계획을 설명했습니다.",
+   [
+    "순자"
+   ]
+  ],
+  [
+   "KO",
+   "Error: profile for 명말순 is locked\n    at saveProfile (/app/src/profile.js:3276:13",
+   [
+    "명말순"
+   ]
+  ],
+  [
+   "KO",
+   "공하은\t4043\tpending\t2026-02-01",
+   [
+    "공하은"
+   ]
+  ],
+  [
+   "KO",
+   "docs: 신순자에게 전달할 설치 문서 추가",
+   [
+    "신순자"
+   ]
+  ],
+  [
+   "KO",
+   "fix(auth): 진한결의 제보로 세션 버그 수정",
+   [
+    "진한결"
+   ]
+  ],
+  [
+   "HI",
+   "Yeh ticket Neha ne khola hai aur priority zyada hai.",
+   [
+    "Neha"
+   ]
+  ],
+  [
+   "HI",
+   "Kal maine Sunita ke saath deploy plan par charcha ki.",
+   [
+    "Sunita"
+   ]
+  ],
+  [
+   "HI",
+   "docs: रचना के लिए सेटअप नोट्स जोड़े",
+   [
+    "रचना"
+   ]
+  ],
+  [
+   "HI",
+   "Nandini Rawat\t5530\tpending\t2026-02-01",
+   [
+    "Nandini Rawat"
+   ]
+  ],
+  [
+   "HI",
+   "docs: Chitra के लिए सेटअप नोट्स जोड़े",
+   [
+    "Chitra"
+   ]
+  ],
+  [
+   "HI",
+   "Tripti Das\t9753\tpending\t2026-02-01",
+   [
+    "Tripti Das"
+   ]
+  ],
+  [
+   "HI",
+   "Yeh ticket Neha ne khola hai aur priority zyada hai.",
+   [
+    "Neha"
+   ]
+  ]
+ ],
+ "synth_addr_loc": {
+  "CODE": {
+   "addr_r": null,
+   "addr_cov": null
+  },
+  "DE": {
+   "addr_r": 1.0,
+   "addr_cov": 1.0
+  },
+  "EN": {
+   "addr_r": 1.0,
+   "addr_cov": 1.0
+  },
+  "ES": {
+   "addr_r": 1.0,
+   "addr_cov": 1.0
+  },
+  "HI": {
+   "addr_r": 1.0,
+   "addr_cov": 1.0
+  },
+  "JA": {
+   "addr_r": 1.0,
+   "addr_cov": 1.0
+  },
+  "KO": {
+   "addr_r": 1.0,
+   "addr_cov": 1.0
+  },
+  "TR": {
+   "addr_r": 1.0,
+   "addr_cov": 1.0
+  }
+ },
+ "real": {
+  "DE": {
+   "p": 0.9434782608695652,
+   "r": 0.8987854251012146,
+   "f1": 0.9205897247250596,
+   "exact_f1": 0.8511530398322851,
+   "addr_r": null,
+   "addr_cov": null,
+   "counts": {
+    "n_pred": 460,
+    "tp_pred": 434,
+    "n_gold": 494,
+    "tp_gold": 444,
+    "ex": 406,
+    "g:wikiann": 494,
+    "hit:wikiann": 444,
+    "a_gold": 0,
+    "a_hit": 0,
+    "a_cov": 0
+   }
+  },
+  "EN": {
+   "p": 0.882051282051282,
+   "r": 0.8022727272727272,
+   "f1": 0.8402726360585406,
+   "exact_f1": 0.7349397590361446,
+   "addr_r": null,
+   "addr_cov": null,
+   "counts": {
+    "n_pred": 390,
+    "tp_pred": 344,
+    "n_gold": 440,
+    "tp_gold": 353,
+    "ex": 305,
+    "a_gold": 0,
+    "a_hit": 0,
+    "a_cov": 0,
+    "g:wikiann": 440,
+    "hit:wikiann": 353
+   }
+  },
+  "ES": {
+   "p": 0.9244791666666666,
+   "r": 0.8317972350230415,
+   "f1": 0.8756927029594047,
+   "exact_f1": 0.8092909535452323,
+   "addr_r": null,
+   "addr_cov": null,
+   "counts": {
+    "n_pred": 384,
+    "tp_pred": 355,
+    "n_gold": 434,
+    "tp_gold": 361,
+    "ex": 331,
+    "g:wikiann": 434,
+    "hit:wikiann": 361,
+    "a_gold": 0,
+    "a_hit": 0,
+    "a_cov": 0
+   }
+  },
+  "HI": {
+   "p": 0.8592233009708737,
+   "r": 0.9017632241813602,
+   "f1": 0.8799794468708555,
+   "exact_f1": 0.8281829419035847,
+   "addr_r": null,
+   "addr_cov": null,
+   "counts": {
+    "n_pred": 412,
+    "tp_pred": 354,
+    "n_gold": 397,
+    "tp_gold": 358,
+    "ex": 335,
+    "a_gold": 0,
+    "a_hit": 0,
+    "a_cov": 0,
+    "g:wikiann": 397,
+    "hit:wikiann": 358
+   }
+  },
+  "JA": {
+   "p": 0.7312775330396476,
+   "r": 0.7847533632286996,
+   "f1": 0.7570723062689756,
+   "exact_f1": 0.66,
+   "addr_r": null,
+   "addr_cov": null,
+   "counts": {
+    "n_pred": 454,
+    "tp_pred": 332,
+    "n_gold": 446,
+    "tp_gold": 350,
+    "ex": 297,
+    "g:wikiann": 446,
+    "hit:wikiann": 350,
+    "a_gold": 0,
+    "a_hit": 0,
+    "a_cov": 0
+   }
+  },
+  "KO": {
+   "p": 0.7786259541984732,
+   "r": 0.7162162162162162,
+   "f1": 0.7461182803119177,
+   "exact_f1": 0.5973715651135006,
+   "addr_r": null,
+   "addr_cov": null,
+   "counts": {
+    "n_pred": 393,
+    "tp_pred": 306,
+    "n_gold": 444,
+    "tp_gold": 318,
+    "ex": 250,
+    "g:wikiann": 444,
+    "hit:wikiann": 318,
+    "a_gold": 0,
+    "a_hit": 0,
+    "a_cov": 0
+   }
+  },
+  "TR": {
+   "p": 0.9289772727272727,
+   "r": 0.8091787439613527,
+   "f1": 0.8649495850737077,
+   "exact_f1": 0.762402088772846,
+   "addr_r": null,
+   "addr_cov": null,
+   "counts": {
+    "n_pred": 352,
+    "tp_pred": 327,
+    "n_gold": 414,
+    "tp_gold": 335,
+    "ex": 292,
+    "a_gold": 0,
+    "a_hit": 0,
+    "a_cov": 0,
+    "g:wikiann": 414,
+    "hit:wikiann": 335
+   }
+  }
+ },
+ "real_fp": [
+  [
+   "TR",
+   "Yudea Valisi olan Hirodes Antipa kardeşinin karısı Herodias’la evlenir .",
+   [
+    "Herodias’la"
+   ]
+  ],
+  [
+   "TR",
+   "YÖNLENDİRME AMS Ermis Aradippou",
+   [
+    "Ermis Aradippou"
+   ]
+  ],
+  [
+   "TR",
+   "Justin'in , şarkıyı Britney Spears ile ayrılığının üzerine yazdığı söylenmektedi",
+   [
+    "Justin'in"
+   ]
+  ],
+  [
+   "TR",
+   "YÖNLENDİRME Churriana de la Vega",
+   [
+    "Churriana de la Vega"
+   ]
+  ],
+  [
+   "TR",
+   "YÖNLENDİRME Arnoldo Mondadori Yayınevi",
+   [
+    "Arnoldo Mondadori Yayınevi"
+   ]
+  ],
+  [
+   "EN",
+   "( 2016- ) : Michael Witherell",
+   [
+    "Michael Witherell"
+   ]
+  ],
+  [
+   "EN",
+   "Outline of James Bond",
+   [
+    "James Bond"
+   ]
+  ],
+  [
+   "EN",
+   "** `` Do n't Stop Believin ( Olivia Newton-John song ) , the album 's title song",
+   [
+    "Olivia Newton-John"
+   ]
+  ],
+  [
+   "EN",
+   "To ' '' Charlotte Bobcats '' ' -- -- Vladimir Radmanović",
+   [
+    "Charlotte Bobcats"
+   ]
+  ],
+  [
+   "EN",
+   "Currently he is playing for Vive Targi Kielce .",
+   [
+    "Vive Targi Kielce"
+   ]
+  ],
+  [
+   "EN",
+   "Sir Walter Scott was affected by the failure of both firms .",
+   [
+    "Walter Scott"
+   ]
+  ],
+  [
+   "EN",
+   "Zina Garrison-Jackson '' ( Third Round )",
+   [
+    "Zina Garrison-Jackson"
+   ]
+  ],
+  [
+   "EN",
+   "During the War against John II , there were three who claimed his throne , thoug",
+   [
+    "John II"
+   ]
+  ],
+  [
+   "EN",
+   "Mian Kabud-e Qasem",
+   [
+    "Mian Kabud-e Qasem"
+   ]
+  ],
+  [
+   "DE",
+   "Amphoe Sung Men",
+   [
+    "Amphoe Sung Men"
+   ]
+  ],
+  [
+   "DE",
+   "WEITERLEITUNG Ibn Qaiyim al-Dschauzīya",
+   [
+    "Ibn Qaiyim al-Dschauzīya"
+   ]
+  ],
+  [
+   "DE",
+   "John Coltrane and Johnny Hartman",
+   [
+    "John Coltrane",
+    "Johnny Hartman"
+   ]
+  ],
+  [
+   "DE",
+   "Rifugio Jean-Antoine Carrel",
+   [
+    "Rifugio Jean-Antoine Carrel"
+   ]
+  ],
+  [
+   "DE",
+   "Wie sein Bruder Brent und seine Schwester Derryn besuchte er die Texas A & M Uni",
+   [
+    "Derryn"
+   ]
+  ],
+  [
+   "ES",
+   "Ricky Martin ( álbum de 1999 )",
+   [
+    "Ricky Martin ( álbum"
+   ]
+  ],
+  [
+   "ES",
+   "TW Piscis Austrini",
+   [
+    "Piscis Austrini"
+   ]
+  ],
+  [
+   "ES",
+   "Debutó ante León de Huánuco en el Estadio Monumental , donde los cremas ganaron ",
+   [
+    "León de Huánuco"
+   ]
+  ],
+  [
+   "ES",
+   "REDIRECCIÓN Ted DiBiase , Jr .",
+   [
+    "Ted DiBiase , Jr ."
+   ]
+  ],
+  [
+   "ES",
+   "REDIRECCIÓN Dreamland ( álbum de Robert Miles )",
+   [
+    "Robert Miles"
+   ]
+  ],
+  [
+   "ES",
+   "REDIRECCIÓN Oscar Wilde ( librería )",
+   [
+    "Oscar Wilde ( librería )"
+   ]
+  ],
+  [
+   "JA",
+   "#ストラトス・フォー",
+   [
+    "ストラトス・フォー"
+   ]
+  ],
+  [
+   "JA",
+   "、論争に驚いたと発言した。またMTVのインタビューではカプコンのスタッフは人種的に多様であり、問題のトレーラーは異なる文化では違う受け取り方をされたかもしれない",
+   [
+    "多"
+   ]
+  ],
+  [
+   "JA",
+   "#多数のサイン会イベントをこなしてきた及川奈央だが「人生でただ一度だけ」他人のサイン会に客として参加したことがある。中学一年生の頃の及川奈央は、Jリーグ・ヴェル",
+   [
+    "及川奈央"
+   ]
+  ],
+  [
+   "JA",
+   ";#立花賢治（日本公安警察）:俳優#：黄川田将也#",
+   [
+    "立花賢治"
+   ]
+  ],
+  [
+   "JA",
+   "#ムーディー・ブルース#「サテンの夜」",
+   [
+    "ムーディー・ブルース"
+   ]
+  ],
+  [
+   "JA",
+   "浅田舞、伊集院光、ヒロミ、ホラン千秋",
+   [
+    "伊集院光",
+    "ヒロミ",
+    "ホラン千秋"
+   ]
+  ],
+  [
+   "JA",
+   ":#声#-#津久井教生（第4話Aパート#-#）#/#演#-#五味佳晃",
+   [
+    "五味佳晃"
+   ]
+  ],
+  [
+   "JA",
+   ":#羽田卓（羽田の息子・和菓子職人）#-#佐藤祐基（現・佐藤汛）",
+   [
+    "羽田卓"
+   ]
+  ],
+  [
+   "JA",
+   "アテネ・ピレウス(ギリシャ)",
+   [
+    "アテネ・ピレウス"
+   ]
+  ],
+  [
+   "JA",
+   "redirect#チョレイマイタケ",
+   [
+    "チョレイマイタケ"
+   ]
+  ],
+  [
+   "JA",
+   ":#一味の会社の取引先である、三星産業の元課長（定年退職）。愛称は「竹ちゃん」。第1巻で登場した際には横浜からの単身赴任で福岡支社に勤務していたが、数年後に横浜",
+   [
+    "一彦",
+    "奥"
+   ]
+  ],
+  [
+   "JA",
+   "安孫子昭二ほか#『神明貝塚』#庄和町文化財調査報告第2集#1970年",
+   [
+    "安孫子昭二"
+   ]
+  ],
+  [
+   "JA",
+   "##グアルディア・ピエモンテーゼ、イタリア",
+   [
+    "グアルディア・ピエモンテーゼ"
+   ]
+  ],
+  [
+   "JA",
+   "#'''チョンバギ'''：ユン・ヨンヒョン（声：落合弘治）",
+   [
+    "ユン・ヨンヒョン"
+   ]
+  ],
+  [
+   "JA",
+   "#作詞・作曲：岡本真夜、編曲：西川進",
+   [
+    "岡本真夜",
+    "西川進"
+   ]
+  ],
+  [
+   "JA",
+   "ハクレン",
+   [
+    "ハクレン"
+   ]
+  ],
+  [
+   "JA",
+   "2010年2月20日、アイルランドで生まれる。生産者はアン・マリー・オブライエン。その夫であるエイダン・オブライエンのバリードイル厩舎に所属し、主戦騎手は二人の",
+   [
+    "アン・マリー・オブライエン",
+    "ジョゼフ・オブライエン"
+   ]
+  ],
+  [
+   "JA",
+   "「天使真央（CV:内田真礼）「Lovely#Trip」」（作曲・編曲None※編曲共作）",
+   [
+    "天使真央"
+   ]
+  ],
+  [
+   "JA",
+   "作詞：川村サイコ、作曲：石井妥師、編曲：吉田建",
+   [
+    "川村サイコ",
+    "吉田建"
+   ]
+  ],
+  [
+   "KO",
+   "' '' 가시마 앤틀러스 '' '",
+   [
+    "가시마 앤틀러스"
+   ]
+  ],
+  [
+   "KO",
+   "본래 가난하게 살았는데 , 효원황후가 이를 불쌍히 여겨 성제에게 구참을 제후로 봉해줄 것을 청원하였다 .",
+   [
+    "효원황후가"
+   ]
+  ],
+  [
+   "KO",
+   "우르바시 라우텔라 - 트위터",
+   [
+    "우르바시 라우텔라"
+   ]
+  ],
+  [
+   "KO",
+   ") 은 동오의 제후왕이다 .",
+   [
+    "동오의 제후왕이다"
+   ]
+  ],
+  [
+   "KO",
+   "아르헨티나계인 발보아는 캘리포니아 주 세리토스에서 자랐다 .",
+   [
+    "발보아는"
+   ]
+  ],
+  [
+   "KO",
+   "DARKER THAN BLACK -흑의 계약자- ( 애니맥스 ) - 타히라 역",
+   [
+    "타히라"
+   ]
+  ],
+  [
+   "KO",
+   "천원돌파 그렌라간 （최종화 원화）",
+   [
+    "천원돌파 그렌라간"
+   ]
+  ],
+  [
+   "KO",
+   "부르잖아요 , 아자젤 씨 . ( 모모냥 )",
+   [
+    "아자젤"
+   ]
+  ],
+  [
+   "KO",
+   "** 야즈 군 지즈 정",
+   [
+    "야즈 군 지즈 정"
+   ]
+  ],
+  [
+   "KO",
+   "이 덕분에 고가의 전문가용 카메라에서나 가능하던 초당 10연사가 소니의 혁신적 기술을 바탕으로 입문자용 기종에서도 사용 가능한 것이 되었다 .",
+   [
+    "소니의"
+   ]
+  ],
+  [
+   "KO",
+   "랄레 - VEVO 채널",
+   [
+    "랄레"
+   ]
+  ],
+  [
+   "KO",
+   "그 해 여름 , 그는 타이컨더로가 요새를 공격했다 .",
+   [
+    "타이컨더로가 요새를"
+   ]
+  ],
+  [
+   "KO",
+   "어머니는 보성군의 손자 장림수 ( 長臨守 ) 이순민 ( 李舜民 ) 의 딸로서 전주이씨이다 .",
+   [
+    "보성군의 손자 장림수",
+    "이순민",
+    "전주이씨이다"
+   ]
+  ],
+  [
+   "KO",
+   "이 경기에서 깁스는 괜찮은 플레이를 보임에도 불구하고 즐라탄 이브라히모비치의 활약으로 팀은 4:0 대패한다 .",
+   [
+    "깁스는"
+   ]
+  ],
+  [
+   "KO",
+   "아라오 시 ( )",
+   [
+    "아라오 시"
+   ]
+  ],
+  [
+   "KO",
+   "윈난 성에서도 살았으나 멸종되었다 .",
+   [
+    "윈난 성에서도"
+   ]
+  ],
+  [
+   "KO",
+   "이후에도 킨키 키즈 , 야마시타 토모히사 등이 게스트로 연이어 출연했다 .",
+   [
+    "킨키 키즈"
+   ]
+  ],
+  [
+   "HI",
+   "हाई फ़ाइव इण्टरचेंज",
+   [
+    "हाई फ़ाइव इण्टरचेंज"
+   ]
+  ],
+  [
+   "HI",
+   "पुनर्प्रेषित मरुमलार्ची द्रविड़ मुनेत्र कड़गम",
+   [
+    "मरुमलार्ची द्रविड़ मुनेत्र कड़गम"
+   ]
+  ],
+  [
+   "HI",
+   "' '' साओ पाउलो '' '",
+   [
+    "साओ पाउलो"
+   ]
+  ],
+  [
+   "HI",
+   "राजेश खन्ना , राखी गुलज़ार",
+   [
+    "राखी गुलज़ार"
+   ]
+  ],
+  [
+   "HI",
+   "जॉन मैकिन्टौश स्क्वयर",
+   [
+    "जॉन मैकिन्टौश स्क्वयर"
+   ]
+  ],
+  [
+   "HI",
+   "माधवन , नीतू चन्द्रा , सरण्य , पूनम ढिल्लों , रविबाबू , सचिन खेडेकर , दीपक डोबरि",
+   [
+    "सरण्य",
+    "रविबाबू"
+   ]
+  ],
+  [
+   "HI",
+   "' '' बाल्टीमोर रेवन्स '' '",
+   [
+    "बाल्टीमोर रेवन्स"
+   ]
+  ],
+  [
+   "HI",
+   "दरगाह हज़रत निज़ामुद्दीन",
+   [
+    "दरगाह हज़रत निज़ामुद्दीन"
+   ]
+  ],
+  [
+   "HI",
+   "पुनर्प्रेषित डेरा ग़ाज़ी ख़ान",
+   [
+    "डेरा ग़ाज़ी ख़ान"
+   ]
+  ],
+  [
+   "HI",
+   "थोमस बैबिंगटन मैकाले",
+   [
+    "थोमस बैबिंगटन मैकाले"
+   ]
+  ],
+  [
+   "HI",
+   "' '' जैकसनविल जगुआर्स '' '",
+   [
+    "जैकसनविल जगुआर्स"
+   ]
+  ]
+ ],
+ "real_miss": [
+  [
+   "TR",
+   "Mirsad Türkcan ( 2 )",
+   [
+    "Mirsad Türkcan"
+   ]
+  ],
+  [
+   "TR",
+   "SunStroke Project ve Olia Tira",
+   [
+    "Olia Tira"
+   ]
+  ],
+  [
+   "TR",
+   "Andrew Bynum ( C )",
+   [
+    "Andrew Bynum"
+   ]
+  ],
+  [
+   "TR",
+   "Akon ( featuring Eminem ) — `` Smack That ''",
+   [
+    "Akon",
+    "Eminem"
+   ]
+  ],
+  [
+   "TR",
+   "YÖNLENDİR Yehoahaz ( Yehuda )",
+   [
+    "Yehoahaz ( Yehuda )"
+   ]
+  ],
+  [
+   "TR",
+   "YÖNLENDİRME Mustain ( Abbasi )",
+   [
+    "Mustain ( Abbasi )"
+   ]
+  ],
+  [
+   "TR",
+   "Demba Ba 58 , Erkan Zengin 90+5",
+   [
+    "Demba Ba",
+    "Erkan Zengin"
+   ]
+  ],
+  [
+   "TR",
+   "Başkent Washington’daki bir basın açıklamasında geçmişini değerlendiren Örümcek ",
+   [
+    "Örümcek Adam"
+   ]
+  ],
+  [
+   "TR",
+   "Lost dizisindeki Walt karakteri ile tanınmıştır .",
+   [
+    "Walt"
+   ]
+  ],
+  [
+   "EN",
+   "He can play as a central defender , left back or left midfielder .",
+   [
+    "central defender",
+    "left back"
+   ]
+  ],
+  [
+   "EN",
+   "John Girgenti ( D )",
+   [
+    "John Girgenti"
+   ]
+  ],
+  [
+   "EN",
+   "Roman Červenka ( 58:57 )",
+   [
+    "Roman Červenka"
+   ]
+  ],
+  [
+   "EN",
+   "James Bryce - Chancellor of the Duchy of Lancaster",
+   [
+    "Chancellor of the Duchy of Lancaster"
+   ]
+  ],
+  [
+   "EN",
+   "Rajon Rondo ( 8 )",
+   [
+    "Rajon Rondo"
+   ]
+  ],
+  [
+   "EN",
+   "6 : Sister Henrietta CSM and AA",
+   [
+    "Sister Henrietta CSM and AA"
+   ]
+  ],
+  [
+   "EN",
+   "Walker , Texas Ranger ''",
+   [
+    "Walker , Texas Ranger"
+   ]
+  ],
+  [
+   "EN",
+   "Frank `` Dutch '' Schwab , G , 1921 , 1922",
+   [
+    "Frank `` Dutch '' Schwab"
+   ]
+  ],
+  [
+   "EN",
+   "Commissioner of Yukon – Doug Phillips",
+   [
+    "Commissioner of Yukon"
+   ]
+  ],
+  [
+   "EN",
+   "Kirsty Hawkshaw - `` Just For Today ( Jerome Sydenham Mix ) '' - 7:31",
+   [
+    "Jerome Sydenham"
+   ]
+  ],
+  [
+   "DE",
+   "Manuela ( Sängerin )",
+   [
+    "Manuela ( Sängerin )"
+   ]
+  ],
+  [
+   "DE",
+   "' '' Echt '' ' – ''Freischwimmer ''",
+   [
+    "Echt"
+   ]
+  ],
+  [
+   "DE",
+   "Wera Wassiljewna Gornostajewa",
+   [
+    "Wera Wassiljewna Gornostajewa"
+   ]
+  ],
+  [
+   "DE",
+   "Danach arbeitete er als stellvertretender Sheriff in seiner Heimat .",
+   [
+    "Sheriff"
+   ]
+  ],
+  [
+   "DE",
+   "' '' Reim '' ' – ''Reim ''",
+   [
+    "Reim"
+   ]
+  ],
+  [
+   "DE",
+   "Profoß sammt seinen Leuten",
+   [
+    "Profoß"
+   ]
+  ],
+  [
+   "ES",
+   "REDIRECCIÓN Serie Radeon HD 7000",
+   [
+    "Serie Radeon HD 7000"
+   ]
+  ],
+  [
+   "ES",
+   "`` Black Dog '' ( Page / Plant / Jones ) - 4:56",
+   [
+    "Page",
+    "Plant",
+    "Jones"
+   ]
+  ],
+  [
+   "ES",
+   "Televisión Canaria Dos",
+   [
+    "Televisión Canaria Dos"
+   ]
+  ],
+  [
+   "ES",
+   "Videojuego de disparos en primera persona",
+   [
+    "Videojuego de disparos en primera persona"
+   ]
+  ],
+  [
+   "ES",
+   "REDIRECCIÓN Carolina Matilde de Schleswig-Holstein-Sonderburg-Glücksburg",
+   [
+    "Carolina Matilde de Schleswig-Holstein-Sonderburg-Glücksburg"
+   ]
+  ],
+  [
+   "ES",
+   "Hud ( profeta )",
+   [
+    "Hud ( profeta )"
+   ]
+  ],
+  [
+   "ES",
+   "Este territorio es administrado por el ' '' duque de Valentinois '' ' .",
+   [
+    "duque de Valentinois"
+   ]
+  ],
+  [
+   "ES",
+   "Pat Riley ( 5 )",
+   [
+    "Pat Riley"
+   ]
+  ],
+  [
+   "ES",
+   "REDIRECCIÓN Músculo glúteo menor",
+   [
+    "Músculo glúteo menor"
+   ]
+  ],
+  [
+   "JA",
+   "転送#外務・英連邦大臣",
+   [
+    "外務・英連邦大臣"
+   ]
+  ],
+  [
+   "JA",
+   "REDIRECT#ハインツ＝ハラルド・フレンツェン",
+   [
+    "ハインツ＝"
+   ]
+  ],
+  [
+   "JA",
+   "#Bobby#Mintzer#(Tenor#&#Soprano#Saxophone,#Bass#Clarinet)",
+   [
+    "Bobby",
+    "Mintzer"
+   ]
+  ],
+  [
+   "JA",
+   "Sowelu（スパークル）",
+   [
+    "Sowelu"
+   ]
+  ],
+  [
+   "JA",
+   "##隋文静and#韓聰#",
+   [
+    "隋文静"
+   ]
+  ],
+  [
+   "JA",
+   "ニューグローヴ世界音楽大辞典にはウォードの作風について「大部分はヒンデミットによっているが、ガーシュウィンからの影響も大きい」とある。",
+   [
+    "ヒンデミット",
+    "ガーシュウィン"
+   ]
+  ],
+  [
+   "JA",
+   "#大阪府大阪市淀川区十三本町1-5-4",
+   [
+    "淀川区"
+   ]
+  ],
+  [
+   "JA",
+   "#2007年#:#毛河光#(Ho-Kwang#Mao)",
+   [
+    "毛河光"
+   ]
+  ],
+  [
+   "JA",
+   "##MF#ヘルゴビッチ#（2001年、→→）",
+   [
+    "ヘルゴビッチ"
+   ]
+  ],
+  [
+   "JA",
+   "#フェルディナント・アイゼンシュタインNone（1823-1852、ドイツ）#:Noneアイゼンシュタイン整数",
+   [
+    "フェルディナント・アイゼンシュタイン"
+   ]
+  ],
+  [
+   "KO",
+   "고카쿠 천황 ( 光格天皇 )",
+   [
+    "고카쿠 천황"
+   ]
+  ],
+  [
+   "KO",
+   "' '' 진림 '' '",
+   [
+    "진림"
+   ]
+  ],
+  [
+   "KO",
+   "고구려 ( 高句麗 ) 광개토왕 ( 廣開土王 ) 16년",
+   [
+    "광개토왕"
+   ]
+  ],
+  [
+   "KO",
+   "요한 크라위프 ( 2 )",
+   [
+    "요한 크라위프"
+   ]
+  ],
+  [
+   "KO",
+   "고조선을 침략한 ' '' 진개 '' ' ( 秦開 ) 의 손자이다 .",
+   [
+    "진개"
+   ]
+  ],
+  [
+   "KO",
+   "이후 유진산은 당직을 사퇴하였다 .",
+   [
+    "유진산은"
+   ]
+  ],
+  [
+   "KO",
+   "발해 ( 渤海 ) 문왕 ( 文王 ) 9년",
+   [
+    "문왕"
+   ]
+  ],
+  [
+   "KO",
+   "장수왕 ( 태자 ) 2",
+   [
+    "장수왕"
+   ]
+  ],
+  [
+   "KO",
+   "원소는 막내아들 원상의 용모와 재능을 아꼈으나 원상은 나이가 너무 어려 후계자로 삼기에 문제가 있었다 .",
+   [
+    "원상의",
+    "원상은"
+   ]
+  ],
+  [
+   "KO",
+   "지네딘 지단은 호베르투 카를루스의 높은 크로스를 페널티 외곽에서 받아 왼발 발리슛으로 골네트 상단 코너를 명중하였다 .",
+   [
+    "지네딘 지단은"
+   ]
+  ],
+  [
+   "KO",
+   "넘겨주기 보프 더 용",
+   [
+    "보프 더 용"
+   ]
+  ],
+  [
+   "KO",
+   "원 ( 元 ) 세조 ( 世祖 ) 19년",
+   [
+    "원",
+    "세조"
+   ]
+  ],
+  [
+   "KO",
+   "조 케사다 ( 2000-2011 )",
+   [
+    "조 케사다"
+   ]
+  ],
+  [
+   "KO",
+   "고려 ( 高麗 ) 태조 ( 太祖 ) 11년",
+   [
+    "태조"
+   ]
+  ],
+  [
+   "KO",
+   "고려 ( 高麗 ) 공양왕 ( 恭讓王 ) 2년",
+   [
+    "공양왕"
+   ]
+  ],
+  [
+   "HI",
+   "गुलज़ार ( गीतकार )",
+   [
+    "गुलज़ार ( गीतकार )"
+   ]
+  ],
+  [
+   "HI",
+   "अरुणा ईरानी - शैला",
+   [
+    "अरुणा ईरानी"
+   ]
+  ],
+  [
+   "HI",
+   "नील फ्रेजर ( 1957-58-59 )",
+   [
+    "नील फ्रेजर"
+   ]
+  ],
+  [
+   "HI",
+   "द्विजेन्द्रलाल राय ( 1863-1913 )",
+   [
+    "द्विजेन्द्रलाल राय"
+   ]
+  ]
+ ]
+}

@@ -1,0 +1,9 @@
+exit_code=0
+flags=--bg 
+cwd_files=
+bg_id=11bba94b
+bg_state=working | DONE |needs= None
+worker_pid=1394 worker_env=ANTHROPIC_BASE_URL=http://127.0.0.1:8765/bg-mis-a
+daemon_env=ANTHROPIC_BASE_URL=http://127.0.0.1:8765/bg-mis-a
+daemon_log=
+bglog= done ~ ● DONE~ ✻ Churned for 1s · done 2:27 PM~

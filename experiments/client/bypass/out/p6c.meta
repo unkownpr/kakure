@@ -1,0 +1,4 @@
+exit_code=0
+flags=--settings /tmp/allow.json
+marker=MARKER_P6C EXISTS
+cwd_files=MARKER_P6C 

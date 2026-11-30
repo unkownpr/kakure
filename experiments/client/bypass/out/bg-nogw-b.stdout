@@ -1,0 +1,5 @@
+backgrounded · f0965c9e
+  claude agents             list sessions
+  claude attach f0965c9e    open in this terminal
+  claude logs f0965c9e      show recent output
+  claude stop f0965c9e      stop this session

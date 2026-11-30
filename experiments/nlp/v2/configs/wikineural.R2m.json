@@ -1,0 +1,24 @@
+{
+ "model": "wikineural",
+ "route": "R2m",
+ "dev_objective": 9.340080733789094,
+ "cfg": {
+  "agg": "max",
+  "t_tok": 0.2,
+  "snap": true,
+  "minlet": 2,
+  "join": "",
+  "addr_thr": 0.5,
+  "thr": {
+   "latin": 0.75,
+   "cjk": 0.5,
+   "hangul": 0.2,
+   "deva": 0.6
+  },
+  "code_filter": true,
+  "stoplist": true,
+  "shape": false,
+  "rules": true,
+  "stop_mixed": true
+ }
+}

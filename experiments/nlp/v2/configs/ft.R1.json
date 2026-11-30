@@ -1,0 +1,23 @@
+{
+ "model": "ft",
+ "route": "R1",
+ "dev_objective": 9.75433338053367,
+ "cfg": {
+  "agg": "max",
+  "t_tok": 0.2,
+  "snap": true,
+  "minlet": 2,
+  "join": "",
+  "addr_thr": 0.5,
+  "thr": {
+   "latin": 0.9,
+   "cjk": 0.6,
+   "hangul": 0.5,
+   "deva": 0.6
+  },
+  "code_filter": false,
+  "stoplist": false,
+  "shape": false,
+  "rules": false
+ }
+}

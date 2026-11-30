@@ -1,7 +1,7 @@
 {
- "model": "probe-pruned",
+ "model": "ft-pruned",
  "route": "R1",
- "dev_objective": 8.981657784609528,
+ "dev_objective": 9.75433338053367,
  "cfg": {
   "agg": "max",
   "t_tok": 0.2,
@@ -10,9 +10,9 @@
   "join": "",
   "addr_thr": 0.5,
   "thr": {
-   "latin": 0.93,
-   "cjk": 0.2,
-   "hangul": 0.2,
+   "latin": 0.9,
+   "cjk": 0.6,
+   "hangul": 0.5,
    "deva": 0.6
   },
   "code_filter": false,

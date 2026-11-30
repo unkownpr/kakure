@@ -1,0 +1,36 @@
+{
+ "model": "privaite",
+ "route": "R2",
+ "disk_mb": {
+  "onnx": 118.08701,
+  "tok": 17.098185
+ },
+ "load_ms": 5035.422727931291,
+ "rss_before_mb": 74.70703125,
+ "rss_loaded_mb": 482.2109375,
+ "threads": 2,
+ "reps": 5,
+ "lat": {
+  "short200": {
+   "n": 200,
+   "min_of_reps_p50": 590.1393201202154,
+   "min_of_reps_p95": 834.8287711851299,
+   "median_of_reps_p50": 831.8301290273666,
+   "median_of_reps_p95": 1461.1792797222733,
+   "loadavg_start": "9.65",
+   "loadavg_end": "16.32"
+  },
+  "long4000": {
+   "n": 100,
+   "min_of_reps_p50": 646.6001374647021,
+   "min_of_reps_p95": 878.1295774970204,
+   "median_of_reps_p50": 851.1695362394676,
+   "median_of_reps_p95": 1152.1230656653643,
+   "loadavg_start": "16.32",
+   "loadavg_end": "11.20"
+  }
+ },
+ "rss_end_mb": 491.57421875,
+ "rss_peak_mb": 531.0234375,
+ "loadavg_first": "9.40"
+}

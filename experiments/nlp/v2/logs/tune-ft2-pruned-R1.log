@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/w/v2/k2.py", line 325, in <module>
+    elif cmd == "tune": tune(*a)
+                        ^^^^^^^^
+  File "/w/v2/k2.py", line 231, in tune
+    json.dump(dict(model=model, route=route, dev_objective=best[0], cfg=best[1]), open(f"{HERE}/configs/{model}.{route}.json", "w"), indent=1)
+                                                           ~~~~^^^
+TypeError: 'NoneType' object is not subscriptable

@@ -1,0 +1,9 @@
+exit_code=0
+flags=--bg 
+cwd_files=
+bg_id=ffa5f14a
+bg_state=working | DONE |needs= None
+worker_pid=2575 worker_env=ANTHROPIC_BASE_URL=http://127.0.0.1:8765/bg-set
+daemon_env=(no ANTHROPIC_BASE_URL)
+daemon_log=
+bglog= done ~ ● DONE~ ✻ Crunched for 1s · done 2:29 PM~

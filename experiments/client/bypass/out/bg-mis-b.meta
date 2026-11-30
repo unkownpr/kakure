@@ -1,0 +1,9 @@
+exit_code=0
+flags=--bg 
+cwd_files=
+bg_id=28e90848
+bg_state=failed | No LLM gateway: session stopped. Set your gateway's variables in ~/.claude/settings.json's env block, then reopen. That moves your other sessions to the gateway too, open ones and past turns included. The background service lacks the gateway, and your organization's managed settings couldn't be loaded. No model request was sent. |needs= None
+worker_pid=none worker_env=(no ANTHROPIC_BASE_URL / no process)
+daemon_env=ANTHROPIC_BASE_URL=http://127.0.0.1:8765/bg-mis-a
+daemon_log=[2026-11-30T14:27:49.629Z] [bg] bg settled 28e90848 (crashed): No LLM gateway: session stopped. Set your gateway's variables in ~/.claude/settings.json's env block, then reopen. That moves your other sessions to the gateway too, open ones and past turns included. The background service lacks the gateway, and your organization's managed settings couldn't be loaded. No model request was sent.
+bglog=

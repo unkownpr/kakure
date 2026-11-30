@@ -1,0 +1,3 @@
+exit_code=0
+flags=--dangerously-skip-permissions
+cwd_files=

@@ -1,0 +1,9 @@
+exit_code=0
+flags=--bg 
+cwd_files=
+bg_id=524f9827
+bg_state=working | starting… |needs= None
+worker_pid=none worker_env=(no ANTHROPIC_BASE_URL / no process)
+daemon_env=(no ANTHROPIC_BASE_URL)
+daemon_log=
+bglog= ⚠ Remote managed settings failed to load (unexpected error) · no remote policy applied · /status for details~ ✻ Can't reach the API server — check your internet or DNS (EAI_AGAIN) · retrying in 1s · attempt 1/10 ~

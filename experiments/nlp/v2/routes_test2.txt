@@ -1,0 +1,2 @@
+ft-pruned R1
+ft-pruned R2m
