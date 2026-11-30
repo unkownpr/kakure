@@ -3,3 +3,14 @@ aho-corasick
 memchr
 ring
 zeroize
+# M1b (vekil): tokio current-thread, hyper h1, rustls+ring, gzip decode, sys sertlestirme
+tokio
+hyper
+hyper-util
+http-body-util
+bytes
+rustls
+tokio-rustls
+webpki-roots
+flate2
+libc

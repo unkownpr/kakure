@@ -8,11 +8,29 @@ publish = false
 [lib]
 path = "src/lib.rs"
 
+[[bin]]
+name = "kakure"
+path = "src/main.rs"
+
+[features]
+# Yalniz olcum ikilisi icin (tools/olc_m1.sh): redaksiyon/restore kapali "maskesiz vekil". Urun ikilisinde YOK (SPEC §8: env ile zayiflatma yok).
+bench-passthrough = []
+
 [dependencies]
 aho-corasick = "1"
 memchr = "2"
 ring = "0.17"
 zeroize = "1"
+tokio = { version = "1", features = ["rt", "net", "io-util", "process", "time", "signal"] }
+hyper = { version = "1", features = ["http1", "server", "client"] }
+hyper-util = { version = "0.1", features = ["tokio"] }
+http-body-util = "0.1"
+bytes = "1"
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12"] }
+webpki-roots = "1"
+flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
+libc = "0.2"
 
 [dev-dependencies]
 serde_json = "1"

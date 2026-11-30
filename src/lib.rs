@@ -3,10 +3,15 @@
 //! Public API ozeti icin `Redactor` ve `restore::{StreamRestorer, restore_body, restore_text}`.
 #![forbid(unsafe_code)]
 
+pub mod decode;
 pub mod detect;
 pub mod dialect;
 pub mod error;
+pub mod listener;
+pub mod proxy;
+pub mod report;
 pub mod restore;
+pub mod upstream;
 pub mod vault;
 pub mod walk;
 

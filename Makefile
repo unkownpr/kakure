@@ -36,7 +36,8 @@ define RUST_QA_IN
 set -eo pipefail
 fail() { echo "SEBEP: $$1"; exit 1; }
 rustup component add clippy >/dev/null 2>&1 || fail "clippy kurulamadi"
-cargo clippy --release -- -D warnings 2>&1 | tail -n 20 || fail "clippy"
+cargo clippy --release --all-targets -- -D warnings 2>&1 | tail -n 20 || fail "clippy"
+u=$$(grep -rnE 'unsafe[ {]' src | grep -v '^src/sys.rs' | grep -vE ':[0-9]+:\s*//' || true); [ -z "$$u" ] || fail "unsafe src/sys.rs disinda: $$u"
 d=$$(cargo tree -e normal --depth 1 --prefix none | tail -n +2 | awk '{print $$1}' | sort -u)
 for c in $$d; do grep -v '^#' deps.allow | grep -qxF "$$c" || fail "deps.allow'da yok: $$c"; done
 [ "$$(echo "$$d" | wc -l)" -le 15 ] || fail "dogrudan crate > 15 (SPEC §6)"
