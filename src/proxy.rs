@@ -19,7 +19,6 @@ use hyper::{
     header::{HeaderMap, HeaderName, HeaderValue, ACCEPT_ENCODING, CONNECTION, CONTENT_ENCODING, CONTENT_LENGTH, CONTENT_TYPE, HOST},
     Method, Request, Response, Uri,
 };
-use zeroize::Zeroize;
 use std::{
     cell::{Cell, RefCell},
     convert::Infallible,
