@@ -1,0 +1,9 @@
+infer scnsoft dev: 5200 texts in 64 s, loadavg 9.06
+infer scnsoft rdev: 6834 texts in 85 s, loadavg 9.17
+infer scnsoft test: 7400 texts in 91 s, loadavg 9.39
+infer scnsoft rtest: 12926 texts in 95 s, loadavg 7.57
+infer davlan-distil dev: 5200 texts in 192 s, loadavg 7.67
+infer davlan-distil rdev: 6834 texts in 139 s, loadavg 8.04
+infer davlan-distil test: 7400 texts in 261 s, loadavg 8.50
+infer davlan-distil rtest: 12926 texts in 467 s, loadavg 11.27
+infer wikineural dev: 5200 texts in 624 s, loadavg 15.43

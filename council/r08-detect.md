@@ -1,0 +1,40 @@
+# R08 — detect: DEĞERLENDİRME, RELEASE GATE'LERİ, DÜRÜST İDDİALAR ([E] = kendi tahminim; eşikler öneridir, ilk ölçümde yalnız sıkılaştırılır)
+## 1. Korpus: repo'da değer yok; seed'den, test anında, bellekte üretilir
+- **Üç parça:** (a) *generator'lar* — entity başına checksum-geçerli değer üreticisi (TCKN, VKN, Steuer-ID, DNI/NIE, My Number, RRN eski+yeni, Aadhaar, PAN, GSTIN, IBAN × ülke, Luhn kart × BIN, `+CC` ve ulusal mobil, ~45 secret biçimi, keyword-assignment); (b) *carrier şablonları* — slotlu metin dosyaları, 12 tür: `.env`, YAML, JSON log satırı, string-içinde-JSON (çift escape), SQL `INSERT` dump, başlıklı CSV, stack trace, `git log`, header'lı HTTP dump, `kubectl`/`docker` çıktısı, yorumlu kod, 7 dilde sohbet metni; (c) *kodlama varyantları* — ham, `\uXXXX`, full-width digit (JA/KO), Devanagari digit (HI), ayraç varyantları (boşluk / tire / NBSP).
+- **Boyut:** entity × locale satırı başına ≥ 1000 pozitif, her (entity × carrier × kodlama) hücresinde ≥ 200; secret kuralı başına ≥ 200. Toplam ≈ 40k örnek, ≈ 15k belge, ≈ 60 MB; 150 MB/s'de (r07-perf gate'i) < 1 s. Sabit seed; CI her koşuda yeniden üretir.
+- **Üç negatif türü de üretilir:** *yanlış-checksum near-miss* (entity başına 1000; strong sınıfta hiçbiri maskelenmemeli), *context üçlüsü* (tetikleyici pencerede / yok / leaf veya pencere dışında — son ikisinde maske beklenmez), *sahte-secret* (`ghp_xxxx…`, örnek anahtarlar).
+- **Döngüselliğe karşı (R1'deki en büyük riskim) üç kural:** (i) generator'lar validator kodunu **paylaşmaz**: test crate'inde spesifikasyondan ayrı yazılır, 03'ün yayımlanmış vektörleriyle doğrulanır (`12345678950`, `86095742719`, `DE89370400440532013000`, `123456789018`…); (ii) carrier'ların %30'u **hold-out**: kural yazan kişi görmez, gate yalnız hold-out'ta hesaplanır; (iii) dil başına tetikleyici listesinin native review durumu repo'da işaretlidir ve README tablosuna taşınır.
+- **Hard-negative, iki katman:** **H1 kod/config** (~3 MB commit edilmiş, lisansı uygun gerçek dosya: 5 lockfile, 2 minified bundle, 8 dilde kaynak; + üretilmiş hash/UUID/base64/SRI dökümleri, example-domain'li `git log`). **H2 sayı-yoğun** (üretilmiş: 11 haneli sipariş no CSV'si, s/ms/µs epoch logları, 10–13 haneli ID dump'ları, float tabloları; ~20 MB).
+## 2. Release gate tablosu (hold-out üzerinde; entity × locale satırı başına; aşım = exit 2)
+| Sınıf | Recall | Precision | Hard-negative |
+|---|---|---|---|
+| Secret-prefix | kural başına ≥ %99.5; canary seti %100 | sahte-secret'ta 0 maske | H1: lockfile/minified'da 0; kalan kodda ≤ 0.2 / 100 KB |
+| Strong-checksum (TCKN, Steuer-ID, IBAN, DNI/NIE, GSTIN, kart, MRZ, email, `+CC`) | satır başına ≥ %99; her carrier × kodlama hücresinde ≥ %97 | near-miss'lerin %100'ü reddedilir | H1: sınıf toplamı ≤ 0.5 / 100 KB; H2: aşağıdaki kural |
+| Weak + context (VKN, My Number, Aadhaar, RRN, SSN, PAN, Personalausweis) | tetikleyici penceredeyken ≥ %97 | tetikleyicisiz pozitiflerde 0 maske | H1 + H2: **0** (tek FP = fail) |
+| Keyword-assignment | ≥ %95 (n ≥ 2000; tırnaklı/tırnaksız, 6 operatör, düşük entropili parolalar dahil) | şablon/dolaylı referans negatiflerinde 0 maske | H1: lockfile'da 0; kodda ≤ 1.0 / 100 KB |
+| Ulusal mobil + context | tetikleyiciyle ≥ %95 | tetikleyicisiz 0 maske | H1: ≤ 0.1 / 100 KB **ve** scan maliyeti ≤ %5; tutmazsa v0.1'de OFF |
+| `terms.txt` | üretilen tüm varyantlarda %100 (TR/genel case, ASCII katlama, apostrof eki) | alt-dizi tuzaklarında (`Can` ⊂ `Cancel`) 0 maske | — |
+- **Tüm mask sınıfları toplamı H1'de ≤ 0.5 FP / 100 KB** (06 §4.3); lockfile / minified / UUID / hash katmanlarında **tam 0**. **Escape eşitliği:** aynı belgenin ham ve `\uXXXX` hâlinde span kümesi (offset eşlemesinden sonra) birebir aynı. **Regresyon:** herhangi bir hücrede önceki release'e göre > 0.5 puan recall düşüşü = fail (06 §4.4).
+- **R6 anlaşmazlığının sayısı (ulusal mobil):** r07-perf maliyet itirazını geri aldı; hakem yukarıdaki satır. H1'e hedefli tuzaklar eklenir: `mobile`, `cell`, `phone`, `tel` kelimelerinin sayısal literal yanında geçtiği kod (`mobileBreakpoint`, tablo `cell`'leri, UA string'leri). 1 MB'ta 1'den fazla FP → OFF.
+- **r05-perf (*)'a düzeltme ("TCKN/Steuer-ID > 0.5 FP/100 KB çıkarsa context'e düşer"):** bu eşik yalnız **H1**'de anlamlı. H2'de rastgele 11 haneli sayının ≈ %1.4'ü matematik gereği geçer (R6 hesabım) → 100 KB'lık sipariş-no CSV'sinde ≈ 116 maske; hiçbir implementasyon 0.5'i tutamaz. H2 kuralı: ölçülen oran **≤ teorik oran + 0.2 puan** (üstü = validator hatası). Bu maskeler reversible ve eşitlik korunur; bedel modelin o ID'ler üzerinde aritmetik/sıralama yapamaması. Karşılığı: başlığı pencere dışında kalan TCKN sütununu kaçırmamak. README'ye tek cümle olarak girer; context'e düşürmeyi önermiyorum.
+## 3. Dış setler: CI bağımlılığı değil, release kontrol listesi
+- `eval/external/<set>.sh --data <yerel dizin>`: indirme yapmaz, veri repo'ya girmez; elle, release başına bir kez koşar. Sonuç `eval/RESULTS.md`'ye tarih + veri seti sürümü + lisans notu + binary hash'iyle commit edilir. Kullanımdan önce şartlar okunur (06 §7: REDACT `DATASET_TERMS.md`, ai4privacy 400k lisansı açık madde).
+- **CredData** → secret-prefix + keyword-assignment için gerçek dağılım. Hedef (gate değil): recall ≥ 0.80 @ precision ≥ 0.85 (06 §4.3). gitleaks satırıyla (P 0.526 / R 0.244, eski sürüm — 06 §4.2) karşılaştırma **yalnız** aynı harness'ta ikisi de koşarsa yazılır.
+- **ai4privacy** (500k: DE/ES/HI/EN; 3M: JA/KO) → yalnız kapsadığımız etiketler (email, telefon, kimlik, kart, IBAN) için etiket eşleme tablosuyla; isim/adres satırları `names on` yoksa "kapsam dışı" diye raporlanır, ortalamaya katılmaz.
+- **REDACT** → altı hedef dili birlikte içeren tek set (06 §4.1); TR/JA/KO için tek dış gerçeklik kontrolü. Presidio'nun 0.195'i ile kıyas, aynı skorlamayla Presidio'yu kendimiz koşmadıkça yazılmaz.
+- **Tripwire (gate değil):** kapsanan bir sınıfta dış recall < %80 ise release durur, fark açıklanır veya README satırı düşürülür. Sentetik–dış farkı her zaman yayınlanır; döngüselliğin tek ölçüsü budur.
+- İsim için ayrıca dil başına 150 elle yazılmış (uydurma kişiler, commit edilebilir) agent-biçimli belge (R7).
+## 4. README: locale başına dürüst tablo (sayılar CI çıktısından üretilir, elle yazılmaz — r07-advocate kuralına katılıyorum)
+| Locale | Her zaman maskelenir | Yalnız yanında anahtar kelime varsa | Maskelenmez | Tetikleyici review |
+|---|---|---|---|---|
+| TR | TCKN, TR IBAN, `+90` tel | VKN, `05xx` mobil¹ | plaka, adres, isim² | native ✔ / ✗ |
+| EN/US | — | tireli SSN, `(NXX)` tel¹ | çıplak 9 hane, isim² | … |
+| DE / ES | Steuer-ID, IBAN / DNI, NIE, IBAN | Personalausweis / mobil¹ | Steuernummer, CIF, isim² | … |
+| JA / KO | — / eski-checksum'lı tireli RRN | My Number / RRN, mobil¹ | posta kodu, isim² | … |
+| HI/IN | GSTIN | Aadhaar, PAN, mobil¹ | voter ID, isim² | … |
+Her hücrenin yanında ölçülen recall; ¹ gate'i geçerse; ² `terms.txt`'e yazılanlar hariç (ve varsa `names on`, script başına ölçülen precision/recall ile).
+- **Sabit üç cümle:** "Sayılar sentetik, agent-biçimli korpustandır; gerçek metinde daha düşük olabilir (dış set farkı: tablo)." · "Anahtar kelime aynı metin parçasında ve ~64 byte içinde değilse zayıf kimlikler maskelenmez." · "Rastgele 11 haneli sayıların ~%1.4'ü kimlik numarası sayılıp maskelenir; geri dönüşlüdür." **Yazılmayacaklar:** "anonimleştirir", "KVKK/GDPR uyumlu", "tüm kişisel veriler", tablosuz "7 dil desteği", tek harmanlanmış F1. **r07-advocate'e teslim:** vocab-pruned model eğitimi v0.1 kritik yolunda değil; spike paralel koşar, v0.1 isimde `terms.txt` ile çıkar.
+KARAR ÖNERİSİ:
+1. Korpus = bağımsız generator'lar × 12 carrier × kodlama varyantları, satır başına ≥ 1000 örnek, %30 hold-out şablon; H1 (kod) + H2 (sayı-yoğun) hard-negative.
+2. §2 tablosu release gate: strong ≥ %99, weak+context ≥ %97 ve 0 FP, keyword ≥ %95, H1 toplam ≤ 0.5 FP/100 KB, lockfile'da 0; ulusal mobil ≤ 0.1/100 KB tutarsa açık; H2'de teorik oran + 0.2 puan.
+3. CredData / ai4privacy / REDACT elle koşan release kontrolü + < %80 tripwire; README tablosu CI'dan üretilir.

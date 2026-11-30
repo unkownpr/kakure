@@ -1,0 +1,53 @@
+ALIGN ES [('▁Á', 1), ('ya', 1), ('x', 1), ('▁el', 1), ('▁Grande', 1)] | gold: [('Áyax el Grande', 'PERSON')]
+ALIGN DE [('▁Frank', 1), ('▁Che', 1), ('ster', 1), ('ton', 1), ('▁George', 1), ('▁Alan', 1), ('▁Thomas', 1)] | gold: [('Frank Chesterton', 'PERSON'), ('George Alan Thomas', 'PERSON')]
+ALIGN TR [('▁Fatih', 2), ('▁Mahallesi', 2), (',', 2), ('▁Za', 2), ('mbak', 2), ('▁Sokak', 2), ('▁No', 2), (':', 2), ('▁100', 2), ('▁Daire', 2), ('▁16', 2), (',', 2), ('▁26', 2), ('130', 2), ('▁Tep', 2), ('e', 2), ('başı', 2), ('/', 2), ('E', 2), ('ski', 2), ('şehir', 2)] | gold: [('Fatih Mahallesi, Zambak Sokak No: 100 Daire 16, 26130 Tepebaşı/Eskişehir', 'ADDRESS')]
+ALIGN KO [('▁캐', 1), ('럴', 1), ('라인', 1), ('▁보', 1), ('즈', 1), ('니아', 1), ('키', 1)] | gold: [('캐럴라인 보즈니아키', 'PERSON')]
+ALIGN ES [('▁Oliver', 1), ('▁Kah', 1), ('n', 1), ('▁I', 1), ('ker', 1), ('▁Cas', 1), ('illas', 1), ('▁David', 1), ('▁Beckham', 1), ('▁Roberto', 1), ('▁Carlos', 1), ('▁Ryan', 1), ('▁Gi', 1), ('gg', 1), ('s', 1), ('▁Clare', 1), ('nce', 1), ('▁See', 1), ('dorf', 1), ('▁Paul', 1), ('▁Schol', 1), ('es', 1), ('▁Xa', 1), ('vi', 1), ('▁Luís', 1), ('▁Fi', 1), ('go', 1), ('▁Ra', 1), ('úl', 1), ('▁González', 1), ('▁Andrea', 1), ('▁Pir', 1), ('lo', 1)] | gold: [('Oliver Kahn', 'PERSON'), ('Iker Casillas', 'PERSON'), ('David Beckham', 'PERSON'), ('Roberto Carlos', 'PERSON'), ('Ryan Giggs', 'PERSON'), ('Clarence Seedorf', 'PERSON'), ('Paul Scholes', 'PERSON'), ('Xavi', 'PERSON'), ('Luís Figo', 'PERSON'), ('Raúl González', 'PERSON'), ('Andrea Pirlo', 'PERSON')]
+ALIGN ES [('▁El', 1), ('vin', 1), ('▁Jones', 1)] | gold: [('Records', 'ORG'), ('Elvin Jones', 'PERSON')]
+ALIGN ES [('▁Howard', 1), ('▁Good', 1), ('all', 1)] | gold: [('Howard Goodall', 'PERSON')]
+ALIGN DE [('▁Natal', 1), ('ie', 1), ('▁Im', 1), ('bru', 1), ('glia', 1)] | gold: [('Natalie Imbruglia', 'PERSON')]
+ALIGN HI [] | gold: [('संयुक्त राज्य जनगणना ब्यूरो', 'ORG')]
+ALIGN EN [] | gold: [('Aschaffenburg', 'LOC'), ('Germany', 'LOC')]
+ALIGN JA [('▁', 1), ('ジェ', 1), ('フ', 1), ('・', 1), ('ハー', 1), ('ディー', 1)] | gold: [('ジェフ・ハーディー', 'PERSON')]
+ALIGN JA [('▁', 1), ('孝', 1), ('武', 1), ('康', 1), ('雄', 1)] | gold: [('孝武康雄', 'PERSON')]
+ALIGN ES [('▁Pag', 1), ('li', 1), ('uca', 1)] | gold: [('Pagliuca', 'PERSON')]
+ALIGN ES [] | gold: [('Alcolea del Río', 'LOC')]
+ALIGN TR [] | gold: [('Remedy Entertainment', 'ORG')]
+ALIGN JA [] | gold: [('南アパラチア山脈', 'LOC'), ('オクラホマ州', 'LOC'), ('ナチェズ', 'LOC')]
+ALIGN ES [] | gold: [('Unión Internacional para la Conservación de la Naturaleza', 'ORG')]
+ALIGN TR [('▁Aur', 1), ('él', 1), ('ien', 1), ('▁Gel', 1), ('ler', 1)] | gold: [('Aurélien Geller', 'PERSON')]
+ALIGN TR [('▁Kemal', 1), ('etti', 1), ('n', 1), ('▁Bella', 1), ('my', 1)] | gold: [('Kemalettin Bellamy', 'PERSON')]
+ALIGN DE [('▁Gou', 1), ('verne', 1), ('ur', 1)] | gold: [('Gouverneur', 'PERSON'), ('Bundesstaates', 'LOC'), ('Tennessee', 'LOC')]
+ALIGN DE [] | gold: [('Universität Isfahan', 'ORG'), ('Isfahan', 'LOC')]
+ALIGN EN [] | gold: [('Egypt', 'LOC')]
+ALIGN EN [('▁Raj', 1), ('on', 1), ('▁Ro', 1), ('ndo', 1)] | gold: [('Rajon Rondo', 'PERSON'), ('Boston Celtics', 'ORG')]
+ALIGN ES [] | gold: [('Lewis ( Kansas )', 'LOC')]
+ALIGN KO [('▁목', 1), ('종', 1)] | gold: [('요', 'LOC'), ('목종', 'PERSON')]
+ALIGN DE [] | gold: [('Mödlareuth', 'LOC'), ('Innerdeutsche Grenze', 'LOC')]
+ALIGN EN [('▁Sylv', 1), ('ia', 1), ('▁Gang', 1)] | gold: [('Sylvia Gang', 'PERSON')]
+ALIGN TR [('▁Bill', 1), ('ie', 1), ('▁Jean', 1), ('▁King', 1)] | gold: [('Billie Jean King', 'PERSON')]
+ALIGN EN [] | gold: [('CONCACAF', 'ORG')]
+ALIGN ES [('▁Anatoli', 1), ('▁Vas', 1), ('í', 1), ('li', 1), ('evi', 1), ('ch', 1), ('▁Lia', 1), ('pid', 1), ('evski', 1)] | gold: [('Anatoli Vasílievich Liapidevski', 'PERSON')]
+ALIGN ES [('▁Te', 1), ('imu', 1), ('raz', 1), ('▁Brown', 1), ('e', 1)] | gold: [('Teimuraz Browne', 'PERSON')]
+ALIGN TR [('▁Rock', 1)] | gold: [('Rock', 'PERSON')]
+ALIGN EN [] | gold: [('St. Marys River ( Michigan–Ontario )', 'LOC')]
+ALIGN TR [('▁De', 1), ('an', 1)] | gold: [('Dean', 'PERSON')]
+ALIGN ES [] | gold: [('Campeonato Canadiense de Fútbol', 'ORG')]
+train: 32000 sequences, 1000 steps, batch 32, max_len 96, lr 6.666666666666667e-07, trainable params 10.7M, layers 12, loadavg 19.29
+step 5/1000 loss 0.0260 tokens 2241 elapsed 17s loadavg 21.25
+step 10/1000 loss 0.0275 tokens 5764 elapsed 40s loadavg 20.78
+step 20/1000 loss 0.0338 tokens 13507 elapsed 97s loadavg 21.80
+step 50/1000 loss 0.0952 tokens 33116 elapsed 226s loadavg 15.18
+step 100/1000 loss 0.1295 tokens 66421 elapsed 382s loadavg 9.66
+step 150/1000 loss 0.1224 tokens 99041 elapsed 510s loadavg 7.31
+step 200/1000 loss 0.1104 tokens 132811 elapsed 703s loadavg 9.54
+step 250/1000 loss 0.1081 tokens 165822 elapsed 837s loadavg 8.17
+step 300/1000 loss 0.0999 tokens 199619 elapsed 959s loadavg 7.69
+step 350/1000 loss 0.0941 tokens 233770 elapsed 1087s loadavg 7.81
+step 400/1000 loss 0.0975 tokens 267763 elapsed 1183s loadavg 6.95
+step 450/1000 loss 0.1069 tokens 301636 elapsed 1307s loadavg 8.38
+step 500/1000 loss 0.0903 tokens 335888 elapsed 1437s loadavg 8.52
+step 550/1000 loss 0.0856 tokens 369576 elapsed 1667s loadavg 12.86
+step 600/1000 loss 0.0978 tokens 402752 elapsed 1973s loadavg 10.56
+step 650/1000 loss 0.0938 tokens 436278 elapsed 2194s loadavg 10.08
+step 700/1000 loss 0.0942 tokens 469640 elapsed 2546s loadavg 15.20

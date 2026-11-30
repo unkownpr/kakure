@@ -1,0 +1,9 @@
+$ spike --bench-scan data/neg200k.txt 200
+RESULT input=data/neg200k.txt op=scan_only iters=200 reps=5 MBps_med=199.7 min=152.8 max=211.7 ms100KB_med=0.5128 min=0.4836 max=0.6701
+RESULT input=data/neg200k.txt op=redact_cold_vault iters=200 reps=5 MBps_med=165.4 min=112.8 max=197.1 ms100KB_med=0.6190 min=0.5194 max=0.9076
+$ spike --bench-scan data/corpus2000.bin 200
+RESULT input=data/corpus2000.bin op=scan_only iters=200 reps=5 MBps_med=119.0 min=95.5 max=138.8 ms100KB_med=0.8603 min=0.7375 max=1.0721
+RESULT input=data/corpus2000.bin op=redact_cold_vault iters=200 reps=5 MBps_med=37.7 min=32.2 max=49.7 ms100KB_med=2.7157 min=2.0624 max=3.1849
+$ spike --bench-scan data/neg2m.txt 200
+RESULT input=data/neg2m.txt op=scan_only iters=200 reps=5 MBps_med=131.8 min=94.5 max=170.1 ms100KB_med=0.7772 min=0.6019 max=1.0835
+RESULT input=data/neg2m.txt op=redact_cold_vault iters=200 reps=5 MBps_med=105.4 min=91.6 max=125.9 ms100KB_med=0.9718 min=0.8136 max=1.1182

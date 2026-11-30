@@ -1,0 +1,6 @@
+$ spike --bench-vault data/neg200k.txt 200
+RESULT input=data/neg200k.txt op=redact_empty_vault iters=200 reps=5 MBps_med=100.8 min=92.0 max=147.1 ms100KB_med=1.0160 min=0.6959 max=1.1136
+INFO vault_entries=1024 (hedef 1024 + girdiden gelen FP'ler)
+RESULT input=data/neg200k.txt op=redact_full_vault_prebuilt_ac iters=200 reps=5 MBps_med=141.5 min=92.8 max=150.7 ms100KB_med=0.7235 min=0.6797 max=1.1032
+RESULT input=data/neg200k.txt op=redact_full_vault_rebuild_ac iters=200 reps=5 MBps_med=9.3 min=7.9 max=13.0 ms100KB_med=11.0589 min=7.8752 max=13.0020
+RESULT input=data/neg200k.txt op=ac_rebuild_only iters=200 ms_per_rebuild=21.6981

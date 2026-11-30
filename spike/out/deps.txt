@@ -1,0 +1,35 @@
+$ cargo tree --depth 1 -e normal,build --prefix none
+spike v0.0.0 (/w)
+aho-corasick v1.1.5
+bytes v1.12.2
+http-body-util v0.1.5
+hyper v1.13.0
+hyper-util v0.1.21
+memchr v2.8.3
+ring v0.17.14
+rustls v0.23.46
+tokio v1.54.1
+tokio-rustls v0.26.6
+webpki-roots v1.0.12
+
+$ cargo tree --depth 1 -e normal,build --prefix none --no-default-features
+spike v0.0.0 (/w)
+aho-corasick v1.1.5
+bytes v1.12.2
+http-body-util v0.1.5
+hyper v1.13.0
+hyper-util v0.1.21
+memchr v2.8.3
+ring v0.17.14
+tokio v1.54.1
+
+direkt (tls): 11
+direkt (tls'siz): 8
+toplam benzersiz crate, cargo tree (tls, normal+build): 44 (kök dahil)
+toplam benzersiz crate, cargo tree (tls'siz): 33 (kök dahil)
+Cargo.lock [[package]] sayısı: 50 (kök dahil; tüm platformlar)
+
+$ cargo tree -e all --prefix none | grep -E <yasak listesi>
+(eşleşme yok)
+$ grep -E "^name = (yasak)" Cargo.lock
+(eşleşme yok)

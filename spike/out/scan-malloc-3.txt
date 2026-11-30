@@ -1,0 +1,3 @@
+$ MALLOC_TRIM_THRESHOLD_=1073741824 MALLOC_MMAP_THRESHOLD_=1073741824 spike --bench-scan data/neg2m.txt 200
+RESULT input=data/neg2m.txt op=scan_only iters=200 reps=5 MBps_med=137.0 min=117.3 max=189.0 ms100KB_med=0.7474 min=0.5419 max=0.8729
+RESULT input=data/neg2m.txt op=redact_cold_vault iters=200 reps=5 MBps_med=149.5 min=124.4 max=189.1 ms100KB_med=0.6848 min=0.5415 max=0.8232

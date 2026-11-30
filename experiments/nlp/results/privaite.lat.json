@@ -1,0 +1,90 @@
+{
+ "key": "privaite",
+ "n_records": 5410,
+ "repo": "crp4222/privaite-pii-minilm",
+ "onnx_file": "onnx/model_int8.onnx",
+ "disk_mb": {
+  "onnx": 118.08701,
+  "tok": 17.098185
+ },
+ "id2label": {
+  "0": "O",
+  "1": "B-PERSON",
+  "2": "I-PERSON",
+  "3": "B-CONTACT",
+  "4": "I-CONTACT",
+  "5": "B-ADDRESS",
+  "6": "I-ADDRESS",
+  "7": "B-GOV_ID",
+  "8": "I-GOV_ID",
+  "9": "B-FINANCIAL",
+  "10": "I-FINANCIAL",
+  "11": "B-SECRET",
+  "12": "I-SECRET",
+  "13": "B-NETWORK_ID",
+  "14": "I-NETWORK_ID",
+  "15": "B-RECORD_ID",
+  "16": "I-RECORD_ID",
+  "17": "B-DATE_OF_BIRTH",
+  "18": "I-DATE_OF_BIRTH",
+  "19": "B-DATE",
+  "20": "I-DATE",
+  "21": "B-LOCATION",
+  "22": "I-LOCATION",
+  "23": "B-ORGANIZATION",
+  "24": "I-ORGANIZATION",
+  "25": "B-AGE",
+  "26": "I-AGE",
+  "27": "B-DEMOGRAPHIC",
+  "28": "I-DEMOGRAPHIC",
+  "29": "B-OTHER",
+  "30": "I-OTHER"
+ },
+ "person_labels": [
+  "PERSON"
+ ],
+ "addr_labels": [
+  "ADDRESS"
+ ],
+ "load_ms": 7189.931902103126,
+ "first_infer_ms": 53.21951396763325,
+ "rss_before_load_mb": 78.625,
+ "rss_loaded_mb": 489.01953125,
+ "runtime": {
+  "onnxruntime_version": "1.32.0",
+  "onnxruntime_pkg_mb": 79.855215,
+  "onnxruntime_lib_mb": 36.644168,
+  "tokenizers_pkg_mb": 11.610318
+ },
+ "latency": {
+  "short200": {
+   "n": 200,
+   "chars": 40000,
+   "ms_per_1k_p50": 875.555700622499,
+   "ms_per_1k_p95": 1848.9106092602015,
+   "ms_abs_p50": 175.1111401244998,
+   "ms_abs_p95": 369.7821218520403,
+   "cpu_ms_per_1k": 1142.5
+  },
+  "msg500": {
+   "n": 50,
+   "chars": 25000,
+   "ms_per_1k_p50": 521.0088221356273,
+   "ms_per_1k_p95": 972.0014063641429,
+   "ms_abs_p50": 260.50441106781363,
+   "ms_abs_p95": 486.00070318207145,
+   "cpu_ms_per_1k": 807.5999999999996
+  },
+  "long4000": {
+   "n": 12,
+   "chars": 48000,
+   "ms_per_1k_p50": 800.9961427887902,
+   "ms_per_1k_p95": 934.6964565338567,
+   "ms_abs_p50": 3203.9845711551607,
+   "ms_abs_p95": 3738.7858261354268,
+   "cpu_ms_per_1k": 1090.0000000000002
+  }
+ },
+ "rss_end_mb": 533.4140625,
+ "rss_peak_mb": 533.4140625
+}

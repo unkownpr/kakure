@@ -1,0 +1,4 @@
+exit_code=0
+flags=--allowedTools Bash
+marker=MARKER_S1 ABSENT
+cwd_files=

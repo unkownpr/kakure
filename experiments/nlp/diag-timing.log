@@ -1,0 +1,9 @@
+privaite EN prose 200 chars (48 tokens): p50 145.1 ms, min 65.9 ms -> 725.5 ms/1K chars (p50), 3.02 ms/token; loadavg 17.81
+privaite EN prose 1000 chars (223 tokens): p50 336.6 ms, min 267.4 ms -> 336.6 ms/1K chars (p50), 1.51 ms/token; loadavg 17.74
+spin=1 privaite EN prose 200 chars (48 tokens): p50 92.4 ms, min 56.0 ms -> 461.9 ms/1K chars (p50), 1.92 ms/token; loadavg 17.50
+spin=1 privaite EN prose 1000 chars (223 tokens): p50 421.1 ms, min 251.6 ms -> 421.1 ms/1K chars (p50), 1.89 ms/token; loadavg 19.37
+scnsoft EN prose 200 chars (48 tokens): p50 47.0 ms, min 26.9 ms -> 234.8 ms/1K chars (p50), 0.98 ms/token; loadavg 19.15
+scnsoft EN prose 1000 chars (223 tokens): p50 202.4 ms, min 103.7 ms -> 202.4 ms/1K chars (p50), 0.91 ms/token; loadavg 18.81
+spin=1 scnsoft EN prose 200 chars (48 tokens): p50 26.5 ms, min 14.5 ms -> 132.4 ms/1K chars (p50), 0.55 ms/token; loadavg 18.94
+spin=1 scnsoft EN prose 1000 chars (223 tokens): p50 223.3 ms, min 149.1 ms -> 223.3 ms/1K chars (p50), 1.00 ms/token; loadavg 21.58
+sgemm 768^3, 2 threads: best 13.3 ms = 67.9 GFLOPS; loadavg 19.85 19.72 17.77 44/1777 84

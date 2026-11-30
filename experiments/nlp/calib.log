@@ -1,0 +1,1 @@
+sgemm 768^3, 2 threads: best 6.7 ms = 135.9 GFLOPS; loadavg 16.91 17.08 15.10 15/1753 10

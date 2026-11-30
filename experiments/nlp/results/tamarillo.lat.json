@@ -1,0 +1,102 @@
+{
+ "key": "tamarillo",
+ "n_records": 5410,
+ "repo": "Tamarillo/pii-secrets-guard-small",
+ "onnx_file": "onnx/model_quantized.onnx",
+ "disk_mb": {
+  "onnx": 437.419572,
+  "tok": 34.363289
+ },
+ "id2label": {
+  "0": "O",
+  "1": "B-PERSON",
+  "2": "I-PERSON",
+  "3": "B-EMAIL_ADDRESS",
+  "4": "I-EMAIL_ADDRESS",
+  "5": "B-PHONE_NUMBER",
+  "6": "I-PHONE_NUMBER",
+  "7": "B-STREET_ADDRESS",
+  "8": "I-STREET_ADDRESS",
+  "9": "B-POSTAL_CODE",
+  "10": "I-POSTAL_CODE",
+  "11": "B-DATE_OF_BIRTH",
+  "12": "I-DATE_OF_BIRTH",
+  "13": "B-SSN",
+  "14": "I-SSN",
+  "15": "B-GOVERNMENT_ID",
+  "16": "I-GOVERNMENT_ID",
+  "17": "B-PASSPORT",
+  "18": "I-PASSPORT",
+  "19": "B-DRIVER_LICENSE",
+  "20": "I-DRIVER_LICENSE",
+  "21": "B-CREDIT_CARD",
+  "22": "I-CREDIT_CARD",
+  "23": "B-IBAN_CODE",
+  "24": "I-IBAN_CODE",
+  "25": "B-BANK_ACCOUNT",
+  "26": "I-BANK_ACCOUNT",
+  "27": "B-MEDICAL_ID",
+  "28": "I-MEDICAL_ID",
+  "29": "B-USERNAME",
+  "30": "I-USERNAME",
+  "31": "B-IP_ADDRESS",
+  "32": "I-IP_ADDRESS",
+  "33": "B-PASSWORD",
+  "34": "I-PASSWORD",
+  "35": "B-API_KEY",
+  "36": "I-API_KEY",
+  "37": "B-AUTH_TOKEN",
+  "38": "I-AUTH_TOKEN",
+  "39": "B-DATABASE_URI",
+  "40": "I-DATABASE_URI",
+  "41": "B-PRIVATE_KEY",
+  "42": "I-PRIVATE_KEY"
+ },
+ "person_labels": [
+  "PERSON"
+ ],
+ "addr_labels": [
+  "STREET_ADDRESS"
+ ],
+ "load_ms": 19445.13964606449,
+ "first_infer_ms": 462.62230165302753,
+ "rss_before_load_mb": 123.34765625,
+ "rss_loaded_mb": 927.62109375,
+ "runtime": {
+  "onnxruntime_version": "1.32.0",
+  "onnxruntime_pkg_mb": 79.855215,
+  "onnxruntime_lib_mb": 36.644168,
+  "tokenizers_pkg_mb": 11.610318
+ },
+ "latency": {
+  "short200": {
+   "n": 200,
+   "chars": 40000,
+   "ms_per_1k_p50": 1684.9481803365052,
+   "ms_per_1k_p95": 3071.558279916644,
+   "ms_abs_p50": 336.98963606730103,
+   "ms_abs_p95": 614.3116559833288,
+   "cpu_ms_per_1k": 2255.75
+  },
+  "msg500": {
+   "n": 50,
+   "chars": 25000,
+   "ms_per_1k_p50": 950.3937540575862,
+   "ms_per_1k_p95": 1381.678007543087,
+   "ms_abs_p50": 475.1968770287931,
+   "ms_abs_p95": 690.8390037715435,
+   "cpu_ms_per_1k": 1395.999999999999
+  },
+  "long4000": {
+   "n": 12,
+   "chars": 48000,
+   "ms_per_1k_p50": 1283.084851806052,
+   "ms_per_1k_p95": 1956.4056767849252,
+   "ms_abs_p50": 5132.339407224208,
+   "ms_abs_p95": 7825.622707139701,
+   "cpu_ms_per_1k": 2045.6250000000007
+  }
+ },
+ "rss_end_mb": 928.11328125,
+ "rss_peak_mb": 957.7109375
+}

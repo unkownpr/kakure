@@ -1,0 +1,4 @@
+exit_code=1
+flags=--dangerously-skip-permissions
+marker=MARKER_S2 ABSENT
+cwd_files=

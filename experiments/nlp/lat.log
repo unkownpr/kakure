@@ -1,0 +1,38 @@
+huggingface_hub   2.5.0
+numpy             2.5.5
+onnxruntime       1.32.0
+tokenizers        0.23.3
+model name	: Intel(R) Xeon(R) CPU E5-2699C v4 @ 2.20GHz
+avx2 loadavg: 10.52 13.17 13.05 4/1638 16
+=== rules phase=lat 12:14:57
+rules short200 {'n': 200, 'chars': 40000, 'ms_per_1k_p50': 0.28470996767282486, 'ms_per_1k_p95': 2.2421381436288357, 'ms_abs_p50': 0.05694199353456497, 'ms_abs_p95': 0.44842762872576714, 'cpu_ms_per_1k': 0.75}
+rules msg500 {'n': 50, 'chars': 25000, 'ms_per_1k_p50': 0.25809742510318756, 'ms_per_1k_p95': 0.5629947409033775, 'ms_abs_p50': 0.12904871255159378, 'ms_abs_p95': 0.28149737045168877, 'cpu_ms_per_1k': 0.39999999999999925}
+rules long4000 {'n': 12, 'chars': 48000, 'ms_per_1k_p50': 0.2791699953377247, 'ms_per_1k_p95': 0.3220826620236039, 'ms_abs_p50': 1.1166799813508987, 'ms_abs_p95': 1.2883306480944157, 'cpu_ms_per_1k': 0.2083333333333335}
+=== privaite phase=lat 12:14:58
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+privaite id2label used: {"0": "O", "1": "B-PERSON", "2": "I-PERSON", "3": "B-CONTACT", "4": "I-CONTACT", "5": "B-ADDRESS", "6": "I-ADDRESS", "7": "B-GOV_ID", "8": "I-GOV_ID", "9": "B-FINANCIAL", "10": "I-FINANCIAL", "11": "B-SECRET", "12": "I-SECRET", "13": "B-NETWORK_ID", "14": "I-NETWORK_ID", "15": "B-RECORD_ID", "16": "I-RECORD_ID", "17": "B-DATE_OF_BIRTH", "18": "I-DATE_OF_BIRTH", "19": "B-DATE", "20": "I-DATE", "21": "B-LOCATION", "22": "I-LOCATION", "23": "B-ORGANIZATION", "24": "I-ORGANIZATION", "25": "B-AGE", "26": "I-AGE", "27": "B-DEMOGRAPHIC", "28": "I-DEMOGRAPHIC", "29": "B-OTHER", "30": "I-OTHER"}
+PERSON <- {'PERSON'} ADDRESS <- {'ADDRESS'}
+privaite short200 {'n': 200, 'chars': 40000, 'ms_per_1k_p50': 875.555700622499, 'ms_per_1k_p95': 1848.9106092602015, 'ms_abs_p50': 175.1111401244998, 'ms_abs_p95': 369.7821218520403, 'cpu_ms_per_1k': 1142.5}
+privaite msg500 {'n': 50, 'chars': 25000, 'ms_per_1k_p50': 521.0088221356273, 'ms_per_1k_p95': 972.0014063641429, 'ms_abs_p50': 260.50441106781363, 'ms_abs_p95': 486.00070318207145, 'cpu_ms_per_1k': 807.5999999999996}
+privaite long4000 {'n': 12, 'chars': 48000, 'ms_per_1k_p50': 800.9961427887902, 'ms_per_1k_p95': 934.6964565338567, 'ms_abs_p50': 3203.9845711551607, 'ms_abs_p95': 3738.7858261354268, 'cpu_ms_per_1k': 1090.0000000000002}
+=== scnsoft phase=lat 12:16:36
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+scnsoft id2label used: {"0": "O", "1": "B-PERSON", "2": "I-PERSON", "3": "B-ORGANIZATION", "4": "I-ORGANIZATION", "5": "B-LOCATION", "6": "I-LOCATION", "7": "B-ADDRESS", "8": "I-ADDRESS", "9": "B-DATE_TIME", "10": "I-DATE_TIME"}
+PERSON <- {'PERSON'} ADDRESS <- {'ADDRESS'}
+scnsoft short200 {'n': 200, 'chars': 40000, 'ms_per_1k_p50': 235.65883981063962, 'ms_per_1k_p95': 390.774414408952, 'ms_abs_p50': 47.131767962127924, 'ms_abs_p95': 78.1548828817904, 'cpu_ms_per_1k': 353.5}
+scnsoft msg500 {'n': 50, 'chars': 25000, 'ms_per_1k_p50': 271.0567098110914, 'ms_per_1k_p95': 556.9906178861856, 'ms_abs_p50': 135.5283549055457, 'ms_abs_p95': 278.4953089430928, 'cpu_ms_per_1k': 404.80000000000007}
+scnsoft long4000 {'n': 12, 'chars': 48000, 'ms_per_1k_p50': 556.1311467317864, 'ms_per_1k_p95': 677.9737819451839, 'ms_abs_p50': 2224.5245869271457, 'ms_abs_p95': 2711.8951277807355, 'cpu_ms_per_1k': 699.3749999999999}
+=== tamarillo phase=lat 12:17:30
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+tamarillo id2label used: {"0": "O", "1": "B-PERSON", "2": "I-PERSON", "3": "B-EMAIL_ADDRESS", "4": "I-EMAIL_ADDRESS", "5": "B-PHONE_NUMBER", "6": "I-PHONE_NUMBER", "7": "B-STREET_ADDRESS", "8": "I-STREET_ADDRESS", "9": "B-POSTAL_CODE", "10": "I-POSTAL_CODE", "11": "B-DATE_OF_BIRTH", "12": "I-DATE_OF_BIRTH", "13": "B-SSN", "14": "I-SSN", "15": "B-GOVERNMENT_ID", "16": "I-GOVERNMENT_ID", "17": "B-PASSPORT", "18": "I-PASSPORT", "19": "B-DRIVER_LICENSE", "20": "I-DRIVER_LICENSE", "21": "B-CREDIT_CARD", "22": "I-CREDIT_CARD", "23": "B-IBAN_CODE", "24": "I-IBAN_CODE", "25": "B-BANK_ACCOUNT", "26": "I-BANK_ACCOUNT", "27": "B-MEDICAL_ID", "28": "I-MEDICAL_ID", "29": "B-USERNAME", "30": "I-USERNAME", "31": "B-IP_ADDRESS", "32": "I-IP_ADDRESS", "33": "B-PASSWORD", "34": "I-PASSWORD", "35": "B-API_KEY", "36": "I-API_KEY", "37": "B-AUTH_TOKEN", "38": "I-AUTH_TOKEN", "39": "B-DATABASE_URI", "40": "I-DATABASE_URI", "41": "B-PRIVATE_KEY", "42": "I-PRIVATE_KEY"}
+PERSON <- {'PERSON'} ADDRESS <- {'STREET_ADDRESS'}
+tamarillo short200 {'n': 200, 'chars': 40000, 'ms_per_1k_p50': 1684.9481803365052, 'ms_per_1k_p95': 3071.558279916644, 'ms_abs_p50': 336.98963606730103, 'ms_abs_p95': 614.3116559833288, 'cpu_ms_per_1k': 2255.75}
+tamarillo msg500 {'n': 50, 'chars': 25000, 'ms_per_1k_p50': 950.3937540575862, 'ms_per_1k_p95': 1381.678007543087, 'ms_abs_p50': 475.1968770287931, 'ms_abs_p95': 690.8390037715435, 'cpu_ms_per_1k': 1395.999999999999}
+tamarillo long4000 {'n': 12, 'chars': 48000, 'ms_per_1k_p50': 1283.084851806052, 'ms_per_1k_p95': 1956.4056767849252, 'ms_abs_p50': 5132.339407224208, 'ms_abs_p95': 7825.622707139701, 'cpu_ms_per_1k': 2045.6250000000007}
+=== kiji phase=lat 12:20:55
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+kiji id2label used: {"0": "O", "1": "B-SURNAME", "2": "I-SURNAME", "3": "B-FIRSTNAME", "4": "I-FIRSTNAME", "5": "B-BUILDINGNUM", "6": "I-BUILDINGNUM", "7": "B-DATEOFBIRTH", "8": "I-DATEOFBIRTH", "9": "B-EMAIL", "10": "I-EMAIL", "11": "B-PHONENUMBER", "12": "I-PHONENUMBER", "13": "B-CITY", "14": "I-CITY", "15": "B-URL", "16": "I-URL", "17": "B-COMPANYNAME", "18": "I-COMPANYNAME", "19": "B-STATE", "20": "I-STATE", "21": "B-ZIP", "22": "I-ZIP", "23": "B-STREET", "24": "I-STREET", "25": "B-COUNTRY", "26": "I-COUNTRY", "27": "B-SSN", "28": "I-SSN", "29": "B-DRIVERLICENSENUM", "30": "I-DRIVERLICENSENUM", "31": "B-PASSPORTID", "32": "I-PASSPORTID", "33": "B-NATIONALID", "34": "I-NATIONALID", "35": "B-IDCARDNUM", "36": "I-IDCARDNUM", "37": "B-TAXNUM", "38": "I-TAXNUM", "39": "B-LICENSEPLATENUM", "40": "I-LICENSEPLATENUM", "41": "B-PASSWORD", "42": "I-PASSWORD", "43": "B-IBAN", "44": "I-IBAN", "45": "B-AGE", "46": "I-AGE", "47": "B-SECURITYTOKEN", "48": "I-SECURITYTOKEN", "49": "B-CREDITCARDNUMBER", "50": "I-CREDITCARDNUMBER", "51": "B-USERNAME", "52": "I-USERNAME"}
+PERSON <- {'FIRSTNAME', 'SURNAME'} ADDRESS <- {'BUILDINGNUM', 'STREET'}
+kiji short200 {'n': 200, 'chars': 40000, 'ms_per_1k_p50': 1407.2912209667265, 'ms_per_1k_p95': 2190.387269947678, 'ms_abs_p50': 281.4582441933453, 'ms_abs_p95': 438.07745398953557, 'cpu_ms_per_1k': 2013.2499999999995}
+kiji msg500 {'n': 50, 'chars': 25000, 'ms_per_1k_p50': 1327.09077373147, 'ms_per_1k_p95': 2318.56734957546, 'ms_abs_p50': 663.545386865735, 'ms_abs_p95': 1159.28367478773, 'cpu_ms_per_1k': 2070.0000000000005}
+kiji long4000 {'n': 12, 'chars': 48000, 'ms_per_1k_p50': 1624.812457477674, 'ms_per_1k_p95': 1678.1159318052232, 'ms_abs_p50': 6499.249829910696, 'ms_abs_p95': 6712.463727220893, 'cpu_ms_per_1k': 2242.7083333333335}

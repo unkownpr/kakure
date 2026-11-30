@@ -1,0 +1,23 @@
+{
+ "model": "privaite",
+ "route": "R2",
+ "dev_objective": 9.216329381499456,
+ "cfg": {
+  "agg": "mean",
+  "t_tok": 0.2,
+  "snap": true,
+  "minlet": 2,
+  "join": "",
+  "addr_thr": 0.5,
+  "thr": {
+   "latin": 0.3,
+   "cjk": 0.2,
+   "hangul": 0.3,
+   "deva": 0.5
+  },
+  "code_filter": true,
+  "stoplist": true,
+  "shape": true,
+  "rules": true
+ }
+}

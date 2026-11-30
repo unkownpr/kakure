@@ -1,0 +1,2 @@
+privaite R1
+privaite R2

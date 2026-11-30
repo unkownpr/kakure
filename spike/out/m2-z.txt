@@ -1,0 +1,5 @@
+M2 bin=z rep=1 open_rss_kB=3072 open_hwm_kB=3072 after1_rss_kB=3116 after1_hwm_kB=3116 after100x10KB_rss_kB=3144 after100x10KB_hwm_kB=3144
+M2 bin=z rep=2 open_rss_kB=3132 open_hwm_kB=3132 after1_rss_kB=3240 after1_hwm_kB=3240 after100x10KB_rss_kB=3268 after100x10KB_hwm_kB=3268
+M2 bin=z rep=3 open_rss_kB=3120 open_hwm_kB=3120 after1_rss_kB=3228 after1_hwm_kB=3228 after100x10KB_rss_kB=3256 after100x10KB_hwm_kB=3256
+M2 bin=z rep=4 open_rss_kB=3164 open_hwm_kB=3164 after1_rss_kB=3208 after1_hwm_kB=3208 after100x10KB_rss_kB=3236 after100x10KB_hwm_kB=3236
+M2 bin=z rep=5 open_rss_kB=3012 open_hwm_kB=3012 after1_rss_kB=3052 after1_hwm_kB=3052 after100x10KB_rss_kB=3080 after100x10KB_hwm_kB=3080

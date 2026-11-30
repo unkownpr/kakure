@@ -1,0 +1,13 @@
+tune privaite R1 {'code_filter': False, 'stoplist': False, 'shape': False, 'rules': False} agg=mean t_tok=None thr={'latin': 0.9, 'cjk': 0.5, 'hangul': 0.3, 'deva': 0.6} obj=8.829
+tune privaite R1 {'code_filter': False, 'stoplist': False, 'shape': False, 'rules': False} agg=mean t_tok=0.2 thr={'latin': 0.9, 'cjk': 0.2, 'hangul': 0.3, 'deva': 0.5} obj=8.866
+tune privaite R1 {'code_filter': False, 'stoplist': False, 'shape': False, 'rules': False} agg=mean t_tok=0.35 thr={'latin': 0.9, 'cjk': 0.3, 'hangul': 0.3, 'deva': 0.7} obj=8.865
+tune privaite R1 {'code_filter': False, 'stoplist': False, 'shape': False, 'rules': False} agg=mean t_tok=0.5 thr={'latin': 0.9, 'cjk': 0.5, 'hangul': 0.5, 'deva': 0.6} obj=8.815
+tune privaite R1 {'code_filter': False, 'stoplist': False, 'shape': False, 'rules': False} agg=max t_tok=None thr={'latin': 0.93, 'cjk': 0.5, 'hangul': 0.3, 'deva': 0.6} obj=8.891
+tune privaite R1 {'code_filter': False, 'stoplist': False, 'shape': False, 'rules': False} agg=max t_tok=0.2 thr={'latin': 0.93, 'cjk': 0.2, 'hangul': 0.2, 'deva': 0.6} obj=8.982
+tune privaite R1 {'code_filter': False, 'stoplist': False, 'shape': False, 'rules': False} agg=max t_tok=0.35 thr={'latin': 0.93, 'cjk': 0.3, 'hangul': 0.3, 'deva': 0.6} obj=8.947
+tune privaite R1 {'code_filter': False, 'stoplist': False, 'shape': False, 'rules': False} agg=max t_tok=0.5 thr={'latin': 0.93, 'cjk': 0.5, 'hangul': 0.5, 'deva': 0.6} obj=8.876
+tune privaite R1 {'code_filter': False, 'stoplist': False, 'shape': False, 'rules': False} agg=first t_tok=None thr={'latin': 0.93, 'cjk': 0.4, 'hangul': 0.2, 'deva': 0.5} obj=8.843
+tune privaite R1 {'code_filter': False, 'stoplist': False, 'shape': False, 'rules': False} agg=first t_tok=0.2 thr={'latin': 0.9, 'cjk': 0.2, 'hangul': 0.3, 'deva': 0.7} obj=8.878
+tune privaite R1 {'code_filter': False, 'stoplist': False, 'shape': False, 'rules': False} agg=first t_tok=0.35 thr={'latin': 0.93, 'cjk': 0.3, 'hangul': 0.3, 'deva': 0.5} obj=8.888
+tune privaite R1 {'code_filter': False, 'stoplist': False, 'shape': False, 'rules': False} agg=first t_tok=0.5 thr={'latin': 0.93, 'cjk': 0.5, 'hangul': 0.5, 'deva': 0.5} obj=8.826
+BEST (8.981657784609528, {'agg': 'max', 't_tok': 0.2, 'snap': True, 'minlet': 2, 'join': '', 'addr_thr': 0.5, 'thr': {'latin': 0.93, 'cjk': 0.2, 'hangul': 0.2, 'deva': 0.6}, 'code_filter': False, 'stoplist': False, 'shape': False, 'rules': False})

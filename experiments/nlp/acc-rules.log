@@ -1,0 +1,8 @@
+huggingface_hub   2.5.0
+numpy             2.5.5
+onnxruntime       1.32.0
+tokenizers        0.23.3
+model name	: Intel(R) Xeon(R) CPU E5-2699C v4 @ 2.20GHz
+avx2 loadavg: 20.36 17.89 15.45 32/1873 18
+=== rules phase=acc 12:25:11
+rules accuracy done in 0 s

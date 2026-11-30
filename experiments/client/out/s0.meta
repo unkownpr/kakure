@@ -1,0 +1,4 @@
+exit_code=0
+flags=--allowedTools Bash
+marker=MARKER_S0 EXISTS
+cwd_files=MARKER_S0 

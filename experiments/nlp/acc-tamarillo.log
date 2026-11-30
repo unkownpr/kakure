@@ -1,0 +1,11 @@
+huggingface_hub   2.5.0
+numpy             2.5.5
+onnxruntime       1.32.0
+tokenizers        0.23.3
+model name	: Intel(R) Xeon(R) CPU E5-2699C v4 @ 2.20GHz
+avx2 loadavg: 20.36 17.89 15.45 25/1861 17
+=== tamarillo phase=acc 12:25:13
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+tamarillo id2label used: {"0": "O", "1": "B-PERSON", "2": "I-PERSON", "3": "B-EMAIL_ADDRESS", "4": "I-EMAIL_ADDRESS", "5": "B-PHONE_NUMBER", "6": "I-PHONE_NUMBER", "7": "B-STREET_ADDRESS", "8": "I-STREET_ADDRESS", "9": "B-POSTAL_CODE", "10": "I-POSTAL_CODE", "11": "B-DATE_OF_BIRTH", "12": "I-DATE_OF_BIRTH", "13": "B-SSN", "14": "I-SSN", "15": "B-GOVERNMENT_ID", "16": "I-GOVERNMENT_ID", "17": "B-PASSPORT", "18": "I-PASSPORT", "19": "B-DRIVER_LICENSE", "20": "I-DRIVER_LICENSE", "21": "B-CREDIT_CARD", "22": "I-CREDIT_CARD", "23": "B-IBAN_CODE", "24": "I-IBAN_CODE", "25": "B-BANK_ACCOUNT", "26": "I-BANK_ACCOUNT", "27": "B-MEDICAL_ID", "28": "I-MEDICAL_ID", "29": "B-USERNAME", "30": "I-USERNAME", "31": "B-IP_ADDRESS", "32": "I-IP_ADDRESS", "33": "B-PASSWORD", "34": "I-PASSWORD", "35": "B-API_KEY", "36": "I-API_KEY", "37": "B-AUTH_TOKEN", "38": "I-AUTH_TOKEN", "39": "B-DATABASE_URI", "40": "I-DATABASE_URI", "41": "B-PRIVATE_KEY", "42": "I-PRIVATE_KEY"}
+PERSON <- {'PERSON'} ADDRESS <- {'STREET_ADDRESS'}
+tamarillo accuracy done in 261 s

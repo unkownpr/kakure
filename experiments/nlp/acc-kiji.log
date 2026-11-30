@@ -1,0 +1,11 @@
+huggingface_hub   2.5.0
+numpy             2.5.5
+onnxruntime       1.32.0
+tokenizers        0.23.3
+model name	: Intel(R) Xeon(R) CPU E5-2699C v4 @ 2.20GHz
+avx2 loadavg: 20.65 17.99 15.49 21/1887 16
+=== kiji phase=acc 12:25:14
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+kiji id2label used: {"0": "O", "1": "B-SURNAME", "2": "I-SURNAME", "3": "B-FIRSTNAME", "4": "I-FIRSTNAME", "5": "B-BUILDINGNUM", "6": "I-BUILDINGNUM", "7": "B-DATEOFBIRTH", "8": "I-DATEOFBIRTH", "9": "B-EMAIL", "10": "I-EMAIL", "11": "B-PHONENUMBER", "12": "I-PHONENUMBER", "13": "B-CITY", "14": "I-CITY", "15": "B-URL", "16": "I-URL", "17": "B-COMPANYNAME", "18": "I-COMPANYNAME", "19": "B-STATE", "20": "I-STATE", "21": "B-ZIP", "22": "I-ZIP", "23": "B-STREET", "24": "I-STREET", "25": "B-COUNTRY", "26": "I-COUNTRY", "27": "B-SSN", "28": "I-SSN", "29": "B-DRIVERLICENSENUM", "30": "I-DRIVERLICENSENUM", "31": "B-PASSPORTID", "32": "I-PASSPORTID", "33": "B-NATIONALID", "34": "I-NATIONALID", "35": "B-IDCARDNUM", "36": "I-IDCARDNUM", "37": "B-TAXNUM", "38": "I-TAXNUM", "39": "B-LICENSEPLATENUM", "40": "I-LICENSEPLATENUM", "41": "B-PASSWORD", "42": "I-PASSWORD", "43": "B-IBAN", "44": "I-IBAN", "45": "B-AGE", "46": "I-AGE", "47": "B-SECURITYTOKEN", "48": "I-SECURITYTOKEN", "49": "B-CREDITCARDNUMBER", "50": "I-CREDITCARDNUMBER", "51": "B-USERNAME", "52": "I-USERNAME"}
+PERSON <- {'SURNAME', 'FIRSTNAME'} ADDRESS <- {'BUILDINGNUM', 'STREET'}
+kiji accuracy done in 246 s

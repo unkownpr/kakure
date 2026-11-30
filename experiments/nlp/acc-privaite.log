@@ -1,0 +1,11 @@
+huggingface_hub   2.5.0
+numpy             2.5.5
+onnxruntime       1.32.0
+tokenizers        0.23.3
+model name	: Intel(R) Xeon(R) CPU E5-2699C v4 @ 2.20GHz
+avx2 loadavg: 20.36 17.89 15.45 27/1869 16
+=== privaite phase=acc 12:25:11
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+privaite id2label used: {"0": "O", "1": "B-PERSON", "2": "I-PERSON", "3": "B-CONTACT", "4": "I-CONTACT", "5": "B-ADDRESS", "6": "I-ADDRESS", "7": "B-GOV_ID", "8": "I-GOV_ID", "9": "B-FINANCIAL", "10": "I-FINANCIAL", "11": "B-SECRET", "12": "I-SECRET", "13": "B-NETWORK_ID", "14": "I-NETWORK_ID", "15": "B-RECORD_ID", "16": "I-RECORD_ID", "17": "B-DATE_OF_BIRTH", "18": "I-DATE_OF_BIRTH", "19": "B-DATE", "20": "I-DATE", "21": "B-LOCATION", "22": "I-LOCATION", "23": "B-ORGANIZATION", "24": "I-ORGANIZATION", "25": "B-AGE", "26": "I-AGE", "27": "B-DEMOGRAPHIC", "28": "I-DEMOGRAPHIC", "29": "B-OTHER", "30": "I-OTHER"}
+PERSON <- {'PERSON'} ADDRESS <- {'ADDRESS'}
+privaite accuracy done in 369 s

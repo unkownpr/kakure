@@ -1,0 +1,8 @@
+train name pool TR 1409 1836
+train name pool EN 2148 3234
+train name pool DE 1748 2833
+train name pool ES 1406 2083
+train name pool JA 1951 1825
+train name pool KO 557 138
+train name pool HI 442 450
+train records: 79759 synthetic 36800 wikiann 42959 | train tech terms 3660 | eval tech terms excluded 166 | eval names excluded 1255

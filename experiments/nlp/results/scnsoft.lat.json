@@ -1,0 +1,70 @@
+{
+ "key": "scnsoft",
+ "n_records": 5410,
+ "repo": "ScienceSoft/scnsoft-pii-encoder-small",
+ "onnx_file": "onnx/model_quantized.onnx",
+ "disk_mb": {
+  "onnx": 107.578075,
+  "tok": 17.082987
+ },
+ "id2label": {
+  "0": "O",
+  "1": "B-PERSON",
+  "2": "I-PERSON",
+  "3": "B-ORGANIZATION",
+  "4": "I-ORGANIZATION",
+  "5": "B-LOCATION",
+  "6": "I-LOCATION",
+  "7": "B-ADDRESS",
+  "8": "I-ADDRESS",
+  "9": "B-DATE_TIME",
+  "10": "I-DATE_TIME"
+ },
+ "person_labels": [
+  "PERSON"
+ ],
+ "addr_labels": [
+  "ADDRESS"
+ ],
+ "load_ms": 2143.845021724701,
+ "first_infer_ms": 5.683871917426586,
+ "rss_before_load_mb": 91.80078125,
+ "rss_loaded_mb": 508.25,
+ "runtime": {
+  "onnxruntime_version": "1.32.0",
+  "onnxruntime_pkg_mb": 79.855215,
+  "onnxruntime_lib_mb": 36.644168,
+  "tokenizers_pkg_mb": 11.610318
+ },
+ "latency": {
+  "short200": {
+   "n": 200,
+   "chars": 40000,
+   "ms_per_1k_p50": 235.65883981063962,
+   "ms_per_1k_p95": 390.774414408952,
+   "ms_abs_p50": 47.131767962127924,
+   "ms_abs_p95": 78.1548828817904,
+   "cpu_ms_per_1k": 353.5
+  },
+  "msg500": {
+   "n": 50,
+   "chars": 25000,
+   "ms_per_1k_p50": 271.0567098110914,
+   "ms_per_1k_p95": 556.9906178861856,
+   "ms_abs_p50": 135.5283549055457,
+   "ms_abs_p95": 278.4953089430928,
+   "cpu_ms_per_1k": 404.80000000000007
+  },
+  "long4000": {
+   "n": 12,
+   "chars": 48000,
+   "ms_per_1k_p50": 556.1311467317864,
+   "ms_per_1k_p95": 677.9737819451839,
+   "ms_abs_p50": 2224.5245869271457,
+   "ms_abs_p95": 2711.8951277807355,
+   "cpu_ms_per_1k": 699.3749999999999
+  }
+ },
+ "rss_end_mb": 536.55859375,
+ "rss_peak_mb": 536.55859375
+}

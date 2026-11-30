@@ -1,0 +1,16 @@
+SIZE variant=glibc-optz-tls bytes=1908328
+-rwxr-xr-x 2 root root 1908328 Nov 30 12:34 target/z-tls/release/spike
+SIZE variant=glibc-optz-notls bytes=960736
+-rwxr-xr-x 2 root root 960736 Nov 30 12:35 target/z-notls/release/spike
+SIZE variant=glibc-opt3-tls bytes=2431608
+-rwxr-xr-x 2 root root 2431608 Nov 30 12:36 target/3-tls/release/spike
+SIZE variant=glibc-opt3-notls bytes=1174528
+-rwxr-xr-x 2 root root 1174528 Nov 30 12:37 target/3-notls/release/spike
+SIZE variant=musl-optz-tls bytes=2028424
+-rwxr-xr-x 2 root root 2028424 Nov 30 12:38 target/z-tls-musl/x86_64-unknown-linux-musl/release/spike
+SIZE variant=musl-optz-notls bytes=1082248
+-rwxr-xr-x 2 root root 1082248 Nov 30 12:39 target/z-notls-musl/x86_64-unknown-linux-musl/release/spike
+SIZE variant=musl-opt3-tls bytes=2552712
+-rwxr-xr-x 2 root root 2552712 Nov 30 12:40 target/3-tls-musl/x86_64-unknown-linux-musl/release/spike
+SIZE variant=musl-opt3-notls bytes=1299336
+-rwxr-xr-x 2 root root 1299336 Nov 30 12:41 target/3-notls-musl/x86_64-unknown-linux-musl/release/spike

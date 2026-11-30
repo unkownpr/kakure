@@ -1,0 +1,5 @@
+M3 bin=z rep=1 window_s=30 threads=1 cpu_ticks_delta=0 ctxt_voluntary_delta=0 ctxt_nonvoluntary_delta=0
+M3 bin=z rep=2 window_s=30 threads=1 cpu_ticks_delta=0 ctxt_voluntary_delta=0 ctxt_nonvoluntary_delta=0
+M3 bin=z rep=3 window_s=30 threads=1 cpu_ticks_delta=0 ctxt_voluntary_delta=0 ctxt_nonvoluntary_delta=0
+M3 bin=z rep=4 window_s=30 threads=1 cpu_ticks_delta=0 ctxt_voluntary_delta=0 ctxt_nonvoluntary_delta=0
+M3 bin=z rep=5 window_s=30 threads=1 cpu_ticks_delta=0 ctxt_voluntary_delta=0 ctxt_nonvoluntary_delta=0

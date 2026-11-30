@@ -1,0 +1,8 @@
+pypi_top5000 {'items': 5000, 'terms': 3941}
+github_linguist_languages {'items': 860, 'terms': 884}
+stackoverflow_top2000_tags {'items': 2000, 'terms': 1650}
+homebrew_top3000 {'items': 3000, 'terms': 2729}
+crates_top1000 {'items': 1000, 'terms': 800}
+npm_high_impact_top5000 {'items': 5000, 'terms': 2919}
+debian_popcon_top3000 {'items': 3000, 'terms': 1447}
+total 10677 terms, 84.2568359375 KB

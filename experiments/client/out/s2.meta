@@ -1,0 +1,4 @@
+exit_code=0
+flags=--permission-mode dontAsk --allowedTools Bash
+marker=MARKER_S2 ABSENT
+cwd_files=

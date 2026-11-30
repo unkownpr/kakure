@@ -1,0 +1,24 @@
+{
+ "model": "davlan-distil",
+ "route": "R2m",
+ "dev_objective": 8.227514191353949,
+ "cfg": {
+  "agg": "mean",
+  "t_tok": 0.2,
+  "snap": true,
+  "minlet": 2,
+  "join": "",
+  "addr_thr": 0.5,
+  "thr": {
+   "latin": 0.3,
+   "cjk": 0.2,
+   "hangul": 0.2,
+   "deva": 0.2
+  },
+  "code_filter": true,
+  "stoplist": true,
+  "shape": true,
+  "rules": true,
+  "stop_mixed": true
+ }
+}

@@ -1,0 +1,4 @@
+infer probe-pruned dev: 5200 texts in 124 s, loadavg 8.45
+infer probe-pruned rdev: 6834 texts in 120 s, loadavg 7.36
+infer probe dev: 5200 texts in 163 s, loadavg 9.54
+infer probe rdev: 6834 texts in 113 s, loadavg 8.82

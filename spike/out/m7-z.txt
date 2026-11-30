@@ -1,0 +1,5 @@
+M7 bin=z rep=1 after1x2MB_rss_kB=3604 after1x2MB_hwm_kB=7484 after100x2MB_idle_rss_kB=4368 after100x2MB_hwm_kB=12148
+M7 bin=z rep=2 after1x2MB_rss_kB=3612 after1x2MB_hwm_kB=7316 after100x2MB_idle_rss_kB=7496 after100x2MB_hwm_kB=12400
+M7 bin=z rep=3 after1x2MB_rss_kB=3656 after1x2MB_hwm_kB=7452 after100x2MB_idle_rss_kB=4420 after100x2MB_hwm_kB=12420
+M7 bin=z rep=4 after1x2MB_rss_kB=3592 after1x2MB_hwm_kB=7388 after100x2MB_idle_rss_kB=6996 after100x2MB_hwm_kB=12236
+M7 bin=z rep=5 after1x2MB_rss_kB=3736 after1x2MB_hwm_kB=7608 after100x2MB_idle_rss_kB=4480 after100x2MB_hwm_kB=12856

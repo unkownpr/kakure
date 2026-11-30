@@ -1,0 +1,2595 @@
+{
+ "model": "scnsoft",
+ "route": "R2m",
+ "cfg": {
+  "agg": "mean",
+  "t_tok": 0.35,
+  "snap": true,
+  "minlet": 2,
+  "join": "",
+  "addr_thr": 0.5,
+  "thr": {
+   "latin": 0.93,
+   "cjk": 0.97,
+   "hangul": 0.99,
+   "deva": 0.99
+  },
+  "code_filter": true,
+  "stoplist": true,
+  "shape": true,
+  "rules": true,
+  "stop_mixed": true
+ },
+ "synth_set": "dev",
+ "real_set": "rdev",
+ "synth": {
+  "CODE": {
+   "p": 0.0,
+   "r": 0.0,
+   "f1": 0.0,
+   "addr_r": null,
+   "addr_cov": null,
+   "counts": {
+    "n_pred": 0,
+    "tp_pred": 0,
+    "n_gold": 0,
+    "tp_gold": 0,
+    "a_gold": 0,
+    "a_hit": 0,
+    "a_cov": 0,
+    "code": 300,
+    "code_person": 0,
+    "code_addr": 0
+   }
+  },
+  "DE": {
+   "p": 0.9595959595959596,
+   "r": 0.95,
+   "f1": 0.9547738693467336,
+   "addr_r": 1.0,
+   "addr_cov": 1.0,
+   "counts": {
+    "n_pred": 297,
+    "tp_pred": 285,
+    "n_gold": 300,
+    "tp_gold": 285,
+    "g:prose": 59,
+    "hit:prose": 56,
+    "a_gold": 100,
+    "a_hit": 100,
+    "a_cov": 100.0,
+    "g:trace": 30,
+    "hit:trace": 30,
+    "g:commit+hon": 19,
+    "hit:commit+hon": 19,
+    "g:comment+hon": 11,
+    "hit:comment+hon": 11,
+    "g:json": 27,
+    "hit:json": 26,
+    "g:prose+single": 15,
+    "hit:prose+single": 11,
+    "g:prose+hon": 35,
+    "hit:prose+hon": 35,
+    "g:csv": 32,
+    "hit:csv": 29,
+    "g:email": 20,
+    "hit:email": 19,
+    "g:commit+single": 8,
+    "hit:commit+single": 7,
+    "g:commit": 18,
+    "hit:commit": 16,
+    "g:comment": 13,
+    "hit:comment": 13,
+    "g:comment+single": 13,
+    "hit:comment+single": 13,
+    "neg": 300,
+    "neg_fp": 12
+   }
+  },
+  "EN": {
+   "p": 0.9732441471571907,
+   "r": 0.97,
+   "f1": 0.9716193656093489,
+   "addr_r": 1.0,
+   "addr_cov": 0.9789100678833428,
+   "counts": {
+    "n_pred": 299,
+    "tp_pred": 291,
+    "n_gold": 300,
+    "tp_gold": 291,
+    "g:email": 35,
+    "hit:email": 34,
+    "a_gold": 100,
+    "a_hit": 100,
+    "a_cov": 97.89100678833428,
+    "g:prose+hon": 19,
+    "hit:prose+hon": 19,
+    "g:commit+hon": 12,
+    "hit:commit+hon": 12,
+    "g:commit": 16,
+    "hit:commit": 16,
+    "g:prose": 60,
+    "hit:prose": 60,
+    "g:json": 19,
+    "hit:json": 18,
+    "g:prose+single": 19,
+    "hit:prose+single": 18,
+    "g:trace": 40,
+    "hit:trace": 40,
+    "g:csv": 48,
+    "hit:csv": 43,
+    "g:comment+hon": 9,
+    "hit:comment+hon": 9,
+    "g:comment+single": 5,
+    "hit:comment+single": 5,
+    "g:comment": 13,
+    "hit:comment": 13,
+    "g:commit+single": 5,
+    "hit:commit+single": 4,
+    "neg": 300,
+    "neg_fp": 8
+   }
+  },
+  "ES": {
+   "p": 0.9826989619377162,
+   "r": 0.9466666666666667,
+   "f1": 0.964346349745331,
+   "addr_r": 1.0,
+   "addr_cov": 1.0,
+   "counts": {
+    "n_pred": 289,
+    "tp_pred": 284,
+    "n_gold": 300,
+    "tp_gold": 284,
+    "g:csv": 35,
+    "hit:csv": 35,
+    "a_gold": 100,
+    "a_hit": 100,
+    "a_cov": 100.0,
+    "g:prose+hon": 30,
+    "hit:prose+hon": 30,
+    "g:prose": 71,
+    "hit:prose": 68,
+    "g:email": 33,
+    "hit:email": 33,
+    "g:comment": 9,
+    "hit:comment": 9,
+    "g:comment+hon": 9,
+    "hit:comment+hon": 9,
+    "g:prose+single": 19,
+    "hit:prose+single": 13,
+    "g:trace": 31,
+    "hit:trace": 30,
+    "g:json": 30,
+    "hit:json": 26,
+    "g:commit+single": 5,
+    "hit:commit+single": 4,
+    "g:commit+hon": 12,
+    "hit:commit+hon": 12,
+    "g:commit": 9,
+    "hit:commit": 9,
+    "g:comment+single": 7,
+    "hit:comment+single": 6,
+    "neg": 300,
+    "neg_fp": 5
+   }
+  },
+  "HI": {
+   "p": 0.8690095846645367,
+   "r": 0.9066666666666666,
+   "f1": 0.8874388254486134,
+   "addr_r": 1.0,
+   "addr_cov": 0.9883890853604796,
+   "counts": {
+    "n_pred": 313,
+    "tp_pred": 272,
+    "n_gold": 300,
+    "tp_gold": 272,
+    "g:email+romanised": 4,
+    "hit:email+romanised": 4,
+    "a_gold": 100,
+    "a_hit": 100,
+    "a_cov": 98.83890853604797,
+    "g:prose+single": 12,
+    "hit:prose+single": 7,
+    "g:prose": 39,
+    "hit:prose": 38,
+    "g:commit+hon": 11,
+    "hit:commit+hon": 11,
+    "g:prose+hon+romanised": 14,
+    "hit:prose+hon+romanised": 14,
+    "g:prose+hon": 20,
+    "hit:prose+hon": 20,
+    "g:json+romanised": 11,
+    "hit:json+romanised": 10,
+    "g:trace": 25,
+    "hit:trace": 24,
+    "g:comment": 9,
+    "hit:comment": 8,
+    "g:email": 20,
+    "hit:email": 20,
+    "g:csv+romanised": 10,
+    "hit:csv+romanised": 8,
+    "g:csv": 27,
+    "hit:csv": 24,
+    "g:commit": 8,
+    "hit:commit": 8,
+    "g:comment+hon": 7,
+    "hit:comment+hon": 7,
+    "g:comment+hon+romanised": 6,
+    "hit:comment+hon+romanised": 6,
+    "g:json": 20,
+    "hit:json": 19,
+    "g:commit+romanised": 4,
+    "hit:commit+romanised": 3,
+    "g:prose+single+romanised": 9,
+    "hit:prose+single+romanised": 4,
+    "g:prose+romanised": 19,
+    "hit:prose+romanised": 19,
+    "g:trace+romanised": 6,
+    "hit:trace+romanised": 5,
+    "g:comment+single": 4,
+    "hit:comment+single": 4,
+    "g:commit+hon+romanised": 1,
+    "hit:commit+hon+romanised": 1,
+    "g:commit+single": 6,
+    "hit:commit+single": 2,
+    "g:commit+single+romanised": 2,
+    "hit:commit+single+romanised": 1,
+    "g:comment+single+romanised": 1,
+    "hit:comment+single+romanised": 1,
+    "g:comment+romanised": 5,
+    "hit:comment+romanised": 4,
+    "neg": 300,
+    "neg_fp": 41
+   }
+  },
+  "JA": {
+   "p": 0.9437086092715232,
+   "r": 0.95,
+   "f1": 0.9468438538205981,
+   "addr_r": 1.0,
+   "addr_cov": 0.5632564548498921,
+   "counts": {
+    "n_pred": 302,
+    "tp_pred": 285,
+    "n_gold": 300,
+    "tp_gold": 285,
+    "g:csv": 38,
+    "hit:csv": 37,
+    "a_gold": 100,
+    "a_hit": 100,
+    "a_cov": 56.32564548498921,
+    "g:trace": 38,
+    "hit:trace": 36,
+    "g:json": 34,
+    "hit:json": 31,
+    "g:commit+hon": 20,
+    "hit:commit+hon": 20,
+    "g:prose": 47,
+    "hit:prose": 47,
+    "g:prose+single": 11,
+    "hit:prose+single": 9,
+    "g:comment": 10,
+    "hit:comment": 10,
+    "g:comment+hon": 12,
+    "hit:comment+hon": 12,
+    "g:commit+single": 7,
+    "hit:commit+single": 3,
+    "g:prose+hon": 26,
+    "hit:prose+hon": 26,
+    "g:commit": 18,
+    "hit:commit": 15,
+    "g:email": 35,
+    "hit:email": 35,
+    "g:comment+single": 4,
+    "hit:comment+single": 4,
+    "neg": 300,
+    "neg_fp": 17
+   }
+  },
+  "KO": {
+   "p": 0.8,
+   "r": 0.8666666666666667,
+   "f1": 0.832,
+   "addr_r": 1.0,
+   "addr_cov": 0.9063235076010382,
+   "counts": {
+    "n_pred": 325,
+    "tp_pred": 260,
+    "n_gold": 300,
+    "tp_gold": 260,
+    "g:csv": 37,
+    "hit:csv": 27,
+    "a_gold": 100,
+    "a_hit": 100,
+    "a_cov": 90.63235076010382,
+    "g:trace": 33,
+    "hit:trace": 28,
+    "g:comment+single": 10,
+    "hit:comment+single": 9,
+    "g:commit+single": 9,
+    "hit:commit+single": 4,
+    "g:prose+single": 16,
+    "hit:prose+single": 9,
+    "g:commit": 14,
+    "hit:commit": 12,
+    "g:email": 31,
+    "hit:email": 31,
+    "g:prose": 46,
+    "hit:prose": 42,
+    "g:prose+hon": 25,
+    "hit:prose+hon": 23,
+    "g:comment+hon": 15,
+    "hit:comment+hon": 14,
+    "g:comment": 14,
+    "hit:comment": 14,
+    "g:json": 35,
+    "hit:json": 33,
+    "g:commit+hon": 15,
+    "hit:commit+hon": 14,
+    "neg": 300,
+    "neg_fp": 44
+   }
+  },
+  "TR": {
+   "p": 0.8943894389438944,
+   "r": 0.9033333333333333,
+   "f1": 0.8988391376451078,
+   "addr_r": 1.0,
+   "addr_cov": 0.940732167223115,
+   "counts": {
+    "n_pred": 303,
+    "tp_pred": 271,
+    "n_gold": 300,
+    "tp_gold": 271,
+    "g:commit+single": 7,
+    "hit:commit+single": 5,
+    "a_gold": 100,
+    "a_hit": 100,
+    "a_cov": 94.0732167223115,
+    "g:json": 42,
+    "hit:json": 38,
+    "g:commit": 22,
+    "hit:commit": 20,
+    "g:comment": 9,
+    "hit:comment": 9,
+    "g:email": 32,
+    "hit:email": 32,
+    "g:comment+hon": 18,
+    "hit:comment+hon": 18,
+    "g:prose+single": 9,
+    "hit:prose+single": 7,
+    "g:csv": 35,
+    "hit:csv": 34,
+    "g:trace": 26,
+    "hit:trace": 23,
+    "g:commit+hon": 9,
+    "hit:commit+hon": 9,
+    "g:prose": 26,
+    "hit:prose": 23,
+    "g:prose+suffix": 39,
+    "hit:prose+suffix": 27,
+    "g:prose+hon": 21,
+    "hit:prose+hon": 21,
+    "g:comment+single": 5,
+    "hit:comment+single": 5,
+    "neg": 300,
+    "neg_fp": 32
+   }
+  }
+ },
+ "synth_fp": [
+  [
+   "TR",
+   "# Yağmur yüzünden internet kesildi.",
+   [
+    "Yağmur"
+   ]
+  ],
+  [
+   "TR",
+   "2412,Pazartesi Sabah Toplantısı Notları: Vue Geçişi Ertelendi.,open",
+   [
+    "Vue Geçişi Ertelendi"
+   ]
+  ],
+  [
+   "TR",
+   "4034,Pazartesi Sabah Toplantısı Notları: Redis Geçişi Ertelendi.,open",
+   [
+    "Redis Geçişi Ertelendi"
+   ]
+  ],
+  [
+   "TR",
+   "Pazartesi Sabah Toplantısı Notları: Vite Geçişi Ertelendi.",
+   [
+    "Vite Geçişi Ertelendi"
+   ]
+  ],
+  [
+   "TR",
+   "// Deniz bugün çok dalgalı, vapur seferleri iptal.",
+   [
+    "Deniz"
+   ]
+  ],
+  [
+   "TR",
+   "// Pazartesi Sabah Toplantısı Notları: Flask Geçişi Ertelendi.",
+   [
+    "Flask Geçişi"
+   ]
+  ],
+  [
+   "TR",
+   "{\"level\":\"warn\",\"id\":9266,\"msg\":\"Pazartesi Sabah Toplantısı Notları: Go Geçişi E",
+   [
+    "Go Geçişi Ertelendi"
+   ]
+  ],
+  [
+   "TR",
+   "# Pazartesi Sabah Toplantısı Notları: Docker Geçişi Ertelendi.",
+   [
+    "Docker Geçişi"
+   ]
+  ],
+  [
+   "TR",
+   "Pazartesi Sabah Toplantısı Notları: Tailwind Geçişi Ertelendi.",
+   [
+    "Tailwind Geçişi"
+   ]
+  ],
+  [
+   "TR",
+   "6627,Pazartesi Sabah Toplantısı Notları: Svelte Geçişi Ertelendi.,open",
+   [
+    "Svelte Geçişi Ertelendi"
+   ]
+  ],
+  [
+   "TR",
+   "1769,Pazartesi Sabah Toplantısı Notları: Angular Geçişi Ertelendi.,open",
+   [
+    "Angular Geçişi Ertelendi"
+   ]
+  ],
+  [
+   "TR",
+   "chore(ci): Deniz bugün çok dalgalı, vapur seferleri iptal.",
+   [
+    "Deniz"
+   ]
+  ],
+  [
+   "TR",
+   "// Yağmur yüzünden internet kesildi.",
+   [
+    "Yağmur"
+   ]
+  ],
+  [
+   "TR",
+   "{\"level\":\"warn\",\"id\":8358,\"msg\":\"Pazartesi Sabah Toplantısı Notları: Kafka Geçiş",
+   [
+    "Kafka Geçişi Ertelendi"
+   ]
+  ],
+  [
+   "TR",
+   "4494,Pazartesi Sabah Toplantısı Notları: Celery Geçişi Ertelendi.,open",
+   [
+    "Celery Geçişi Ertelendi"
+   ]
+  ],
+  [
+   "TR",
+   "7337,Pazartesi Sabah Toplantısı Notları: Grafana Geçişi Ertelendi.,open",
+   [
+    "Grafana Geçişi Ertelendi"
+   ]
+  ],
+  [
+   "EN",
+   "Rose bushes need pruning before the frost.",
+   [
+    "Rose bushes"
+   ]
+  ],
+  [
+   "EN",
+   "chore(ci): Rose bushes need pruning before the frost.",
+   [
+    "Rose bushes"
+   ]
+  ],
+  [
+   "EN",
+   "chore(ci): May is the deadline month for the migration.",
+   [
+    "May"
+   ]
+  ],
+  [
+   "EN",
+   "{\"level\":\"warn\",\"id\":4503,\"msg\":\"Rose bushes need pruning before the frost.\"}",
+   [
+    "Rose bushes"
+   ]
+  ],
+  [
+   "DE",
+   "// Der Wolf wurde gestern im Wald gesichtet.",
+   [
+    "Der Wolf"
+   ]
+  ],
+  [
+   "DE",
+   "# Braun ist die Farbe des neuen Themes.",
+   [
+    "Braun"
+   ]
+  ],
+  [
+   "DE",
+   "// Die Verbindung zwischen Go und Tailwind läuft in einen Timeout.",
+   [
+    "Go"
+   ]
+  ],
+  [
+   "DE",
+   "Der Wolf wurde gestern im Wald gesichtet.",
+   [
+    "Der Wolf"
+   ]
+  ],
+  [
+   "DE",
+   "chore(ci): Braun ist die Farbe des neuen Themes.",
+   [
+    "Braun"
+   ]
+  ],
+  [
+   "DE",
+   "# Der Wolf wurde gestern im Wald gesichtet.",
+   [
+    "Der Wolf"
+   ]
+  ],
+  [
+   "ES",
+   "// Rosa es el color del botón principal.",
+   [
+    "Rosa"
+   ]
+  ],
+  [
+   "ES",
+   "chore(ci): Rosa es el color del botón principal.",
+   [
+    "Rosa"
+   ]
+  ],
+  [
+   "ES",
+   "chore(ci): El ángel de la guarda es una tradición antigua.",
+   [
+    "El ángel de la guarda"
+   ]
+  ],
+  [
+   "JA",
+   "chore(ci): 林の中を歩くと気持ちがいい。",
+   [
+    "林の中"
+   ]
+  ],
+  [
+   "JA",
+   "6365,葵の花が庭に咲いた。,open",
+   [
+    "葵の花が庭"
+   ]
+  ],
+  [
+   "JA",
+   "{\"level\":\"warn\",\"id\":8635,\"msg\":\"葵の花が庭に咲いた。\"}",
+   [
+    "葵の花が庭に"
+   ]
+  ],
+  [
+   "JA",
+   "{\"level\":\"warn\",\"id\":8630,\"msg\":\"森が深くて電波が届かない。\"}",
+   [
+    "森が深"
+   ]
+  ],
+  [
+   "JA",
+   "# 月曜定例メモ：Viteへの移行は延期されました。",
+   [
+    "月曜"
+   ]
+  ],
+  [
+   "JA",
+   "// Springをアップグレードした後、ビルドが壊れました。",
+   [
+    "ビルド"
+   ]
+  ],
+  [
+   "JA",
+   "# Kafkaをアップグレードした後、ビルドが壊れました。",
+   [
+    "ビルド"
+   ]
+  ],
+  [
+   "JA",
+   "{\"level\":\"warn\",\"id\":8479,\"msg\":\"葵の花が庭に咲いた。\"}",
+   [
+    "葵の花が庭"
+   ]
+  ],
+  [
+   "KO",
+   "# TODO: 현우에게 이 함수 재작성 요청",
+   [
+    "이 함수"
+   ]
+  ],
+  [
+   "KO",
+   "# TODO: 명현정에게 이 함수 재작성 요청",
+   [
+    "이 함수"
+   ]
+  ],
+  [
+   "KO",
+   "# TODO: 영호에게 이 함수 재작성 요청",
+   [
+    "이 함수"
+   ]
+  ],
+  [
+   "KO",
+   "# TODO: 서준에게 이 함수 재작성 요청",
+   [
+    "이 함수"
+   ]
+  ],
+  [
+   "KO",
+   "# TODO: 채지현에게 이 함수 재작성 요청",
+   [
+    "이 함수"
+   ]
+  ],
+  [
+   "KO",
+   "# TODO: 말순에게 이 함수 재작성 요청",
+   [
+    "이 함수"
+   ]
+  ],
+  [
+   "KO",
+   "# TODO: 진현우 님에게 이 함수 재작성 요청",
+   [
+    "이 함수"
+   ]
+  ],
+  [
+   "KO",
+   "# TODO: 영호에게 이 함수 재작성 요청",
+   [
+    "이 함수"
+   ]
+  ],
+  [
+   "KO",
+   "# TODO: 신동현에게 이 함수 재작성 요청",
+   [
+    "이 함수"
+   ]
+  ],
+  [
+   "KO",
+   "# TODO: 추영호에게 이 함수 재작성 요청",
+   [
+    "이 함수"
+   ]
+  ],
+  [
+   "KO",
+   "# TODO: 소예지 님에게 이 함수 재작성 요청",
+   [
+    "이 함수"
+   ]
+  ],
+  [
+   "KO",
+   "// 새 데이터 센터는 광주 리전에 개설됩니다.",
+   [
+    "광주 리전에"
+   ]
+  ],
+  [
+   "KO",
+   "4102,이슬이 풀잎에 맺혔다.,open",
+   [
+    "이슬이 풀잎에"
+   ]
+  ],
+  [
+   "KO",
+   "// 월요일 정기 회의 메모: Laravel 마이그레이션이 연기되었습니다.",
+   [
+    "Laravel 마이그레이션이"
+   ]
+  ],
+  [
+   "KO",
+   "// 월요일 정기 회의 메모: Tailwind 마이그레이션이 연기되었습니다.",
+   [
+    "Tailwind 마이그레이션이"
+   ]
+  ],
+  [
+   "KO",
+   "월요일 정기 회의 메모: Redis 마이그레이션이 연기되었습니다.",
+   [
+    "Redis 마이그레이션이"
+   ]
+  ],
+  [
+   "KO",
+   "월요일 정기 회의 메모: Tailwind 마이그레이션이 연기되었습니다.",
+   [
+    "Tailwind 마이그레이션이"
+   ]
+  ],
+  [
+   "KO",
+   "{\"level\":\"warn\",\"id\":5015,\"msg\":\"새 데이터 센터는 광주 리전에 개설됩니다.\"}",
+   [
+    "광주 리전에"
+   ]
+  ],
+  [
+   "KO",
+   "# 이슬이 풀잎에 맺혔다.",
+   [
+    "이슬이 풀잎에"
+   ]
+  ],
+  [
+   "KO",
+   "// 월요일 정기 회의 메모: Ruby 마이그레이션이 연기되었습니다.",
+   [
+    "Ruby 마이그레이션이"
+   ]
+  ],
+  [
+   "KO",
+   "# 월요일 정기 회의 메모: Django 마이그레이션이 연기되었습니다.",
+   [
+    "Django 마이그레이션이"
+   ]
+  ],
+  [
+   "KO",
+   "# 월요일 정기 회의 메모: Laravel 마이그레이션이 연기되었습니다.",
+   [
+    "Laravel 마이그레이션이"
+   ]
+  ],
+  [
+   "KO",
+   "월요일 정기 회의 메모: Celery 마이그레이션이 연기되었습니다.",
+   [
+    "Celery 마이그레이션이"
+   ]
+  ],
+  [
+   "KO",
+   "// 이슬이 풀잎에 맺혔다.",
+   [
+    "이슬이 풀잎에"
+   ]
+  ],
+  [
+   "KO",
+   "{\"level\":\"warn\",\"id\":3734,\"msg\":\"새 데이터 센터는 광주 리전에 개설됩니다.\"}",
+   [
+    "광주 리전에"
+   ]
+  ],
+  [
+   "KO",
+   "# 월요일 정기 회의 메모: Svelte 마이그레이션이 연기되었습니다.",
+   [
+    "Svelte 마이그레이션이"
+   ]
+  ],
+  [
+   "KO",
+   "chore(ci): 월요일 정기 회의 메모: Grafana 마이그레이션이 연기되었습니다.",
+   [
+    "Grafana 마이그레이션이"
+   ]
+  ],
+  [
+   "KO",
+   "// 월요일 정기 회의 메모: Vue 마이그레이션이 연기되었습니다.",
+   [
+    "Vue 마이그레이션이"
+   ]
+  ],
+  [
+   "KO",
+   "{\"level\":\"warn\",\"id\":9787,\"msg\":\"월요일 정기 회의 메모: Grafana 마이그레이션이 연기되었습니다.\"}",
+   [
+    "Grafana 마이그레이션이"
+   ]
+  ],
+  [
+   "KO",
+   "chore(ci): 이슬이 풀잎에 맺혔다.",
+   [
+    "이슬이 풀잎에"
+   ]
+  ],
+  [
+   "KO",
+   "// 월요일 정기 회의 메모: Svelte 마이그레이션이 연기되었습니다.",
+   [
+    "Svelte 마이그레이션이"
+   ]
+  ],
+  [
+   "KO",
+   "4625,새 데이터 센터는 광주 리전에 개설됩니다.,open",
+   [
+    "광주 리전에"
+   ]
+  ],
+  [
+   "KO",
+   "4016,이슬이 풀잎에 맺혔다.,open",
+   [
+    "이슬이 풀잎에"
+   ]
+  ],
+  [
+   "HI",
+   "chore(ci): सोमवार बैठक नोट्स: Vue माइग्रेशन स्थगित कर दिया गया।",
+   [
+    "Vue माइग्रेशन"
+   ]
+  ],
+  [
+   "HI",
+   "सोमवार बैठक नोट्स: Celery माइग्रेशन स्थगित कर दिया गया।",
+   [
+    "Celery माइग्रेशन"
+   ]
+  ],
+  [
+   "HI",
+   "# मंदिर में पूजा कल सुबह होगी।",
+   [
+    "पूजा"
+   ]
+  ],
+  [
+   "HI",
+   "chore(ci): सूरज की पहली किरण खिड़की से आ रही है।",
+   [
+    "सूरज"
+   ]
+  ],
+  [
+   "HI",
+   "1980,मंदिर में पूजा कल सुबह होगी।,open",
+   [
+    "पूजा"
+   ]
+  ],
+  [
+   "HI",
+   "# सोमवार बैठक नोट्स: Kotlin माइग्रेशन स्थगित कर दिया गया।",
+   [
+    "Kotlin माइग्रेशन"
+   ]
+  ],
+  [
+   "HI",
+   "chore(ci): मंदिर में पूजा कल सुबह होगी।",
+   [
+    "पूजा"
+   ]
+  ],
+  [
+   "HI",
+   "# दीये की ज्योति जल रही है।",
+   [
+    "दीये",
+    "ज्योति जल"
+   ]
+  ],
+  [
+   "HI",
+   "सोमवार बैठक नोट्स: Tailwind माइग्रेशन स्थगित कर दिया गया।",
+   [
+    "Tailwind माइग्रेशन"
+   ]
+  ],
+  [
+   "HI",
+   "सोमवार बैठक नोट्स: Kotlin माइग्रेशन स्थगित कर दिया गया।",
+   [
+    "Kotlin माइग्रेशन"
+   ]
+  ],
+  [
+   "HI",
+   "सोमवार बैठक नोट्स: Prometheus माइग्रेशन स्थगित कर दिया गया।",
+   [
+    "Prometheus माइग्रेशन"
+   ]
+  ],
+  [
+   "HI",
+   "2038,मंदिर में पूजा कल सुबह होगी।,open",
+   [
+    "पूजा"
+   ]
+  ],
+  [
+   "HI",
+   "// सोमवार बैठक नोट्स: Vite माइग्रेशन स्थगित कर दिया गया।",
+   [
+    "Vite माइग्रेशन"
+   ]
+  ],
+  [
+   "HI",
+   "// सोमवार बैठक नोट्स: Laravel माइग्रेशन स्थगित कर दिया गया।",
+   [
+    "Laravel माइग्रेशन"
+   ]
+  ],
+  [
+   "HI",
+   "// सोमवार बैठक नोट्स: Kafka माइग्रेशन स्थगित कर दिया गया।",
+   [
+    "Kafka माइग्रेशन"
+   ]
+  ],
+  [
+   "HI",
+   "# सोमवार बैठक नोट्स: Prometheus माइग्रेशन स्थगित कर दिया गया।",
+   [
+    "Prometheus माइग्रेशन"
+   ]
+  ],
+  [
+   "HI",
+   "सोमवार बैठक नोट्स: Redis माइग्रेशन स्थगित कर दिया गया।",
+   [
+    "Redis माइग्रेशन"
+   ]
+  ],
+  [
+   "HI",
+   "8950,सोमवार बैठक नोट्स: Grafana माइग्रेशन स्थगित कर दिया गया।,open",
+   [
+    "Grafana माइग्रेशन"
+   ]
+  ],
+  [
+   "HI",
+   "{\"level\":\"warn\",\"id\":8807,\"msg\":\"सोमवार बैठक नोट्स: Prometheus माइग्रेशन स्थगित ",
+   [
+    "Prometheus माइग्रेशन"
+   ]
+  ]
+ ],
+ "synth_miss": [
+  [
+   "TR",
+   "{\"severity\":\"notice\",\"request\":9364,\"owner\":\"Şerife Acar\",\"status\":\"queued\"}",
+   [
+    "Şerife Acar"
+   ]
+  ],
+  [
+   "TR",
+   "java.lang.IllegalStateException: no invoice for customer Volkan Ekinci\n\tat com.a",
+   [
+    "Volkan Ekinci"
+   ]
+  ],
+  [
+   "TR",
+   "Ali'nin gönderdiği log dosyasını inceler misin?",
+   [
+    "Ali"
+   ]
+  ],
+  [
+   "TR",
+   "{\"severity\":\"notice\",\"request\":1606,\"owner\":\"Mustafa Ertürk\",\"status\":\"queued\"}",
+   [
+    "Mustafa Ertürk"
+   ]
+  ],
+  [
+   "TR",
+   "Onay Nurcan'dan gelmeden merge etmeyelim.",
+   [
+    "Nurcan"
+   ]
+  ],
+  [
+   "TR",
+   "Onay Pınar'dan gelmeden merge etmeyelim.",
+   [
+    "Pınar"
+   ]
+  ],
+  [
+   "TR",
+   "{\"severity\":\"notice\",\"request\":1699,\"owner\":\"Volkan Ertürk\",\"status\":\"queued\"}",
+   [
+    "Volkan Ertürk"
+   ]
+  ],
+  [
+   "TR",
+   "Müşteri temsilcisi Batuhan Sezer konuyu inceleyecek.",
+   [
+    "Batuhan Sezer"
+   ]
+  ],
+  [
+   "TR",
+   "Müşteri temsilcisi Nurcan Ekinci konuyu inceleyecek.",
+   [
+    "Nurcan Ekinci"
+   ]
+  ],
+  [
+   "TR",
+   "java.lang.IllegalStateException: no invoice for customer Ceren Sezer\n\tat com.acm",
+   [
+    "Ceren Sezer"
+   ]
+  ],
+  [
+   "TR",
+   "Error: profile for Zeynep Sezer is locked\n    at saveProfile (/app/src/profile.j",
+   [
+    "Zeynep Sezer"
+   ]
+  ],
+  [
+   "TR",
+   "Onay Gamze Özgür'den gelmeden merge etmeyelim.",
+   [
+    "Gamze Özgür"
+   ]
+  ],
+  [
+   "TR",
+   "Bu PR'ı Ömer'e atar mısın?",
+   [
+    "Ömer"
+   ]
+  ],
+  [
+   "TR",
+   "Onay Volkan Acar'dan gelmeden merge etmeyelim.",
+   [
+    "Volkan Acar"
+   ]
+  ],
+  [
+   "TR",
+   "Bu PR'ı Ali'ye atar mısın?",
+   [
+    "Ali"
+   ]
+  ],
+  [
+   "EN",
+   "8451,Beverly Thistlewood,premium,2026-03-14,active",
+   [
+    "Beverly Thistlewood"
+   ]
+  ],
+  [
+   "EN",
+   "6660,Diane Mitchell,premium,2026-03-14,active",
+   [
+    "Diane Mitchell"
+   ]
+  ],
+  [
+   "EN",
+   "6009,Denise Holloway,premium,2026-03-14,active",
+   [
+    "Denise Holloway"
+   ]
+  ],
+  [
+   "EN",
+   "6790,Nancy Wilson,premium,2026-03-14,active",
+   [
+    "Nancy Wilson"
+   ]
+  ],
+  [
+   "DE",
+   "4321,Horst Schmitt,premium,2026-03-14,active",
+   [
+    "Horst Schmitt"
+   ]
+  ],
+  [
+   "DE",
+   "Kannst du eine Antwort an Ute wegen der Erstattung schreiben?",
+   [
+    "Ute"
+   ]
+  ],
+  [
+   "DE",
+   "docs: Installationshinweise für Ute König ergänzt",
+   [
+    "Ute König"
+   ]
+  ],
+  [
+   "DE",
+   "Dieses Ticket wurde von Ute Busch eröffnet und hat hohe Priorität.",
+   [
+    "Ute Busch"
+   ]
+  ],
+  [
+   "DE",
+   "Dieses Ticket wurde von Anja eröffnet und hat hohe Priorität.",
+   [
+    "Anja"
+   ]
+  ],
+  [
+   "DE",
+   "Ute Reuter\t4531\tpending\t2026-02-01",
+   [
+    "Ute Reuter"
+   ]
+  ],
+  [
+   "DE",
+   "fix(auth): von Horst gemeldeter Session-Fehler behoben",
+   [
+    "Horst"
+   ]
+  ],
+  [
+   "DE",
+   "Dieses Ticket wurde von Eckhard Roth eröffnet und hat hohe Priorität.",
+   [
+    "Eckhard Roth"
+   ]
+  ],
+  [
+   "ES",
+   "¿Puedes redactar una respuesta para Verónica sobre el reembolso?",
+   [
+    "Verónica"
+   ]
+  ],
+  [
+   "ES",
+   "Este ticket lo abrió Montserrat y parece de alta prioridad.",
+   [
+    "Montserrat"
+   ]
+  ],
+  [
+   "ES",
+   "Nuestra gestora de cuentas Jesús Torres revisará el problema.",
+   [
+    "Jesús Torres"
+   ]
+  ],
+  [
+   "ES",
+   "{\"level\":\"info\",\"ts\":\"2026-03-14T09:12:44Z\",\"msg\":\"profile updated\",\"customer_na",
+   [
+    "Josefa Herrera"
+   ]
+  ],
+  [
+   "ES",
+   "Este ticket lo abrió Manuel y parece de alta prioridad.",
+   [
+    "Manuel"
+   ]
+  ],
+  [
+   "ES",
+   "{\"severity\":\"notice\",\"request\":2532,\"owner\":\"Josefa Sánchez\",\"status\":\"queued\"}",
+   [
+    "Josefa Sánchez"
+   ]
+  ],
+  [
+   "ES",
+   "{\"severity\":\"notice\",\"request\":1315,\"owner\":\"Rafael Villalobos\",\"status\":\"queued",
+   [
+    "Rafael Villalobos"
+   ]
+  ],
+  [
+   "ES",
+   "docs: notas de instalación para Susana",
+   [
+    "Susana"
+   ]
+  ],
+  [
+   "JA",
+   "このチケットは関が起票しました。優先度は高いです。",
+   [
+    "関"
+   ]
+  ],
+  [
+   "JA",
+   "docs: 星野向けのセットアップ手順を追加",
+   [
+    "星野"
+   ]
+  ],
+  [
+   "JA",
+   "{\"severity\":\"notice\",\"request\":5874,\"owner\":\"村上学\",\"status\":\"queued\"}",
+   [
+    "村上学"
+   ]
+  ],
+  [
+   "JA",
+   "docs: 井上菜摘向けのセットアップ手順を追加",
+   [
+    "井上菜摘"
+   ]
+  ],
+  [
+   "JA",
+   "docs: 千葉節子向けのセットアップ手順を追加",
+   [
+    "千葉節子"
+   ]
+  ],
+  [
+   "JA",
+   "docs: 和田向けのセットアップ手順を追加",
+   [
+    "和田"
+   ]
+  ],
+  [
+   "JA",
+   "7291,大橋葵,premium,2026-03-14,active",
+   [
+    "大橋葵"
+   ]
+  ],
+  [
+   "KO",
+   "java.lang.IllegalStateException: no invoice for customer 문은서\n\tat com.acme.billin",
+   [
+    "문은서"
+   ]
+  ],
+  [
+   "KO",
+   "어제 순자에게 배포 계획을 설명했습니다.",
+   [
+    "순자"
+   ]
+  ],
+  [
+   "KO",
+   "3101,남은서,premium,2026-03-14,active",
+   [
+    "남은서"
+   ]
+  ],
+  [
+   "KO",
+   "어제 한결에게 배포 계획을 설명했습니다.",
+   [
+    "한결"
+   ]
+  ],
+  [
+   "KO",
+   "fix(auth): 영호의 제보로 세션 버그 수정",
+   [
+    "영호"
+   ]
+  ],
+  [
+   "KO",
+   "3246,채말순,premium,2026-03-14,active",
+   [
+    "채말순"
+   ]
+  ],
+  [
+   "KO",
+   "fix(auth): 신은서의 제보로 세션 버그 수정",
+   [
+    "신은서"
+   ]
+  ],
+  [
+   "KO",
+   "4159,소한결,premium,2026-03-14,active",
+   [
+    "소한결"
+   ]
+  ],
+  [
+   "KO",
+   "fix(auth): 현상민의 제보로 세션 버그 수정",
+   [
+    "현상민"
+   ]
+  ],
+  [
+   "KO",
+   "어제 국말순에게 배포 계획을 설명했습니다.",
+   [
+    "국말순"
+   ]
+  ],
+  [
+   "KO",
+   "어제 순자에게 배포 계획을 설명했습니다.",
+   [
+    "순자"
+   ]
+  ],
+  [
+   "KO",
+   "3626,오예린,premium,2026-03-14,active",
+   [
+    "오예린"
+   ]
+  ],
+  [
+   "KO",
+   "이 티켓은 명예린의 요청으로 등록되었고 우선순위가 높습니다.",
+   [
+    "명예린"
+   ]
+  ],
+  [
+   "KO",
+   "어제 안예린 님에게 배포 계획을 설명했습니다.",
+   [
+    "안예린"
+   ]
+  ],
+  [
+   "KO",
+   "추윤서\t9037\tpending\t2026-02-01",
+   [
+    "추윤서"
+   ]
+  ],
+  [
+   "KO",
+   "문영수도 내일 회의에 참석합니다.",
+   [
+    "문영수"
+   ]
+  ],
+  [
+   "KO",
+   "Error: profile for 명말순 is locked\n    at saveProfile (/app/src/profile.js:3276:13",
+   [
+    "명말순"
+   ]
+  ],
+  [
+   "KO",
+   "fix(auth): 동현의 제보로 세션 버그 수정",
+   [
+    "동현"
+   ]
+  ],
+  [
+   "KO",
+   "fix(auth): 하은의 제보로 세션 버그 수정",
+   [
+    "하은"
+   ]
+  ],
+  [
+   "KO",
+   "문말순\t8230\tpending\t2026-02-01",
+   [
+    "문말순"
+   ]
+  ],
+  [
+   "HI",
+   "{\"severity\":\"notice\",\"request\":8809,\"owner\":\"किरण श्रीवास्तव\",\"status\":\"queued\"}",
+   [
+    "किरण श्रीवास्तव"
+   ]
+  ],
+  [
+   "HI",
+   "Yeh ticket Neha ne khola hai aur priority zyada hai.",
+   [
+    "Neha"
+   ]
+  ],
+  [
+   "HI",
+   "Error: profile for Chitra Rawat is locked\n    at saveProfile (/app/src/profile.j",
+   [
+    "Chitra Rawat"
+   ]
+  ],
+  [
+   "HI",
+   "// नेहा मेनन द्वारा जोड़ा गया, न छुएँ",
+   [
+    "नेहा मेनन"
+   ]
+  ],
+  [
+   "HI",
+   "docs: रचना के लिए सेटअप नोट्स जोड़े",
+   [
+    "रचना"
+   ]
+  ],
+  [
+   "HI",
+   "हमारे खाता प्रबंधक सचिन इस समस्या को देखेंगे।",
+   [
+    "सचिन"
+   ]
+  ],
+  [
+   "HI",
+   "कल मैंने राहुल के साथ डिप्लॉय योजना पर चर्चा की।",
+   [
+    "राहुल"
+   ]
+  ],
+  [
+   "HI",
+   "रचना बजाज\t1411\tpending\t2026-02-01",
+   [
+    "रचना बजाज"
+   ]
+  ],
+  [
+   "HI",
+   "Chitra Bose\t8497\tpending\t2026-02-01",
+   [
+    "Chitra Bose"
+   ]
+  ],
+  [
+   "HI",
+   "docs: Chitra के लिए सेटअप नोट्स जोड़े",
+   [
+    "Chitra"
+   ]
+  ],
+  [
+   "HI",
+   "Tripti Das\t9753\tpending\t2026-02-01",
+   [
+    "Tripti Das"
+   ]
+  ],
+  [
+   "HI",
+   "docs: सौरभ के लिए सेटअप नोट्स जोड़े",
+   [
+    "सौरभ"
+   ]
+  ],
+  [
+   "HI",
+   "Yeh ticket Neha ne khola hai aur priority zyada hai.",
+   [
+    "Neha"
+   ]
+  ],
+  [
+   "HI",
+   "1803,सौरभ त्यागी,premium,2026-03-14,active",
+   [
+    "सौरभ त्यागी"
+   ]
+  ]
+ ],
+ "synth_addr_loc": {
+  "CODE": {
+   "addr_r": null,
+   "addr_cov": null
+  },
+  "DE": {
+   "addr_r": 1.0,
+   "addr_cov": 1.0
+  },
+  "EN": {
+   "addr_r": 1.0,
+   "addr_cov": 0.9789100678833428
+  },
+  "ES": {
+   "addr_r": 1.0,
+   "addr_cov": 1.0
+  },
+  "HI": {
+   "addr_r": 1.0,
+   "addr_cov": 0.9883890853604796
+  },
+  "JA": {
+   "addr_r": 1.0,
+   "addr_cov": 0.6404733246376043
+  },
+  "KO": {
+   "addr_r": 1.0,
+   "addr_cov": 0.9677360029662587
+  },
+  "TR": {
+   "addr_r": 1.0,
+   "addr_cov": 0.940732167223115
+  }
+ },
+ "real": {
+  "DE": {
+   "p": 0.8565400843881856,
+   "r": 0.819838056680162,
+   "f1": 0.8377872999536347,
+   "addr_r": null,
+   "addr_cov": null,
+   "counts": {
+    "n_pred": 474,
+    "tp_pred": 406,
+    "n_gold": 494,
+    "tp_gold": 405,
+    "g:wikiann": 494,
+    "hit:wikiann": 405,
+    "a_gold": 0,
+    "a_hit": 0,
+    "a_cov": 0
+   }
+  },
+  "EN": {
+   "p": 0.75,
+   "r": 0.7727272727272727,
+   "f1": 0.7611940298507464,
+   "addr_r": null,
+   "addr_cov": null,
+   "counts": {
+    "n_pred": 456,
+    "tp_pred": 342,
+    "n_gold": 440,
+    "tp_gold": 340,
+    "a_gold": 0,
+    "a_hit": 0,
+    "a_cov": 0,
+    "g:wikiann": 440,
+    "hit:wikiann": 340
+   }
+  },
+  "ES": {
+   "p": 0.7880184331797235,
+   "r": 0.7903225806451613,
+   "f1": 0.7891688250529785,
+   "addr_r": null,
+   "addr_cov": null,
+   "counts": {
+    "n_pred": 434,
+    "tp_pred": 342,
+    "n_gold": 434,
+    "tp_gold": 343,
+    "g:wikiann": 434,
+    "hit:wikiann": 343,
+    "a_gold": 0,
+    "a_hit": 0,
+    "a_cov": 0
+   }
+  },
+  "HI": {
+   "p": 0.6984536082474226,
+   "r": 0.6801007556675063,
+   "f1": 0.6891550151403127,
+   "addr_r": null,
+   "addr_cov": null,
+   "counts": {
+    "n_pred": 388,
+    "tp_pred": 271,
+    "n_gold": 397,
+    "tp_gold": 270,
+    "a_gold": 0,
+    "a_hit": 0,
+    "a_cov": 0,
+    "g:wikiann": 397,
+    "hit:wikiann": 270
+   }
+  },
+  "JA": {
+   "p": 0.48546511627906974,
+   "r": 0.7825112107623319,
+   "f1": 0.5991939878070095,
+   "addr_r": null,
+   "addr_cov": null,
+   "counts": {
+    "n_pred": 688,
+    "tp_pred": 334,
+    "n_gold": 446,
+    "tp_gold": 349,
+    "g:wikiann": 446,
+    "hit:wikiann": 349,
+    "a_gold": 0,
+    "a_hit": 0,
+    "a_cov": 0
+   }
+  },
+  "KO": {
+   "p": 0.5807365439093485,
+   "r": 0.46846846846846846,
+   "f1": 0.5185959962053951,
+   "addr_r": null,
+   "addr_cov": null,
+   "counts": {
+    "n_pred": 353,
+    "tp_pred": 205,
+    "n_gold": 444,
+    "tp_gold": 208,
+    "g:wikiann": 444,
+    "hit:wikiann": 208,
+    "a_gold": 0,
+    "a_hit": 0,
+    "a_cov": 0
+   }
+  },
+  "TR": {
+   "p": 0.7117903930131004,
+   "r": 0.7898550724637681,
+   "f1": 0.7487935939310926,
+   "addr_r": null,
+   "addr_cov": null,
+   "counts": {
+    "n_pred": 458,
+    "tp_pred": 326,
+    "n_gold": 414,
+    "tp_gold": 327,
+    "a_gold": 0,
+    "a_hit": 0,
+    "a_cov": 0,
+    "g:wikiann": 414,
+    "hit:wikiann": 327
+   }
+  }
+ },
+ "real_fp": [
+  [
+   "TR",
+   "LatifeUsakligil MustafaKemalAtaturk.gif|Atatürk ve Latife Uşşaki'nin evlilik fot",
+   [
+    "MustafaKemalAtaturk"
+   ]
+  ],
+  [
+   "TR",
+   "Molay]]'ın itiraflarını Paris Üniversitesi mensuplarının huzurunda tekrar edilme",
+   [
+    "Molay"
+   ]
+  ],
+  [
+   "TR",
+   "Ulan Batur’da , et paketleme ve hafif îmâlât sanâyi mevcuttur .",
+   [
+    "Ulan Batur’da"
+   ]
+  ],
+  [
+   "TR",
+   "YÖNLENDİRME Güneşli , Arhavi",
+   [
+    "Güneşli",
+    "Arhavi"
+   ]
+  ],
+  [
+   "TR",
+   "YÖNLENDİRME Aksu , Nazilli",
+   [
+    "Aksu",
+    "Nazilli"
+   ]
+  ],
+  [
+   "TR",
+   "YÖNLENDİRME Emevî halifeler listesi",
+   [
+    "Emevî"
+   ]
+  ],
+  [
+   "TR",
+   "YÖNLENDİRME Deresinek , Çay",
+   [
+    "Deresinek"
+   ]
+  ],
+  [
+   "TR",
+   "YÖNLENDİRME Bilgiç , Dinar",
+   [
+    "Dinar"
+   ]
+  ],
+  [
+   "TR",
+   "YÖNLENDİRME Değirmenli , Ceyhan",
+   [
+    "Değirmenli",
+    "Ceyhan"
+   ]
+  ],
+  [
+   "EN",
+   "Her father was the second son of Ferdinand Philippe , Duke of Orléans , and Duch",
+   [
+    "Ferdinand Philippe",
+    "Duchess Helena of"
+   ]
+  ],
+  [
+   "EN",
+   "Grotte du Lazaret",
+   [
+    "Grotte du Lazaret"
+   ]
+  ],
+  [
+   "EN",
+   "? Oryzomys pliocaenicus",
+   [
+    "Oryzomys pliocaenicus"
+   ]
+  ],
+  [
+   "EN",
+   "He had previously played for Greenock Morton after playing for Dumbarton on loan",
+   [
+    "Greenock Morton"
+   ]
+  ],
+  [
+   "EN",
+   "It is associated with trees , especially Abies '' , Quercus '' , Salix '' , and ",
+   [
+    "Abies"
+   ]
+  ],
+  [
+   "EN",
+   "Mo Duc , Quảng Ngãi Province",
+   [
+    "Mo Duc"
+   ]
+  ],
+  [
+   "EN",
+   "They also supported Depeche Mode during their The Delta Machine Tour '' 2013 at ",
+   [
+    "Milan"
+   ]
+  ],
+  [
+   "DE",
+   "WEITERLEITUNG Ibn Qaiyim al-Dschauzīya",
+   [
+    "Ibn Qaiyim al-Dschauzīya"
+   ]
+  ],
+  [
+   "DE",
+   "`` Alexander-Medwed '' -Turnier in Minsk",
+   [
+    "Alexander-Medwed"
+   ]
+  ],
+  [
+   "DE",
+   "Schimmernde Zöpfe in Yakari",
+   [
+    "Schimmernde Zöpfe"
+   ]
+  ],
+  [
+   "DE",
+   "** Horn-Bad Meinberg , Nordrhein-Westfalen",
+   [
+    "Horn-Bad Meinberg"
+   ]
+  ],
+  [
+   "ES",
+   "Puercos pertenece administrativamente a la provincia ecuatoriana de El Oro .",
+   [
+    "Puercos"
+   ]
+  ],
+  [
+   "ES",
+   "' '' Macul '' '",
+   [
+    "Macul"
+   ]
+  ],
+  [
+   "ES",
+   "Manuel `` El Loco '' Valdés - ''Braulio ''",
+   [
+    "Braulio"
+   ]
+  ],
+  [
+   "ES",
+   "' '' R. Racing C. de Santander B '' '",
+   [
+    "R. Racing C."
+   ]
+  ],
+  [
+   "ES",
+   "Aunque nunca lo dijeron explícitamente , Bahamas y Haití habrían cambiado su vot",
+   [
+    "Bahamas",
+    "Haití"
+   ]
+  ],
+  [
+   "ES",
+   "' '' Ramiriquí '' '",
+   [
+    "Ramiriquí"
+   ]
+  ],
+  [
+   "JA",
+   "#ラバト",
+   [
+    "ラバト"
+   ]
+  ],
+  [
+   "JA",
+   "、論争に驚いたと発言した。またMTVのインタビューではカプコンのスタッフは人種的に多様であり、問題のトレーラーは異なる文化では違う受け取り方をされたかもしれない",
+   [
+    "多"
+   ]
+  ],
+  [
+   "JA",
+   "#吉野川",
+   [
+    "吉野川"
+   ]
+  ],
+  [
+   "JA",
+   "日本ライン下り#－#木曽川",
+   [
+    "木曽川"
+   ]
+  ],
+  [
+   "JA",
+   "ヨーロッパ原産。道端や荒地で見られる。背丈は高く、80～150cmほどにもなる。ノゲシ同様に茎は直立し、頭頂部で分枝し数個の頭花をつける。葉は比較的下部につき、",
+   [
+    "同"
+   ]
+  ],
+  [
+   "JA",
+   "#パーフェクト・デイ（高口里純）",
+   [
+    "高口里純"
+   ]
+  ],
+  [
+   "JA",
+   "#上小田井駅（かみおたいえき）",
+   [
+    "かみおたいえき"
+   ]
+  ],
+  [
+   "JA",
+   "#ポルチーニ",
+   [
+    "ポルチーニ"
+   ]
+  ],
+  [
+   "JA",
+   "#スーパーナチュラル（サム・ウィンチェスター〈少年時代〉）",
+   [
+    "サム・ウィンチェスター"
+   ]
+  ],
+  [
+   "JA",
+   "#長興郡・康津郡・霊岩郡#",
+   [
+    "長興郡"
+   ]
+  ],
+  [
+   "JA",
+   "#ファイト一発!充電ちゃん!!（原画）",
+   [
+    "充電ちゃん"
+   ]
+  ],
+  [
+   "JA",
+   "#広島県山県郡北広島町大朝（旧大朝町）の地名。名勝「鳴滝」と「おおあさ鳴滝露天温泉」がある。",
+   [
+    "鳴滝"
+   ]
+  ],
+  [
+   "JA",
+   "#リール市民栄誉賞【フランス、2002年】",
+   [
+    "リール市民栄"
+   ]
+  ],
+  [
+   "JA",
+   "##ル・マン",
+   [
+    "ル・マン"
+   ]
+  ],
+  [
+   "JA",
+   "#ナッソー（バハマ）#-#2014年#",
+   [
+    "バハマ"
+   ]
+  ],
+  [
+   "JA",
+   "狩野文庫『恋蛍夜話』では奉行中山勘解由はお七に「火付けはしてないな？」と聞き、もしもお七が「はい」と答えたら助けるつもりが、お七が正直に「火を付けた」と答えてし",
+   [
+    "お七",
+    "中山",
+    "西鶴"
+   ]
+  ],
+  [
+   "JA",
+   ";#遠藤乎一郎（えんどう#こいちろう）:#声#-#石川寛美#/#南央美#/#同左",
+   [
+    "遠藤乎一郎"
+   ]
+  ],
+  [
+   "JA",
+   "マーティ・モンロー『ブルース・スプリングスティーン写真集』シンコー・ミュージック#1984",
+   [
+    "マーティ・モンロー"
+   ]
+  ],
+  [
+   "JA",
+   "#イザヴェル",
+   [
+    "イザヴェル"
+   ]
+  ],
+  [
+   "KO",
+   "몸 크기와 형태는 피그미마자마사슴을 가장 많이 닮았지만 , 털 색깔은 붉은마자마사슴을 닮았다 .",
+   [
+    "붉은마자마사슴을"
+   ]
+  ],
+  [
+   "KO",
+   "그러나 호진은 출진할 때 손견을 죽여야지만 퇴각하겠다고 하여 장수들의 두려움을 샀다 .",
+   [
+    "장수들의"
+   ]
+  ],
+  [
+   "KO",
+   "함풍은 현재 전라남도 함평군이다 .",
+   [
+    "함풍은"
+   ]
+  ],
+  [
+   "KO",
+   "' '' 최염 '' ' 계규",
+   [
+    "최염",
+    "계규"
+   ]
+  ],
+  [
+   "KO",
+   "넘겨주기 게이오 전철 도부쓰엔 선",
+   [
+    "게이오 전철"
+   ]
+  ],
+  [
+   "KO",
+   "원술 ( 袁術 ) 을 섬겼다 .",
+   [
+    "袁術"
+   ]
+  ],
+  [
+   "KO",
+   "영락제 주체의 친형 또는 이복 형이었다 .",
+   [
+    "이복 형이었다"
+   ]
+  ],
+  [
+   "KO",
+   "에스바라 ( Esvara ) 또는 이스바라 ( Isvara ) - 시바",
+   [
+    "에스바라"
+   ]
+  ],
+  [
+   "KO",
+   "윤한은 서울특별시 강남구 대치동에서 2남 중 차남으로 태어났다 .",
+   [
+    "윤한은"
+   ]
+  ],
+  [
+   "HI",
+   "पारिस्थितिकी-सोच पर आधारित कार्यसूची के तहत एक सामयिक विषय को फिल्म में उठाया गय",
+   [
+    "मैककैथी"
+   ]
+  ],
+  [
+   "HI",
+   "अनुप्रेषित खम्मम लोक सभा निर्वाचन क्षेत्र",
+   [
+    "खम्मम"
+   ]
+  ],
+  [
+   "HI",
+   "अनुप्रेषित सैन होज़े , कैलिफोर्निया",
+   [
+    "सैन होज़े"
+   ]
+  ],
+  [
+   "HI",
+   "ताशक़ुरग़ान​ ताजिक स्वशासित ज़िला",
+   [
+    "ताशक़ुरग़ान"
+   ]
+  ],
+  [
+   "HI",
+   "ओम पुरी - श्यामलाल",
+   [
+    "श्यामलाल"
+   ]
+  ],
+  [
+   "HI",
+   "श्री मरिअम्मन मंदिर , सिंगापुर",
+   [
+    "मरिअम्मन मंदिर"
+   ]
+  ],
+  [
+   "HI",
+   "चौधरी चरण सिंह हरियाणा कृषि विश्वविद्यालय",
+   [
+    "चौधरी चरण सिंह"
+   ]
+  ],
+  [
+   "HI",
+   "ताजमहल , उत्तर प्रदेश ( 1983 )",
+   [
+    "ताजमहल"
+   ]
+  ]
+ ],
+ "real_miss": [
+  [
+   "TR",
+   "Mirsad Türkcan ( 2 )",
+   [
+    "Mirsad Türkcan"
+   ]
+  ],
+  [
+   "TR",
+   "Stewie ve Meg Griffin'in kardeşidir .",
+   [
+    "Stewie"
+   ]
+  ],
+  [
+   "TR",
+   "Albüm yine Sezen Aksu prodüktörlüğünde yapılmıştır .",
+   [
+    "Sezen Aksu"
+   ]
+  ],
+  [
+   "TR",
+   "' '' 1389-1403 '' ' : I. Bayezid hükümdarlığı",
+   [
+    "I. Bayezid"
+   ]
+  ],
+  [
+   "TR",
+   "Antlaşma , Başkan Andrew Jackson döneminde yürürlüğe konuldu .",
+   [
+    "Andrew Jackson"
+   ]
+  ],
+  [
+   "TR",
+   "Konrad Adenauer ( 1950-1966 )",
+   [
+    "Konrad Adenauer"
+   ]
+  ],
+  [
+   "TR",
+   "YÖNLENDİRME Koke ( 1992 doğumlu futbolcu )",
+   [
+    "Koke ( 1992 doğumlu futbolcu )"
+   ]
+  ],
+  [
+   "EN",
+   "Antonín Procházka ( actor )",
+   [
+    "Antonín Procházka ( actor )"
+   ]
+  ],
+  [
+   "EN",
+   "Loyd Gentry , Jr .",
+   [
+    "Loyd Gentry , Jr ."
+   ]
+  ],
+  [
+   "EN",
+   "'' Video Village '' ( 1962-1966 )",
+   [
+    "Video Village"
+   ]
+  ],
+  [
+   "EN",
+   "LaMarcus Aldridge ( 18 )",
+   [
+    "LaMarcus Aldridge"
+   ]
+  ],
+  [
+   "EN",
+   "Snake Eyes ( first version )",
+   [
+    "Snake Eyes"
+   ]
+  ],
+  [
+   "EN",
+   "Gerard Lake , 1st Viscount Lake",
+   [
+    "Gerard Lake , 1st Viscount Lake"
+   ]
+  ],
+  [
+   "EN",
+   "Gaetano Latilla ( 1711–1788 )",
+   [
+    "Gaetano Latilla"
+   ]
+  ],
+  [
+   "EN",
+   "Kendrick Perkins ( 13 )",
+   [
+    "Kendrick Perkins"
+   ]
+  ],
+  [
+   "DE",
+   "' '' Echt '' ' – ''Freischwimmer ''",
+   [
+    "Echt"
+   ]
+  ],
+  [
+   "DE",
+   "2015 errichtete der Verein eine Statue am Fuße des Swister Berges , mit einem Ab",
+   [
+    "Jesus Christus"
+   ]
+  ],
+  [
+   "DE",
+   "Déodat de Séverac",
+   [
+    "Déodat de Séverac"
+   ]
+  ],
+  [
+   "DE",
+   "Der Stürmer steht aktuell bei Sampdoria Genua unter Vertrag .",
+   [
+    "Stürmer"
+   ]
+  ],
+  [
+   "DE",
+   "Dieser Personenkreis erhielt ferner das Mandat , die Voruntersuchungen für den B",
+   [
+    "Konzession"
+   ]
+  ],
+  [
+   "DE",
+   "In diesen Funktionen löste er seinen Vorgänger Wu Guanzheng ab .",
+   [
+    "Wu Guanzheng"
+   ]
+  ],
+  [
+   "DE",
+   "Daneben war er auch an Produktionen von Elliott Sharp , Ned Rothenberg , Paul Dr",
+   [
+    "Elliott Sharp",
+    "Zeena Parkins"
+   ]
+  ],
+  [
+   "ES",
+   "Ben le contesta que harán que Michael lleve a los tres hacia ellos .",
+   [
+    "Ben"
+   ]
+  ],
+  [
+   "ES",
+   "Lenny Kravitz ( 3:17 )",
+   [
+    "Lenny Kravitz"
+   ]
+  ],
+  [
+   "ES",
+   "Jesús Alberto Cano VélezSuple a Manlio Fabio Beltrones",
+   [
+    "Jesús Alberto Cano VélezSuple",
+    "Manlio Fabio Beltrones"
+   ]
+  ],
+  [
+   "ES",
+   "Jozef Geefs ( 1808-1885 )",
+   [
+    "Jozef Geefs"
+   ]
+  ],
+  [
+   "ES",
+   "Este territorio es administrado por el ' '' duque de Valentinois '' ' .",
+   [
+    "duque de Valentinois"
+   ]
+  ],
+  [
+   "ES",
+   "Gracie Elvin ( 2013-2016 )",
+   [
+    "Gracie Elvin"
+   ]
+  ],
+  [
+   "ES",
+   "Martin Heinrich ( D )",
+   [
+    "Martin Heinrich"
+   ]
+  ],
+  [
+   "JA",
+   "##シモーナ・クルペツカイテー",
+   [
+    "シモーナ・クルペツカイテー"
+   ]
+  ],
+  [
+   "JA",
+   "2012年の4月にコーチをブライアン・オーサーに変更。夏からはオーサーの指導拠点となる「クリケット・クラブ」（Toronto#Cricket#Skating#a",
+   [
+    "ハビエル・フェルナンデス"
+   ]
+  ],
+  [
+   "JA",
+   "KISSのジーン・シモンズは、異論もあるところだが、恐らくはショーで火吹きや血吹きを行う最も有名なアーティストである。",
+   [
+    "ジーン・シモンズ"
+   ]
+  ],
+  [
+   "JA",
+   "（委員長）#-#元アメリカ合衆国国務長官",
+   [
+    "アメリカ合衆国国務長官"
+   ]
+  ],
+  [
+   "JA",
+   "クロード・クリケリオン",
+   [
+    "クロード・",
+    "クリケリオン"
+   ]
+  ],
+  [
+   "JA",
+   ";ベルガリオン（Belgarion）",
+   [
+    "ベルガリオン"
+   ]
+  ],
+  [
+   "JA",
+   "アル・グリーン#-#『I’m#Still#in#Love#with#You』（1972年）",
+   [
+    "アル・グリーン"
+   ]
+  ],
+  [
+   "KO",
+   "사마소는 종회 ( 鍾會 ) 와 자신이 직접 몸소 대군을 이끌고 수춘을 공략하려 들었다 .",
+   [
+    "사마소는",
+    "종회"
+   ]
+  ],
+  [
+   "KO",
+   "기타벳푸 마나부 , 쓰다 쓰네미",
+   [
+    "기타벳푸 마나부"
+   ]
+  ],
+  [
+   "KO",
+   "그는 닥터 스트레인지의 멘터로 등장한다 .",
+   [
+    "닥터 스트레인지의"
+   ]
+  ],
+  [
+   "KO",
+   "콘서트에는 그 밖에 폴 매카트니 , 엘튼 존 , 앤드루 로이드 웨버 , 스티비 원더 , 클리프 리처드 , 톰 존스 , 카일리 미노그 , 게리 발",
+   [
+    "폴 매카트니",
+    "엘튼 존",
+    "앤드루 로이드 웨버",
+    "클리프 리처드"
+   ]
+  ],
+  [
+   "KO",
+   "하드리아누스 황제가 도시를 방문한 바 있으며 , 그 이후 하드리아노폴리스 ( Hadrianopolis ) 로 개명되었다 .",
+   [
+    "하드리아누스"
+   ]
+  ],
+  [
+   "KO",
+   "촉룡은 대표적인 적룡이라고 할 수 있다 .",
+   [
+    "촉룡은"
+   ]
+  ],
+  [
+   "KO",
+   "WM7이라는 명칭 ( 정형돈이 창단식에서 가장 처음 MW7이라는 이름을 제시했으나 , 박명수가 협회장의 권리로 자신이 한 것처럼 WM7으로 발표",
+   [
+    "정형돈이"
+   ]
+  ],
+  [
+   "KO",
+   "작곡가인 헨리크 비에니아프스키의 출생지이기도 하다 .",
+   [
+    "헨리크 비에니아프스키의"
+   ]
+  ],
+  [
+   "KO",
+   "*** 반면 니콜라스 오타멘디나 하비에르 파스토레는 그냥 친하니까 엔트리에 넣었다 .",
+   [
+    "니콜라스 오타멘디나",
+    "하비에르 파스토레는"
+   ]
+  ],
+  [
+   "KO",
+   "원술 ( 袁術 ) 을 섬겼다 .",
+   [
+    "원술"
+   ]
+  ],
+  [
+   "KO",
+   "RIFF 청크 ( chunks ) 지원",
+   [
+    "RIFF"
+   ]
+  ],
+  [
+   "KO",
+   "마에하라 세이지 ( 前原誠司 )",
+   [
+    "마에하라 세이지"
+   ]
+  ],
+  [
+   "KO",
+   "주유는 노숙과 함께 의견을 같이 해서 싸움을 주장했다 .",
+   [
+    "노숙과"
+   ]
+  ],
+  [
+   "KO",
+   "원 ( 元 ) 세조 ( 世祖 ) 19년",
+   [
+    "원",
+    "세조"
+   ]
+  ],
+  [
+   "KO",
+   "넘겨주기 샤를 3세 ( 서프랑크 )",
+   [
+    "샤를 3세 ( 서프랑크 )"
+   ]
+  ],
+  [
+   "KO",
+   "데스노트 Another Note ( 단편 )",
+   [
+    "데스노트 Another Note"
+   ]
+  ],
+  [
+   "KO",
+   "고려 순종 ( 高麗順宗 )",
+   [
+    "고려 순종"
+   ]
+  ],
+  [
+   "HI",
+   "अनुप्रेषित हो॰ वे॰ शेषाद्री",
+   [
+    "हो॰ वे॰ शेषाद्री"
+   ]
+  ],
+  [
+   "HI",
+   "ब्रायन कोबिका , रॉबर्ट लेफ्कोविट्ज़",
+   [
+    "रॉबर्ट लेफ्कोविट्ज़"
+   ]
+  ],
+  [
+   "HI",
+   "अनुप्रेषित क़ुतुबुद्दीन मुबारक़ ख़िलजी",
+   [
+    "क़ुतुबुद्दीन मुबारक़ ख़िलजी"
+   ]
+  ],
+  [
+   "HI",
+   "' '' कारा ब्लैक '' ' / ' '' लीज़ेल ह्यूबर '' ' ने कैटरीना स्रेबोतनिक / अई सुगीया",
+   [
+    "कारा ब्लैक",
+    "लीज़ेल ह्यूबर",
+    "कैटरीना स्रेबोतनिक"
+   ]
+  ],
+  [
+   "HI",
+   "लिओनार्दो दा विंची",
+   [
+    "लिओनार्दो दा विंची"
+   ]
+  ],
+  [
+   "HI",
+   "रुस्तमजी होमसजी मोदी",
+   [
+    "रुस्तमजी होमसजी मोदी"
+   ]
+  ],
+  [
+   "HI",
+   "सर शान्ति स्वरूप भटनागर",
+   [
+    "सर शान्ति स्वरूप भटनागर"
+   ]
+  ],
+  [
+   "HI",
+   "समरतुंग ( 812-833 )",
+   [
+    "समरतुंग"
+   ]
+  ],
+  [
+   "HI",
+   "गोपाल २ ( ९४०-९६० )",
+   [
+    "गोपाल २"
+   ]
+  ]
+ ]
+}

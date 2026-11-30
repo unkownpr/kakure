@@ -1,0 +1,22 @@
+tr test raw 10000 unique 9460 kept 2000 PER spans 872
+tr dev raw 10000 unique 8943 kept 1000 PER spans 414
+tr train raw 20000 after removing texts present in validation/test 17482
+en test raw 10000 unique 9887 kept 2000 PER spans 998
+en dev raw 10000 unique 9751 kept 1000 PER spans 440
+en train raw 20000 after removing texts present in validation/test 19378
+de test raw 10000 unique 9418 kept 2000 PER spans 953
+de dev raw 10000 unique 8968 kept 1000 PER spans 494
+de train raw 20000 after removing texts present in validation/test 17825
+es test raw 10000 unique 9197 kept 2000 PER spans 866
+es dev raw 10000 unique 8625 kept 1000 PER spans 434
+es train raw 20000 after removing texts present in validation/test 16744
+ja test raw 10000 unique 9642 kept 2000 PER spans 872
+ja dev raw 10000 unique 9355 kept 1000 PER spans 446
+ja train raw 20000 after removing texts present in validation/test 18521
+ko test raw 10000 unique 9612 kept 2000 PER spans 863
+ko dev raw 10000 unique 9202 kept 1000 PER spans 444
+ko train raw 20000 after removing texts present in validation/test 18102
+hi test raw 1000 unique 926 kept 926 PER spans 442
+hi dev raw 1000 unique 834 kept 834 PER spans 397
+hi train raw 5000 after removing texts present in validation/test 3959
+example: {"loc": "TR", "kind": "real", "carrier": "wikiann", "text": "Bu onun Timur tarafından kayrılmasına yol açtığı bildirilir .", "spans": [[8, 13, "PERSON"]]}

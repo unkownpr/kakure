@@ -1,0 +1,55 @@
+LATRAW bin=z mode=direct rep=1 LAT size=10240 n=200 p50_total_ms=0.2193 p99_total_ms=3.6758 p50_first_ms=0.2067 p99_first_ms=3.6647
+LATRAW bin=z mode=pass rep=1 LAT size=10240 n=200 p50_total_ms=0.4583 p99_total_ms=2.3883 p50_first_ms=0.4221 p99_first_ms=2.3555
+LATRAW bin=z mode=proxy rep=1 LAT size=10240 n=200 p50_total_ms=0.5542 p99_total_ms=2.8465 p50_first_ms=0.5208 p99_first_ms=2.8354
+LATRAW bin=z mode=direct rep=2 LAT size=10240 n=200 p50_total_ms=0.2437 p99_total_ms=4.5250 p50_first_ms=0.2291 p99_first_ms=4.5133
+LATRAW bin=z mode=pass rep=2 LAT size=10240 n=200 p50_total_ms=0.6078 p99_total_ms=4.3462 p50_first_ms=0.5739 p99_first_ms=4.3346
+LATRAW bin=z mode=proxy rep=2 LAT size=10240 n=200 p50_total_ms=0.5136 p99_total_ms=2.6647 p50_first_ms=0.4764 p99_first_ms=2.6531
+LATRAW bin=z mode=direct rep=3 LAT size=10240 n=200 p50_total_ms=0.1759 p99_total_ms=0.8224 p50_first_ms=0.1661 p99_first_ms=0.8120
+LATRAW bin=z mode=pass rep=3 LAT size=10240 n=200 p50_total_ms=0.5392 p99_total_ms=4.7604 p50_first_ms=0.4831 p99_first_ms=4.7445
+LATRAW bin=z mode=proxy rep=3 LAT size=10240 n=200 p50_total_ms=0.6047 p99_total_ms=5.5037 p50_first_ms=0.5652 p99_first_ms=4.7118
+LATRAW bin=z mode=direct rep=4 LAT size=10240 n=200 p50_total_ms=0.1857 p99_total_ms=2.3007 p50_first_ms=0.1762 p99_first_ms=2.2898
+LATRAW bin=z mode=pass rep=4 LAT size=10240 n=200 p50_total_ms=0.4880 p99_total_ms=2.7484 p50_first_ms=0.4654 p99_first_ms=2.7370
+LATRAW bin=z mode=proxy rep=4 LAT size=10240 n=200 p50_total_ms=0.5090 p99_total_ms=2.3671 p50_first_ms=0.4752 p99_first_ms=2.2547
+LATRAW bin=z mode=direct rep=5 LAT size=10240 n=200 p50_total_ms=0.2491 p99_total_ms=2.3423 p50_first_ms=0.2389 p99_first_ms=2.3317
+LATRAW bin=z mode=pass rep=5 LAT size=10240 n=200 p50_total_ms=0.4158 p99_total_ms=2.8776 p50_first_ms=0.3801 p99_first_ms=2.8653
+LATRAW bin=z mode=proxy rep=5 LAT size=10240 n=200 p50_total_ms=0.5730 p99_total_ms=5.8991 p50_first_ms=0.5414 p99_first_ms=5.8847
+LATRAW bin=z mode=direct rep=1 LAT size=204800 n=200 p50_total_ms=0.8146 p99_total_ms=8.6731 p50_first_ms=0.4893 p99_first_ms=7.3256
+LATRAW bin=z mode=pass rep=1 LAT size=204800 n=200 p50_total_ms=2.5324 p99_total_ms=8.2802 p50_first_ms=1.3397 p99_first_ms=6.5950
+LATRAW bin=z mode=proxy rep=1 LAT size=204800 n=200 p50_total_ms=4.0261 p99_total_ms=9.3539 p50_first_ms=2.5777 p99_first_ms=7.8108
+LATRAW bin=z mode=direct rep=2 LAT size=204800 n=200 p50_total_ms=0.6266 p99_total_ms=2.1972 p50_first_ms=0.3886 p99_first_ms=1.8359
+LATRAW bin=z mode=pass rep=2 LAT size=204800 n=200 p50_total_ms=3.4635 p99_total_ms=18.0561 p50_first_ms=1.9236 p99_first_ms=15.7336
+LATRAW bin=z mode=proxy rep=2 LAT size=204800 n=200 p50_total_ms=4.8289 p99_total_ms=17.3332 p50_first_ms=3.1235 p99_first_ms=11.9339
+LATRAW bin=z mode=direct rep=3 LAT size=204800 n=200 p50_total_ms=0.6637 p99_total_ms=2.4456 p50_first_ms=0.3799 p99_first_ms=2.1547
+LATRAW bin=z mode=pass rep=3 LAT size=204800 n=200 p50_total_ms=3.4018 p99_total_ms=14.4492 p50_first_ms=1.9963 p99_first_ms=12.0358
+LATRAW bin=z mode=proxy rep=3 LAT size=204800 n=200 p50_total_ms=5.7848 p99_total_ms=15.4204 p50_first_ms=3.8954 p99_first_ms=13.0752
+LATRAW bin=z mode=direct rep=4 LAT size=204800 n=200 p50_total_ms=1.0015 p99_total_ms=6.3767 p50_first_ms=0.6287 p99_first_ms=5.9286
+LATRAW bin=z mode=pass rep=4 LAT size=204800 n=200 p50_total_ms=2.7139 p99_total_ms=10.0894 p50_first_ms=1.4771 p99_first_ms=8.5050
+LATRAW bin=z mode=proxy rep=4 LAT size=204800 n=200 p50_total_ms=4.5487 p99_total_ms=12.6296 p50_first_ms=3.0524 p99_first_ms=9.0856
+LATRAW bin=z mode=direct rep=5 LAT size=204800 n=200 p50_total_ms=0.6032 p99_total_ms=4.5666 p50_first_ms=0.3460 p99_first_ms=4.2894
+LATRAW bin=z mode=pass rep=5 LAT size=204800 n=200 p50_total_ms=2.4160 p99_total_ms=8.2247 p50_first_ms=1.2102 p99_first_ms=5.7613
+LATRAW bin=z mode=proxy rep=5 LAT size=204800 n=200 p50_total_ms=5.1131 p99_total_ms=15.4329 p50_first_ms=3.2634 p99_first_ms=10.6280
+LATRAW bin=z mode=direct rep=1 LAT size=2097152 n=200 p50_total_ms=6.1852 p99_total_ms=18.6220 p50_first_ms=2.4209 p99_first_ms=11.3046
+LATRAW bin=z mode=pass rep=1 LAT size=2097152 n=200 p50_total_ms=33.0577 p99_total_ms=86.1497 p50_first_ms=16.4002 p99_first_ms=54.8147
+LATRAW bin=z mode=proxy rep=1 LAT size=2097152 n=200 p50_total_ms=70.4794 p99_total_ms=240.2593 p50_first_ms=51.5771 p99_first_ms=181.0231
+LATRAW bin=z mode=direct rep=2 LAT size=2097152 n=200 p50_total_ms=6.3977 p99_total_ms=17.2907 p50_first_ms=2.7100 p99_first_ms=13.0475
+LATRAW bin=z mode=pass rep=2 LAT size=2097152 n=200 p50_total_ms=21.5238 p99_total_ms=44.2418 p50_first_ms=7.9542 p99_first_ms=29.1712
+LATRAW bin=z mode=proxy rep=2 LAT size=2097152 n=200 p50_total_ms=61.4965 p99_total_ms=121.8511 p50_first_ms=46.1517 p99_first_ms=93.5825
+LATRAW bin=z mode=direct rep=3 LAT size=2097152 n=200 p50_total_ms=6.9994 p99_total_ms=35.3066 p50_first_ms=3.3465 p99_first_ms=20.6051
+LATRAW bin=z mode=pass rep=3 LAT size=2097152 n=200 p50_total_ms=23.9889 p99_total_ms=52.7969 p50_first_ms=11.7257 p99_first_ms=32.4187
+LATRAW bin=z mode=proxy rep=3 LAT size=2097152 n=200 p50_total_ms=77.5953 p99_total_ms=189.3195 p50_first_ms=54.3949 p99_first_ms=143.7844
+LATRAW bin=z mode=direct rep=4 LAT size=2097152 n=200 p50_total_ms=8.1734 p99_total_ms=43.8258 p50_first_ms=3.4360 p99_first_ms=22.1320
+LATRAW bin=z mode=pass rep=4 LAT size=2097152 n=200 p50_total_ms=27.4359 p99_total_ms=57.2006 p50_first_ms=14.0895 p99_first_ms=38.8956
+LATRAW bin=z mode=proxy rep=4 LAT size=2097152 n=200 p50_total_ms=60.9598 p99_total_ms=98.9541 p50_first_ms=44.6999 p99_first_ms=74.1719
+LATRAW bin=z mode=direct rep=5 LAT size=2097152 n=200 p50_total_ms=5.4921 p99_total_ms=15.1863 p50_first_ms=2.3052 p99_first_ms=9.1084
+LATRAW bin=z mode=pass rep=5 LAT size=2097152 n=200 p50_total_ms=24.2817 p99_total_ms=66.6997 p50_first_ms=11.8985 p99_first_ms=30.5127
+LATRAW bin=z mode=proxy rep=5 LAT size=2097152 n=200 p50_total_ms=62.4078 p99_total_ms=106.7419 p50_first_ms=46.3939 p99_first_ms=78.0286
+LATRAW bin=z mode=direct rep=1 corpus LAT size=200000 n=200 p50_total_ms=0.6190 p99_total_ms=2.2615 p50_first_ms=0.3560 p99_first_ms=1.6109
+LATRAW bin=z mode=proxy rep=1 corpus LAT size=200000 n=200 p50_total_ms=7.8012 p99_total_ms=17.9710 p50_first_ms=5.7302 p99_first_ms=11.8754
+LATRAW bin=z mode=direct rep=2 corpus LAT size=200000 n=200 p50_total_ms=0.6149 p99_total_ms=2.5994 p50_first_ms=0.3535 p99_first_ms=1.9824
+LATRAW bin=z mode=proxy rep=2 corpus LAT size=200000 n=200 p50_total_ms=7.8761 p99_total_ms=16.5372 p50_first_ms=5.9397 p99_first_ms=12.5658
+LATRAW bin=z mode=direct rep=3 corpus LAT size=200000 n=200 p50_total_ms=0.8515 p99_total_ms=5.5322 p50_first_ms=0.5111 p99_first_ms=3.9607
+LATRAW bin=z mode=proxy rep=3 corpus LAT size=200000 n=200 p50_total_ms=14.5564 p99_total_ms=48.2473 p50_first_ms=10.8051 p99_first_ms=40.4174
+LATRAW bin=z mode=direct rep=4 corpus LAT size=200000 n=200 p50_total_ms=0.8963 p99_total_ms=5.3328 p50_first_ms=0.5519 p99_first_ms=5.0735
+LATRAW bin=z mode=proxy rep=4 corpus LAT size=200000 n=200 p50_total_ms=10.7622 p99_total_ms=30.0319 p50_first_ms=8.0277 p99_first_ms=21.0572
+LATRAW bin=z mode=direct rep=5 corpus LAT size=200000 n=200 p50_total_ms=0.8250 p99_total_ms=7.1723 p50_first_ms=0.5193 p99_first_ms=6.9988
+LATRAW bin=z mode=proxy rep=5 corpus LAT size=200000 n=200 p50_total_ms=15.8291 p99_total_ms=77.0518 p50_first_ms=12.4219 p99_first_ms=66.0610

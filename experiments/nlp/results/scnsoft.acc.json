@@ -1,0 +1,1029 @@
+{
+ "key": "scnsoft",
+ "eval_stride": 1,
+ "n_eval": 5410,
+ "accuracy_pass_s": 202.84643413685262,
+ "raw": {
+  "CODE": {
+   "counts": {
+    "g": 0,
+    "g_ex": 0,
+    "g_pa": 0,
+    "g_cov": 0,
+    "p_all": 0,
+    "p_ex": 0,
+    "p_pa": 0,
+    "p_pos": 0,
+    "gh": 0,
+    "gh_pa": 0,
+    "gs": 0,
+    "gs_pa": 0,
+    "ag": 0,
+    "ag_any": 0,
+    "a_cov": 0.0,
+    "ap": 0,
+    "ap_tp": 0,
+    "neg": 0,
+    "neg_fp": 0,
+    "neg_sent": 0,
+    "neg_afp": 0,
+    "amb": 0,
+    "amb_fp": 0,
+    "code": 300,
+    "code_spans": 0
+   },
+   "person_exact": {
+    "p": null,
+    "r": null,
+    "f1": 0.0,
+    "tp_pred": 0,
+    "n_pred": 0,
+    "tp_gold": 0,
+    "n_gold": 0
+   },
+   "person_partial": {
+    "p": null,
+    "r": null,
+    "f1": 0.0,
+    "tp_pred": 0,
+    "n_pred": 0,
+    "tp_gold": 0,
+    "n_gold": 0
+   },
+   "person_cover_recall": null,
+   "person_precision_pos_only": null,
+   "held_recall": null,
+   "seen_recall": null,
+   "addr_recall": null,
+   "addr_char_cov": null,
+   "addr_precision": null,
+   "neg_fp_per100": null
+  },
+  "DE": {
+   "counts": {
+    "g": 320,
+    "g_ex": 243,
+    "g_pa": 312,
+    "g_cov": 312,
+    "p_all": 377,
+    "p_ex": 243,
+    "p_pa": 312,
+    "p_pos": 312,
+    "gh": 109,
+    "gh_pa": 104,
+    "gs": 211,
+    "gs_pa": 208,
+    "ag": 110,
+    "ag_any": 110,
+    "a_cov": 110.0,
+    "ap": 127,
+    "ap_tp": 110,
+    "neg": 300,
+    "neg_fp": 65,
+    "neg_sent": 56,
+    "neg_afp": 14,
+    "amb": 73,
+    "amb_fp": 44,
+    "code": 0,
+    "code_spans": 0
+   },
+   "person_exact": {
+    "p": 0.6445623342175066,
+    "r": 0.759375,
+    "f1": 0.6972740315638452,
+    "tp_pred": 243,
+    "n_pred": 377,
+    "tp_gold": 243,
+    "n_gold": 320
+   },
+   "person_partial": {
+    "p": 0.8275862068965517,
+    "r": 0.975,
+    "f1": 0.8952654232424677,
+    "tp_pred": 312,
+    "n_pred": 377,
+    "tp_gold": 312,
+    "n_gold": 320
+   },
+   "person_cover_recall": 0.975,
+   "person_precision_pos_only": 1.0,
+   "held_recall": 0.9541284403669725,
+   "seen_recall": 0.985781990521327,
+   "addr_recall": 1.0,
+   "addr_char_cov": 1.0,
+   "addr_precision": 0.8661417322834646,
+   "neg_fp_per100": 21.666666666666668
+  },
+  "EN": {
+   "counts": {
+    "g": 320,
+    "g_ex": 255,
+    "g_pa": 318,
+    "g_cov": 316,
+    "p_all": 366,
+    "p_ex": 255,
+    "p_pa": 318,
+    "p_pos": 319,
+    "gh": 94,
+    "gh_pa": 93,
+    "gs": 226,
+    "gs_pa": 225,
+    "ag": 110,
+    "ag_any": 110,
+    "a_cov": 109.5373754152824,
+    "ap": 130,
+    "ap_tp": 111,
+    "neg": 300,
+    "neg_fp": 47,
+    "neg_sent": 38,
+    "neg_afp": 16,
+    "amb": 63,
+    "amb_fp": 12,
+    "code": 0,
+    "code_spans": 0
+   },
+   "person_exact": {
+    "p": 0.6967213114754098,
+    "r": 0.796875,
+    "f1": 0.7434402332361517,
+    "tp_pred": 255,
+    "n_pred": 366,
+    "tp_gold": 255,
+    "n_gold": 320
+   },
+   "person_partial": {
+    "p": 0.8688524590163934,
+    "r": 0.99375,
+    "f1": 0.9271137026239067,
+    "tp_pred": 318,
+    "n_pred": 366,
+    "tp_gold": 318,
+    "n_gold": 320
+   },
+   "person_cover_recall": 0.9875,
+   "person_precision_pos_only": 0.9968652037617555,
+   "held_recall": 0.9893617021276596,
+   "seen_recall": 0.995575221238938,
+   "addr_recall": 1.0,
+   "addr_char_cov": 0.9957943219571127,
+   "addr_precision": 0.8538461538461538,
+   "neg_fp_per100": 15.666666666666666
+  },
+  "ES": {
+   "counts": {
+    "g": 320,
+    "g_ex": 228,
+    "g_pa": 290,
+    "g_cov": 284,
+    "p_all": 332,
+    "p_ex": 228,
+    "p_pa": 293,
+    "p_pos": 295,
+    "gh": 101,
+    "gh_pa": 92,
+    "gs": 219,
+    "gs_pa": 198,
+    "ag": 110,
+    "ag_any": 110,
+    "a_cov": 110.0,
+    "ap": 135,
+    "ap_tp": 110,
+    "neg": 300,
+    "neg_fp": 37,
+    "neg_sent": 34,
+    "neg_afp": 19,
+    "amb": 65,
+    "amb_fp": 14,
+    "code": 0,
+    "code_spans": 0
+   },
+   "person_exact": {
+    "p": 0.6867469879518072,
+    "r": 0.7125,
+    "f1": 0.6993865030674846,
+    "tp_pred": 228,
+    "n_pred": 332,
+    "tp_gold": 228,
+    "n_gold": 320
+   },
+   "person_partial": {
+    "p": 0.8825301204819277,
+    "r": 0.90625,
+    "f1": 0.8942327930961903,
+    "tp_pred": 293,
+    "n_pred": 332,
+    "tp_gold": 290,
+    "n_gold": 320
+   },
+   "person_cover_recall": 0.8875,
+   "person_precision_pos_only": 0.9932203389830508,
+   "held_recall": 0.9108910891089109,
+   "seen_recall": 0.9041095890410958,
+   "addr_recall": 1.0,
+   "addr_char_cov": 1.0,
+   "addr_precision": 0.8148148148148148,
+   "neg_fp_per100": 12.333333333333334
+  },
+  "HI": {
+   "counts": {
+    "g": 320,
+    "g_ex": 243,
+    "g_pa": 308,
+    "g_cov": 305,
+    "p_all": 434,
+    "p_ex": 243,
+    "p_pa": 308,
+    "p_pos": 313,
+    "gh": 104,
+    "gh_pa": 102,
+    "gs": 216,
+    "gs_pa": 206,
+    "ag": 110,
+    "ag_any": 110,
+    "a_cov": 109.3970589431721,
+    "ap": 146,
+    "ap_tp": 116,
+    "neg": 300,
+    "neg_fp": 121,
+    "neg_sent": 111,
+    "neg_afp": 28,
+    "amb": 61,
+    "amb_fp": 46,
+    "code": 0,
+    "code_spans": 0
+   },
+   "person_exact": {
+    "p": 0.5599078341013825,
+    "r": 0.759375,
+    "f1": 0.6445623342175066,
+    "tp_pred": 243,
+    "n_pred": 434,
+    "tp_gold": 243,
+    "n_gold": 320
+   },
+   "person_partial": {
+    "p": 0.7096774193548387,
+    "r": 0.9625,
+    "f1": 0.8169761273209548,
+    "tp_pred": 308,
+    "n_pred": 434,
+    "tp_gold": 308,
+    "n_gold": 320
+   },
+   "person_cover_recall": 0.953125,
+   "person_precision_pos_only": 0.9840255591054313,
+   "held_recall": 0.9807692307692307,
+   "seen_recall": 0.9537037037037037,
+   "addr_recall": 1.0,
+   "addr_char_cov": 0.994518717665201,
+   "addr_precision": 0.7945205479452054,
+   "neg_fp_per100": 40.333333333333336
+  },
+  "JA": {
+   "counts": {
+    "g": 320,
+    "g_ex": 263,
+    "g_pa": 314,
+    "g_cov": 309,
+    "p_all": 412,
+    "p_ex": 263,
+    "p_pa": 314,
+    "p_pos": 314,
+    "gh": 99,
+    "gh_pa": 97,
+    "gs": 221,
+    "gs_pa": 217,
+    "ag": 110,
+    "ag_any": 110,
+    "a_cov": 69.33754623543558,
+    "ap": 163,
+    "ap_tp": 133,
+    "neg": 300,
+    "neg_fp": 94,
+    "neg_sent": 79,
+    "neg_afp": 24,
+    "amb": 68,
+    "amb_fp": 50,
+    "code": 0,
+    "code_spans": 0
+   },
+   "person_exact": {
+    "p": 0.6383495145631068,
+    "r": 0.821875,
+    "f1": 0.7185792349726775,
+    "tp_pred": 263,
+    "n_pred": 412,
+    "tp_gold": 263,
+    "n_gold": 320
+   },
+   "person_partial": {
+    "p": 0.7621359223300971,
+    "r": 0.98125,
+    "f1": 0.8579234972677595,
+    "tp_pred": 314,
+    "n_pred": 412,
+    "tp_gold": 314,
+    "n_gold": 320
+   },
+   "person_cover_recall": 0.965625,
+   "person_precision_pos_only": 1.0,
+   "held_recall": 0.9797979797979798,
+   "seen_recall": 0.9819004524886877,
+   "addr_recall": 1.0,
+   "addr_char_cov": 0.6303413294130508,
+   "addr_precision": 0.8159509202453987,
+   "neg_fp_per100": 31.333333333333332
+  },
+  "KO": {
+   "counts": {
+    "g": 320,
+    "g_ex": 249,
+    "g_pa": 311,
+    "g_cov": 307,
+    "p_all": 453,
+    "p_ex": 249,
+    "p_pa": 311,
+    "p_pos": 336,
+    "gh": 96,
+    "gh_pa": 92,
+    "gs": 224,
+    "gs_pa": 219,
+    "ag": 110,
+    "ag_any": 110,
+    "a_cov": 97.27736406854176,
+    "ap": 149,
+    "ap_tp": 123,
+    "neg": 300,
+    "neg_fp": 117,
+    "neg_sent": 105,
+    "neg_afp": 25,
+    "amb": 59,
+    "amb_fp": 33,
+    "code": 0,
+    "code_spans": 0
+   },
+   "person_exact": {
+    "p": 0.5496688741721855,
+    "r": 0.778125,
+    "f1": 0.6442432082794307,
+    "tp_pred": 249,
+    "n_pred": 453,
+    "tp_gold": 249,
+    "n_gold": 320
+   },
+   "person_partial": {
+    "p": 0.6865342163355408,
+    "r": 0.971875,
+    "f1": 0.8046571798188874,
+    "tp_pred": 311,
+    "n_pred": 453,
+    "tp_gold": 311,
+    "n_gold": 320
+   },
+   "person_cover_recall": 0.959375,
+   "person_precision_pos_only": 0.9255952380952381,
+   "held_recall": 0.9583333333333334,
+   "seen_recall": 0.9776785714285714,
+   "addr_recall": 1.0,
+   "addr_char_cov": 0.8843396733503797,
+   "addr_precision": 0.825503355704698,
+   "neg_fp_per100": 39.0
+  },
+  "TR": {
+   "counts": {
+    "g": 320,
+    "g_ex": 224,
+    "g_pa": 297,
+    "g_cov": 292,
+    "p_all": 441,
+    "p_ex": 224,
+    "p_pa": 298,
+    "p_pos": 305,
+    "gh": 101,
+    "gh_pa": 95,
+    "gs": 219,
+    "gs_pa": 202,
+    "ag": 110,
+    "ag_any": 110,
+    "a_cov": 104.23359447482623,
+    "ap": 238,
+    "ap_tp": 196,
+    "neg": 300,
+    "neg_fp": 110,
+    "neg_sent": 93,
+    "neg_afp": 36,
+    "amb": 65,
+    "amb_fp": 23,
+    "code": 0,
+    "code_spans": 0
+   },
+   "person_exact": {
+    "p": 0.5079365079365079,
+    "r": 0.7,
+    "f1": 0.5886990801576872,
+    "tp_pred": 224,
+    "n_pred": 441,
+    "tp_gold": 224,
+    "n_gold": 320
+   },
+   "person_partial": {
+    "p": 0.6757369614512472,
+    "r": 0.928125,
+    "f1": 0.7820727499259953,
+    "tp_pred": 298,
+    "n_pred": 441,
+    "tp_gold": 297,
+    "n_gold": 320
+   },
+   "person_cover_recall": 0.9125,
+   "person_precision_pos_only": 0.9770491803278688,
+   "held_recall": 0.9405940594059405,
+   "seen_recall": 0.9223744292237442,
+   "addr_recall": 1.0,
+   "addr_char_cov": 0.9475781315893294,
+   "addr_precision": 0.8235294117647058,
+   "neg_fp_per100": 36.666666666666664
+  }
+ },
+ "spec_thr": {
+  "CODE": {
+   "counts": {
+    "g": 0,
+    "g_ex": 0,
+    "g_pa": 0,
+    "g_cov": 0,
+    "p_all": 0,
+    "p_ex": 0,
+    "p_pa": 0,
+    "p_pos": 0,
+    "gh": 0,
+    "gh_pa": 0,
+    "gs": 0,
+    "gs_pa": 0,
+    "ag": 0,
+    "ag_any": 0,
+    "a_cov": 0.0,
+    "ap": 0,
+    "ap_tp": 0,
+    "neg": 0,
+    "neg_fp": 0,
+    "neg_sent": 0,
+    "neg_afp": 0,
+    "amb": 0,
+    "amb_fp": 0,
+    "code": 300,
+    "code_spans": 0
+   },
+   "person_exact": {
+    "p": null,
+    "r": null,
+    "f1": 0.0,
+    "tp_pred": 0,
+    "n_pred": 0,
+    "tp_gold": 0,
+    "n_gold": 0
+   },
+   "person_partial": {
+    "p": null,
+    "r": null,
+    "f1": 0.0,
+    "tp_pred": 0,
+    "n_pred": 0,
+    "tp_gold": 0,
+    "n_gold": 0
+   },
+   "person_cover_recall": null,
+   "person_precision_pos_only": null,
+   "held_recall": null,
+   "seen_recall": null,
+   "addr_recall": null,
+   "addr_char_cov": null,
+   "addr_precision": null,
+   "neg_fp_per100": null
+  },
+  "DE": {
+   "counts": {
+    "g": 320,
+    "g_ex": 238,
+    "g_pa": 306,
+    "g_cov": 306,
+    "p_all": 335,
+    "p_ex": 238,
+    "p_pa": 306,
+    "p_pos": 306,
+    "gh": 109,
+    "gh_pa": 102,
+    "gs": 211,
+    "gs_pa": 204,
+    "ag": 110,
+    "ag_any": 110,
+    "a_cov": 110.0,
+    "ap": 122,
+    "ap_tp": 110,
+    "neg": 300,
+    "neg_fp": 29,
+    "neg_sent": 29,
+    "neg_afp": 10,
+    "amb": 73,
+    "amb_fp": 24,
+    "code": 0,
+    "code_spans": 0
+   },
+   "person_exact": {
+    "p": 0.7104477611940299,
+    "r": 0.74375,
+    "f1": 0.7267175572519086,
+    "tp_pred": 238,
+    "n_pred": 335,
+    "tp_gold": 238,
+    "n_gold": 320
+   },
+   "person_partial": {
+    "p": 0.9134328358208955,
+    "r": 0.95625,
+    "f1": 0.9343511450381679,
+    "tp_pred": 306,
+    "n_pred": 335,
+    "tp_gold": 306,
+    "n_gold": 320
+   },
+   "person_cover_recall": 0.95625,
+   "person_precision_pos_only": 1.0,
+   "held_recall": 0.9357798165137615,
+   "seen_recall": 0.966824644549763,
+   "addr_recall": 1.0,
+   "addr_char_cov": 1.0,
+   "addr_precision": 0.9016393442622951,
+   "neg_fp_per100": 9.666666666666666
+  },
+  "EN": {
+   "counts": {
+    "g": 320,
+    "g_ex": 251,
+    "g_pa": 312,
+    "g_cov": 312,
+    "p_all": 330,
+    "p_ex": 251,
+    "p_pa": 312,
+    "p_pos": 312,
+    "gh": 94,
+    "gh_pa": 91,
+    "gs": 226,
+    "gs_pa": 221,
+    "ag": 110,
+    "ag_any": 110,
+    "a_cov": 109.5373754152824,
+    "ap": 119,
+    "ap_tp": 111,
+    "neg": 300,
+    "neg_fp": 18,
+    "neg_sent": 15,
+    "neg_afp": 7,
+    "amb": 63,
+    "amb_fp": 7,
+    "code": 0,
+    "code_spans": 0
+   },
+   "person_exact": {
+    "p": 0.7606060606060606,
+    "r": 0.784375,
+    "f1": 0.7723076923076925,
+    "tp_pred": 251,
+    "n_pred": 330,
+    "tp_gold": 251,
+    "n_gold": 320
+   },
+   "person_partial": {
+    "p": 0.9454545454545454,
+    "r": 0.975,
+    "f1": 0.96,
+    "tp_pred": 312,
+    "n_pred": 330,
+    "tp_gold": 312,
+    "n_gold": 320
+   },
+   "person_cover_recall": 0.975,
+   "person_precision_pos_only": 1.0,
+   "held_recall": 0.9680851063829787,
+   "seen_recall": 0.9778761061946902,
+   "addr_recall": 1.0,
+   "addr_char_cov": 0.9957943219571127,
+   "addr_precision": 0.9327731092436975,
+   "neg_fp_per100": 6.0
+  },
+  "ES": {
+   "counts": {
+    "g": 320,
+    "g_ex": 224,
+    "g_pa": 280,
+    "g_cov": 279,
+    "p_all": 298,
+    "p_ex": 224,
+    "p_pa": 280,
+    "p_pos": 280,
+    "gh": 101,
+    "gh_pa": 90,
+    "gs": 219,
+    "gs_pa": 190,
+    "ag": 110,
+    "ag_any": 110,
+    "a_cov": 110.0,
+    "ap": 125,
+    "ap_tp": 110,
+    "neg": 300,
+    "neg_fp": 18,
+    "neg_sent": 17,
+    "neg_afp": 13,
+    "amb": 65,
+    "amb_fp": 5,
+    "code": 0,
+    "code_spans": 0
+   },
+   "person_exact": {
+    "p": 0.7516778523489933,
+    "r": 0.7,
+    "f1": 0.7249190938511326,
+    "tp_pred": 224,
+    "n_pred": 298,
+    "tp_gold": 224,
+    "n_gold": 320
+   },
+   "person_partial": {
+    "p": 0.9395973154362416,
+    "r": 0.875,
+    "f1": 0.9061488673139159,
+    "tp_pred": 280,
+    "n_pred": 298,
+    "tp_gold": 280,
+    "n_gold": 320
+   },
+   "person_cover_recall": 0.871875,
+   "person_precision_pos_only": 1.0,
+   "held_recall": 0.8910891089108911,
+   "seen_recall": 0.867579908675799,
+   "addr_recall": 1.0,
+   "addr_char_cov": 1.0,
+   "addr_precision": 0.88,
+   "neg_fp_per100": 6.0
+  },
+  "HI": {
+   "counts": {
+    "g": 320,
+    "g_ex": 222,
+    "g_pa": 281,
+    "g_cov": 281,
+    "p_all": 342,
+    "p_ex": 222,
+    "p_pa": 281,
+    "p_pos": 282,
+    "gh": 104,
+    "gh_pa": 92,
+    "gs": 216,
+    "gs_pa": 189,
+    "ag": 110,
+    "ag_any": 110,
+    "a_cov": 109.28533132652647,
+    "ap": 133,
+    "ap_tp": 114,
+    "neg": 300,
+    "neg_fp": 60,
+    "neg_sent": 55,
+    "neg_afp": 18,
+    "amb": 61,
+    "amb_fp": 20,
+    "code": 0,
+    "code_spans": 0
+   },
+   "person_exact": {
+    "p": 0.6491228070175439,
+    "r": 0.69375,
+    "f1": 0.6706948640483384,
+    "tp_pred": 222,
+    "n_pred": 342,
+    "tp_gold": 222,
+    "n_gold": 320
+   },
+   "person_partial": {
+    "p": 0.8216374269005848,
+    "r": 0.878125,
+    "f1": 0.8489425981873112,
+    "tp_pred": 281,
+    "n_pred": 342,
+    "tp_gold": 281,
+    "n_gold": 320
+   },
+   "person_cover_recall": 0.878125,
+   "person_precision_pos_only": 0.9964539007092199,
+   "held_recall": 0.8846153846153846,
+   "seen_recall": 0.875,
+   "addr_recall": 1.0,
+   "addr_char_cov": 0.9935030120593316,
+   "addr_precision": 0.8571428571428571,
+   "neg_fp_per100": 20.0
+  },
+  "JA": {
+   "counts": {
+    "g": 320,
+    "g_ex": 257,
+    "g_pa": 303,
+    "g_cov": 301,
+    "p_all": 358,
+    "p_ex": 257,
+    "p_pa": 303,
+    "p_pos": 303,
+    "gh": 99,
+    "gh_pa": 96,
+    "gs": 221,
+    "gs_pa": 207,
+    "ag": 110,
+    "ag_any": 110,
+    "a_cov": 68.64344011954553,
+    "ap": 140,
+    "ap_tp": 116,
+    "neg": 300,
+    "neg_fp": 55,
+    "neg_sent": 47,
+    "neg_afp": 20,
+    "amb": 68,
+    "amb_fp": 39,
+    "code": 0,
+    "code_spans": 0
+   },
+   "person_exact": {
+    "p": 0.7178770949720671,
+    "r": 0.803125,
+    "f1": 0.7581120943952803,
+    "tp_pred": 257,
+    "n_pred": 358,
+    "tp_gold": 257,
+    "n_gold": 320
+   },
+   "person_partial": {
+    "p": 0.8463687150837989,
+    "r": 0.946875,
+    "f1": 0.8938053097345133,
+    "tp_pred": 303,
+    "n_pred": 358,
+    "tp_gold": 303,
+    "n_gold": 320
+   },
+   "person_cover_recall": 0.940625,
+   "person_precision_pos_only": 1.0,
+   "held_recall": 0.9696969696969697,
+   "seen_recall": 0.9366515837104072,
+   "addr_recall": 1.0,
+   "addr_char_cov": 0.6240312738140503,
+   "addr_precision": 0.8285714285714286,
+   "neg_fp_per100": 18.333333333333332
+  },
+  "KO": {
+   "counts": {
+    "g": 320,
+    "g_ex": 248,
+    "g_pa": 307,
+    "g_cov": 305,
+    "p_all": 409,
+    "p_ex": 248,
+    "p_pa": 307,
+    "p_pos": 327,
+    "gh": 96,
+    "gh_pa": 89,
+    "gs": 224,
+    "gs_pa": 218,
+    "ag": 110,
+    "ag_any": 110,
+    "a_cov": 96.49383872291963,
+    "ap": 134,
+    "ap_tp": 111,
+    "neg": 300,
+    "neg_fp": 82,
+    "neg_sent": 78,
+    "neg_afp": 23,
+    "amb": 59,
+    "amb_fp": 26,
+    "code": 0,
+    "code_spans": 0
+   },
+   "person_exact": {
+    "p": 0.6063569682151589,
+    "r": 0.775,
+    "f1": 0.6803840877914952,
+    "tp_pred": 248,
+    "n_pred": 409,
+    "tp_gold": 248,
+    "n_gold": 320
+   },
+   "person_partial": {
+    "p": 0.7506112469437652,
+    "r": 0.959375,
+    "f1": 0.8422496570644719,
+    "tp_pred": 307,
+    "n_pred": 409,
+    "tp_gold": 307,
+    "n_gold": 320
+   },
+   "person_cover_recall": 0.953125,
+   "person_precision_pos_only": 0.9388379204892966,
+   "held_recall": 0.9270833333333334,
+   "seen_recall": 0.9732142857142857,
+   "addr_recall": 1.0,
+   "addr_char_cov": 0.8772167156629057,
+   "addr_precision": 0.8283582089552238,
+   "neg_fp_per100": 27.333333333333332
+  },
+  "TR": {
+   "counts": {
+    "g": 320,
+    "g_ex": 218,
+    "g_pa": 282,
+    "g_cov": 281,
+    "p_all": 345,
+    "p_ex": 218,
+    "p_pa": 282,
+    "p_pos": 282,
+    "gh": 101,
+    "gh_pa": 88,
+    "gs": 219,
+    "gs_pa": 194,
+    "ag": 110,
+    "ag_any": 110,
+    "a_cov": 104.23359447482623,
+    "ap": 210,
+    "ap_tp": 196,
+    "neg": 300,
+    "neg_fp": 57,
+    "neg_sent": 55,
+    "neg_afp": 12,
+    "amb": 65,
+    "amb_fp": 10,
+    "code": 0,
+    "code_spans": 0
+   },
+   "person_exact": {
+    "p": 0.6318840579710145,
+    "r": 0.68125,
+    "f1": 0.655639097744361,
+    "tp_pred": 218,
+    "n_pred": 345,
+    "tp_gold": 218,
+    "n_gold": 320
+   },
+   "person_partial": {
+    "p": 0.8173913043478261,
+    "r": 0.88125,
+    "f1": 0.8481203007518797,
+    "tp_pred": 282,
+    "n_pred": 345,
+    "tp_gold": 282,
+    "n_gold": 320
+   },
+   "person_cover_recall": 0.878125,
+   "person_precision_pos_only": 1.0,
+   "held_recall": 0.8712871287128713,
+   "seen_recall": 0.8858447488584474,
+   "addr_recall": 1.0,
+   "addr_char_cov": 0.9475781315893294,
+   "addr_precision": 0.9333333333333333,
+   "neg_fp_per100": 19.0
+  }
+ },
+ "examples_fp": [
+  [
+   "TR",
+   "Pazartesi Sabah Toplantısı Notları: Prometheus Geçişi Ertelendi.",
+   [
+    "Prometheus Geçişi"
+   ]
+  ],
+  [
+   "TR",
+   "4602,Güneş batmadan önce deploy bitmeli.,open",
+   [
+    "meli"
+   ]
+  ],
+  [
+   "TR",
+   "# Pazartesi Sabah Toplantısı Notları: Webpack Geçişi Ertelendi.",
+   [
+    "Webpack"
+   ]
+  ],
+  [
+   "TR",
+   "chore(ci): MongoDB ile Nginx arasındaki bağlantı zaman aşımına uğruyor.",
+   [
+    "aşımın"
+   ]
+  ],
+  [
+   "EN",
+   "chore(ci): The connection between Kubernetes and Ruby keeps timing out.",
+   [
+    "Ruby"
+   ]
+  ],
+  [
+   "EN",
+   "chore(ci): The connection between Jenkins and Go keeps timing out.",
+   [
+    "Jenkins",
+    "Go"
+   ]
+  ],
+  [
+   "DE",
+   "// Jung und Alt nutzen die App.",
+   [
+    "Jung",
+    "Alt"
+   ]
+  ],
+  [
+   "DE",
+   "chore(ci): Der König der Löwen läuft im Kino.",
+   [
+    "König der Löwen"
+   ]
+  ],
+  [
+   "ES",
+   "# La cruz roja del icono indica un error.",
+   [
+    "La cruz roja"
+   ]
+  ],
+  [
+   "JA",
+   "chore(ci): 林の中を歩くと気持ちがいい。",
+   [
+    "林の中"
+   ]
+  ],
+  [
+   "JA",
+   "# Dockerをアップグレードした後、ビルドが壊れました。",
+   [
+    "ビルド"
+   ]
+  ],
+  [
+   "JA",
+   "// Terraformをアップグレードした後、ビルドが壊れました。",
+   [
+    "ビルド"
+   ]
+  ],
+  [
+   "KO",
+   "월요일 정기 회의 메모: Laravel 마이그레이션이 연기되었습니다.",
+   [
+    "Laravel 마이그레이션"
+   ]
+  ],
+  [
+   "KO",
+   "5019,월요일 정기 회의 메모: Tailwind 마이그레이션이 연기되었습니다.,open",
+   [
+    "Tailwind 마이그레이션"
+   ]
+  ],
+  [
+   "KO",
+   "// Prometheus와 Laravel 사이의 연결이 타임아웃됩니다.",
+   [
+    "theus",
+    "Laravel"
+   ]
+  ],
+  [
+   "KO",
+   "// Celery 업그레이드 후 빌드가 깨졌습니다.",
+   [
+    "Celery"
+   ]
+  ]
+ ],
+ "examples_miss": [
+  [
+   "TR",
+   "Hata Emre'nin bilgisayarında tekrar ediyor.",
+   []
+  ],
+  [
+   "DE",
+   "docs: Installationshinweise für Dieter ergänzt",
+   []
+  ],
+  [
+   "ES",
+   "Nuestra gestora de cuentas Patricia revisará el problema.",
+   []
+  ],
+  [
+   "KO",
+   "3620,전말순,premium,2026-03-14,active",
+   []
+  ]
+ ]
+}

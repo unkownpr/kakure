@@ -1,0 +1,7 @@
+running 5 tests
+test tests::masks_known ... ok
+test tests::vault_pass_catches_bare_value ... ok
+test tests::split_restore_every_offset ... ok
+test tests::roundtrip_samples ... ok
+test tests::roundtrip_corpus500 ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.77s

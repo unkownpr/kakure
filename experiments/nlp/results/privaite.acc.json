@@ -1,0 +1,1032 @@
+{
+ "key": "privaite",
+ "eval_stride": 1,
+ "n_eval": 5410,
+ "accuracy_pass_s": 369.12049533007666,
+ "raw": {
+  "CODE": {
+   "counts": {
+    "g": 0,
+    "g_ex": 0,
+    "g_pa": 0,
+    "g_cov": 0,
+    "p_all": 29,
+    "p_ex": 0,
+    "p_pa": 0,
+    "p_pos": 0,
+    "gh": 0,
+    "gh_pa": 0,
+    "gs": 0,
+    "gs_pa": 0,
+    "ag": 0,
+    "ag_any": 0,
+    "a_cov": 0.0,
+    "ap": 0,
+    "ap_tp": 0,
+    "neg": 0,
+    "neg_fp": 0,
+    "neg_sent": 0,
+    "neg_afp": 0,
+    "amb": 0,
+    "amb_fp": 0,
+    "code": 300,
+    "code_spans": 29
+   },
+   "person_exact": {
+    "p": 0.0,
+    "r": null,
+    "f1": 0.0,
+    "tp_pred": 0,
+    "n_pred": 29,
+    "tp_gold": 0,
+    "n_gold": 0
+   },
+   "person_partial": {
+    "p": 0.0,
+    "r": null,
+    "f1": 0.0,
+    "tp_pred": 0,
+    "n_pred": 29,
+    "tp_gold": 0,
+    "n_gold": 0
+   },
+   "person_cover_recall": null,
+   "person_precision_pos_only": null,
+   "held_recall": null,
+   "seen_recall": null,
+   "addr_recall": null,
+   "addr_char_cov": null,
+   "addr_precision": null,
+   "neg_fp_per100": null
+  },
+  "DE": {
+   "counts": {
+    "g": 320,
+    "g_ex": 320,
+    "g_pa": 320,
+    "g_cov": 320,
+    "p_all": 416,
+    "p_ex": 320,
+    "p_pa": 320,
+    "p_pos": 320,
+    "gh": 109,
+    "gh_pa": 109,
+    "gs": 211,
+    "gs_pa": 211,
+    "ag": 110,
+    "ag_any": 110,
+    "a_cov": 65.31362880538076,
+    "ap": 149,
+    "ap_tp": 120,
+    "neg": 300,
+    "neg_fp": 96,
+    "neg_sent": 71,
+    "neg_afp": 0,
+    "amb": 73,
+    "amb_fp": 11,
+    "code": 0,
+    "code_spans": 0
+   },
+   "person_exact": {
+    "p": 0.7692307692307693,
+    "r": 1.0,
+    "f1": 0.8695652173913044,
+    "tp_pred": 320,
+    "n_pred": 416,
+    "tp_gold": 320,
+    "n_gold": 320
+   },
+   "person_partial": {
+    "p": 0.7692307692307693,
+    "r": 1.0,
+    "f1": 0.8695652173913044,
+    "tp_pred": 320,
+    "n_pred": 416,
+    "tp_gold": 320,
+    "n_gold": 320
+   },
+   "person_cover_recall": 1.0,
+   "person_precision_pos_only": 1.0,
+   "held_recall": 1.0,
+   "seen_recall": 1.0,
+   "addr_recall": 1.0,
+   "addr_char_cov": 0.5937602618670978,
+   "addr_precision": 0.8053691275167785,
+   "neg_fp_per100": 32.0
+  },
+  "EN": {
+   "counts": {
+    "g": 320,
+    "g_ex": 318,
+    "g_pa": 320,
+    "g_cov": 318,
+    "p_all": 391,
+    "p_ex": 318,
+    "p_pa": 322,
+    "p_pos": 322,
+    "gh": 94,
+    "gh_pa": 94,
+    "gs": 226,
+    "gs_pa": 226,
+    "ag": 110,
+    "ag_any": 110,
+    "a_cov": 67.23666538191551,
+    "ap": 152,
+    "ap_tp": 117,
+    "neg": 300,
+    "neg_fp": 69,
+    "neg_sent": 51,
+    "neg_afp": 0,
+    "amb": 63,
+    "amb_fp": 7,
+    "code": 0,
+    "code_spans": 0
+   },
+   "person_exact": {
+    "p": 0.8132992327365729,
+    "r": 0.99375,
+    "f1": 0.8945147679324895,
+    "tp_pred": 318,
+    "n_pred": 391,
+    "tp_gold": 318,
+    "n_gold": 320
+   },
+   "person_partial": {
+    "p": 0.8235294117647058,
+    "r": 1.0,
+    "f1": 0.9032258064516129,
+    "tp_pred": 322,
+    "n_pred": 391,
+    "tp_gold": 320,
+    "n_gold": 320
+   },
+   "person_cover_recall": 0.99375,
+   "person_precision_pos_only": 1.0,
+   "held_recall": 1.0,
+   "seen_recall": 1.0,
+   "addr_recall": 1.0,
+   "addr_char_cov": 0.6112424125628683,
+   "addr_precision": 0.7697368421052632,
+   "neg_fp_per100": 23.0
+  },
+  "ES": {
+   "counts": {
+    "g": 320,
+    "g_ex": 314,
+    "g_pa": 317,
+    "g_cov": 314,
+    "p_all": 398,
+    "p_ex": 314,
+    "p_pa": 319,
+    "p_pos": 319,
+    "gh": 101,
+    "gh_pa": 101,
+    "gs": 219,
+    "gs_pa": 216,
+    "ag": 110,
+    "ag_any": 110,
+    "a_cov": 74.84612726201875,
+    "ap": 159,
+    "ap_tp": 121,
+    "neg": 300,
+    "neg_fp": 79,
+    "neg_sent": 57,
+    "neg_afp": 7,
+    "amb": 65,
+    "amb_fp": 8,
+    "code": 0,
+    "code_spans": 0
+   },
+   "person_exact": {
+    "p": 0.7889447236180904,
+    "r": 0.98125,
+    "f1": 0.8746518105849582,
+    "tp_pred": 314,
+    "n_pred": 398,
+    "tp_gold": 314,
+    "n_gold": 320
+   },
+   "person_partial": {
+    "p": 0.8015075376884422,
+    "r": 0.990625,
+    "f1": 0.8860878175302086,
+    "tp_pred": 319,
+    "n_pred": 398,
+    "tp_gold": 317,
+    "n_gold": 320
+   },
+   "person_cover_recall": 0.98125,
+   "person_precision_pos_only": 1.0,
+   "held_recall": 1.0,
+   "seen_recall": 0.9863013698630136,
+   "addr_recall": 1.0,
+   "addr_char_cov": 0.680419338745625,
+   "addr_precision": 0.7610062893081762,
+   "neg_fp_per100": 26.333333333333332
+  },
+  "HI": {
+   "counts": {
+    "g": 320,
+    "g_ex": 289,
+    "g_pa": 310,
+    "g_cov": 307,
+    "p_all": 409,
+    "p_ex": 289,
+    "p_pa": 310,
+    "p_pos": 314,
+    "gh": 104,
+    "gh_pa": 104,
+    "gs": 216,
+    "gs_pa": 206,
+    "ag": 110,
+    "ag_any": 110,
+    "a_cov": 68.73003530404499,
+    "ap": 199,
+    "ap_tp": 156,
+    "neg": 300,
+    "neg_fp": 95,
+    "neg_sent": 70,
+    "neg_afp": 3,
+    "amb": 61,
+    "amb_fp": 8,
+    "code": 0,
+    "code_spans": 0
+   },
+   "person_exact": {
+    "p": 0.706601466992665,
+    "r": 0.903125,
+    "f1": 0.7928669410150891,
+    "tp_pred": 289,
+    "n_pred": 409,
+    "tp_gold": 289,
+    "n_gold": 320
+   },
+   "person_partial": {
+    "p": 0.7579462102689487,
+    "r": 0.96875,
+    "f1": 0.850480109739369,
+    "tp_pred": 310,
+    "n_pred": 409,
+    "tp_gold": 310,
+    "n_gold": 320
+   },
+   "person_cover_recall": 0.959375,
+   "person_precision_pos_only": 0.9872611464968153,
+   "held_recall": 1.0,
+   "seen_recall": 0.9537037037037037,
+   "addr_recall": 1.0,
+   "addr_char_cov": 0.6248185027640454,
+   "addr_precision": 0.7839195979899497,
+   "neg_fp_per100": 31.666666666666668
+  },
+  "JA": {
+   "counts": {
+    "g": 320,
+    "g_ex": 242,
+    "g_pa": 294,
+    "g_cov": 269,
+    "p_all": 364,
+    "p_ex": 242,
+    "p_pa": 299,
+    "p_pos": 303,
+    "gh": 99,
+    "gh_pa": 89,
+    "gs": 221,
+    "gs_pa": 205,
+    "ag": 110,
+    "ag_any": 106,
+    "a_cov": 45.10705750759561,
+    "ap": 199,
+    "ap_tp": 147,
+    "neg": 300,
+    "neg_fp": 61,
+    "neg_sent": 45,
+    "neg_afp": 3,
+    "amb": 68,
+    "amb_fp": 2,
+    "code": 0,
+    "code_spans": 0
+   },
+   "person_exact": {
+    "p": 0.6648351648351648,
+    "r": 0.75625,
+    "f1": 0.7076023391812865,
+    "tp_pred": 242,
+    "n_pred": 364,
+    "tp_gold": 242,
+    "n_gold": 320
+   },
+   "person_partial": {
+    "p": 0.8214285714285714,
+    "r": 0.91875,
+    "f1": 0.8673678809645973,
+    "tp_pred": 299,
+    "n_pred": 364,
+    "tp_gold": 294,
+    "n_gold": 320
+   },
+   "person_cover_recall": 0.840625,
+   "person_precision_pos_only": 0.9867986798679867,
+   "held_recall": 0.898989898989899,
+   "seen_recall": 0.9276018099547512,
+   "addr_recall": 0.9636363636363636,
+   "addr_char_cov": 0.41006415915996014,
+   "addr_precision": 0.7386934673366834,
+   "neg_fp_per100": 20.333333333333332
+  },
+  "KO": {
+   "counts": {
+    "g": 320,
+    "g_ex": 243,
+    "g_pa": 282,
+    "g_cov": 279,
+    "p_all": 378,
+    "p_ex": 243,
+    "p_pa": 282,
+    "p_pos": 282,
+    "gh": 96,
+    "gh_pa": 86,
+    "gs": 224,
+    "gs_pa": 196,
+    "ag": 110,
+    "ag_any": 110,
+    "a_cov": 64.36129396419301,
+    "ap": 198,
+    "ap_tp": 173,
+    "neg": 300,
+    "neg_fp": 96,
+    "neg_sent": 66,
+    "neg_afp": 0,
+    "amb": 59,
+    "amb_fp": 3,
+    "code": 0,
+    "code_spans": 0
+   },
+   "person_exact": {
+    "p": 0.6428571428571429,
+    "r": 0.759375,
+    "f1": 0.6962750716332379,
+    "tp_pred": 243,
+    "n_pred": 378,
+    "tp_gold": 243,
+    "n_gold": 320
+   },
+   "person_partial": {
+    "p": 0.746031746031746,
+    "r": 0.88125,
+    "f1": 0.8080229226361031,
+    "tp_pred": 282,
+    "n_pred": 378,
+    "tp_gold": 282,
+    "n_gold": 320
+   },
+   "person_cover_recall": 0.871875,
+   "person_precision_pos_only": 1.0,
+   "held_recall": 0.8958333333333334,
+   "seen_recall": 0.875,
+   "addr_recall": 1.0,
+   "addr_char_cov": 0.5851026724017546,
+   "addr_precision": 0.8737373737373737,
+   "neg_fp_per100": 32.0
+  },
+  "TR": {
+   "counts": {
+    "g": 320,
+    "g_ex": 223,
+    "g_pa": 310,
+    "g_cov": 301,
+    "p_all": 401,
+    "p_ex": 223,
+    "p_pa": 313,
+    "p_pos": 314,
+    "gh": 101,
+    "gh_pa": 100,
+    "gs": 219,
+    "gs_pa": 210,
+    "ag": 110,
+    "ag_any": 110,
+    "a_cov": 73.1858755893688,
+    "ap": 237,
+    "ap_tp": 193,
+    "neg": 300,
+    "neg_fp": 87,
+    "neg_sent": 61,
+    "neg_afp": 4,
+    "amb": 65,
+    "amb_fp": 14,
+    "code": 0,
+    "code_spans": 0
+   },
+   "person_exact": {
+    "p": 0.5561097256857855,
+    "r": 0.696875,
+    "f1": 0.6185852981969487,
+    "tp_pred": 223,
+    "n_pred": 401,
+    "tp_gold": 223,
+    "n_gold": 320
+   },
+   "person_partial": {
+    "p": 0.7805486284289277,
+    "r": 0.96875,
+    "f1": 0.8645253263242305,
+    "tp_pred": 313,
+    "n_pred": 401,
+    "tp_gold": 310,
+    "n_gold": 320
+   },
+   "person_cover_recall": 0.940625,
+   "person_precision_pos_only": 0.9968152866242038,
+   "held_recall": 0.9900990099009901,
+   "seen_recall": 0.958904109589041,
+   "addr_recall": 1.0,
+   "addr_char_cov": 0.6653261417215346,
+   "addr_precision": 0.8143459915611815,
+   "neg_fp_per100": 29.0
+  }
+ },
+ "spec_thr": {
+  "CODE": {
+   "counts": {
+    "g": 0,
+    "g_ex": 0,
+    "g_pa": 0,
+    "g_cov": 0,
+    "p_all": 11,
+    "p_ex": 0,
+    "p_pa": 0,
+    "p_pos": 0,
+    "gh": 0,
+    "gh_pa": 0,
+    "gs": 0,
+    "gs_pa": 0,
+    "ag": 0,
+    "ag_any": 0,
+    "a_cov": 0.0,
+    "ap": 0,
+    "ap_tp": 0,
+    "neg": 0,
+    "neg_fp": 0,
+    "neg_sent": 0,
+    "neg_afp": 0,
+    "amb": 0,
+    "amb_fp": 0,
+    "code": 300,
+    "code_spans": 11
+   },
+   "person_exact": {
+    "p": 0.0,
+    "r": null,
+    "f1": 0.0,
+    "tp_pred": 0,
+    "n_pred": 11,
+    "tp_gold": 0,
+    "n_gold": 0
+   },
+   "person_partial": {
+    "p": 0.0,
+    "r": null,
+    "f1": 0.0,
+    "tp_pred": 0,
+    "n_pred": 11,
+    "tp_gold": 0,
+    "n_gold": 0
+   },
+   "person_cover_recall": null,
+   "person_precision_pos_only": null,
+   "held_recall": null,
+   "seen_recall": null,
+   "addr_recall": null,
+   "addr_char_cov": null,
+   "addr_precision": null,
+   "neg_fp_per100": null
+  },
+  "DE": {
+   "counts": {
+    "g": 320,
+    "g_ex": 243,
+    "g_pa": 243,
+    "g_cov": 243,
+    "p_all": 265,
+    "p_ex": 243,
+    "p_pa": 243,
+    "p_pos": 243,
+    "gh": 109,
+    "gh_pa": 84,
+    "gs": 211,
+    "gs_pa": 159,
+    "ag": 110,
+    "ag_any": 106,
+    "a_cov": 59.094934165245625,
+    "ap": 107,
+    "ap_tp": 106,
+    "neg": 300,
+    "neg_fp": 22,
+    "neg_sent": 16,
+    "neg_afp": 0,
+    "amb": 73,
+    "amb_fp": 0,
+    "code": 0,
+    "code_spans": 0
+   },
+   "person_exact": {
+    "p": 0.9169811320754717,
+    "r": 0.759375,
+    "f1": 0.8307692307692308,
+    "tp_pred": 243,
+    "n_pred": 265,
+    "tp_gold": 243,
+    "n_gold": 320
+   },
+   "person_partial": {
+    "p": 0.9169811320754717,
+    "r": 0.759375,
+    "f1": 0.8307692307692308,
+    "tp_pred": 243,
+    "n_pred": 265,
+    "tp_gold": 243,
+    "n_gold": 320
+   },
+   "person_cover_recall": 0.759375,
+   "person_precision_pos_only": 1.0,
+   "held_recall": 0.7706422018348624,
+   "seen_recall": 0.7535545023696683,
+   "addr_recall": 0.9636363636363636,
+   "addr_char_cov": 0.5372266742295057,
+   "addr_precision": 0.9906542056074766,
+   "neg_fp_per100": 7.333333333333333
+  },
+  "EN": {
+   "counts": {
+    "g": 320,
+    "g_ex": 248,
+    "g_pa": 248,
+    "g_cov": 248,
+    "p_all": 262,
+    "p_ex": 248,
+    "p_pa": 248,
+    "p_pos": 248,
+    "gh": 94,
+    "gh_pa": 76,
+    "gs": 226,
+    "gs_pa": 172,
+    "ag": 110,
+    "ag_any": 109,
+    "a_cov": 65.47039820951434,
+    "ap": 113,
+    "ap_tp": 109,
+    "neg": 300,
+    "neg_fp": 14,
+    "neg_sent": 12,
+    "neg_afp": 0,
+    "amb": 63,
+    "amb_fp": 0,
+    "code": 0,
+    "code_spans": 0
+   },
+   "person_exact": {
+    "p": 0.9465648854961832,
+    "r": 0.775,
+    "f1": 0.852233676975945,
+    "tp_pred": 248,
+    "n_pred": 262,
+    "tp_gold": 248,
+    "n_gold": 320
+   },
+   "person_partial": {
+    "p": 0.9465648854961832,
+    "r": 0.775,
+    "f1": 0.852233676975945,
+    "tp_pred": 248,
+    "n_pred": 262,
+    "tp_gold": 248,
+    "n_gold": 320
+   },
+   "person_cover_recall": 0.775,
+   "person_precision_pos_only": 1.0,
+   "held_recall": 0.8085106382978723,
+   "seen_recall": 0.7610619469026548,
+   "addr_recall": 0.990909090909091,
+   "addr_char_cov": 0.5951854382683122,
+   "addr_precision": 0.9646017699115044,
+   "neg_fp_per100": 4.666666666666667
+  },
+  "ES": {
+   "counts": {
+    "g": 320,
+    "g_ex": 240,
+    "g_pa": 240,
+    "g_cov": 240,
+    "p_all": 264,
+    "p_ex": 240,
+    "p_pa": 240,
+    "p_pos": 240,
+    "gh": 101,
+    "gh_pa": 72,
+    "gs": 219,
+    "gs_pa": 168,
+    "ag": 110,
+    "ag_any": 110,
+    "a_cov": 72.95450583749887,
+    "ap": 115,
+    "ap_tp": 110,
+    "neg": 300,
+    "neg_fp": 24,
+    "neg_sent": 18,
+    "neg_afp": 0,
+    "amb": 65,
+    "amb_fp": 0,
+    "code": 0,
+    "code_spans": 0
+   },
+   "person_exact": {
+    "p": 0.9090909090909091,
+    "r": 0.75,
+    "f1": 0.821917808219178,
+    "tp_pred": 240,
+    "n_pred": 264,
+    "tp_gold": 240,
+    "n_gold": 320
+   },
+   "person_partial": {
+    "p": 0.9090909090909091,
+    "r": 0.75,
+    "f1": 0.821917808219178,
+    "tp_pred": 240,
+    "n_pred": 264,
+    "tp_gold": 240,
+    "n_gold": 320
+   },
+   "person_cover_recall": 0.75,
+   "person_precision_pos_only": 1.0,
+   "held_recall": 0.7128712871287128,
+   "seen_recall": 0.7671232876712328,
+   "addr_recall": 1.0,
+   "addr_char_cov": 0.6632227803408989,
+   "addr_precision": 0.9565217391304348,
+   "neg_fp_per100": 8.0
+  },
+  "HI": {
+   "counts": {
+    "g": 320,
+    "g_ex": 212,
+    "g_pa": 221,
+    "g_cov": 221,
+    "p_all": 244,
+    "p_ex": 212,
+    "p_pa": 221,
+    "p_pos": 221,
+    "gh": 104,
+    "gh_pa": 73,
+    "gs": 216,
+    "gs_pa": 148,
+    "ag": 110,
+    "ag_any": 91,
+    "a_cov": 49.808940484520086,
+    "ap": 97,
+    "ap_tp": 96,
+    "neg": 300,
+    "neg_fp": 23,
+    "neg_sent": 17,
+    "neg_afp": 0,
+    "amb": 61,
+    "amb_fp": 0,
+    "code": 0,
+    "code_spans": 0
+   },
+   "person_exact": {
+    "p": 0.8688524590163934,
+    "r": 0.6625,
+    "f1": 0.75177304964539,
+    "tp_pred": 212,
+    "n_pred": 244,
+    "tp_gold": 212,
+    "n_gold": 320
+   },
+   "person_partial": {
+    "p": 0.9057377049180327,
+    "r": 0.690625,
+    "f1": 0.7836879432624113,
+    "tp_pred": 221,
+    "n_pred": 244,
+    "tp_gold": 221,
+    "n_gold": 320
+   },
+   "person_cover_recall": 0.690625,
+   "person_precision_pos_only": 1.0,
+   "held_recall": 0.7019230769230769,
+   "seen_recall": 0.6851851851851852,
+   "addr_recall": 0.8272727272727273,
+   "addr_char_cov": 0.4528085498592735,
+   "addr_precision": 0.9896907216494846,
+   "neg_fp_per100": 7.666666666666667
+  },
+  "JA": {
+   "counts": {
+    "g": 320,
+    "g_ex": 195,
+    "g_pa": 211,
+    "g_cov": 207,
+    "p_all": 229,
+    "p_ex": 195,
+    "p_pa": 211,
+    "p_pos": 211,
+    "gh": 99,
+    "gh_pa": 59,
+    "gs": 221,
+    "gs_pa": 152,
+    "ag": 110,
+    "ag_any": 8,
+    "a_cov": 3.2195939812875296,
+    "ap": 15,
+    "ap_tp": 8,
+    "neg": 300,
+    "neg_fp": 18,
+    "neg_sent": 10,
+    "neg_afp": 0,
+    "amb": 68,
+    "amb_fp": 0,
+    "code": 0,
+    "code_spans": 0
+   },
+   "person_exact": {
+    "p": 0.851528384279476,
+    "r": 0.609375,
+    "f1": 0.7103825136612023,
+    "tp_pred": 195,
+    "n_pred": 229,
+    "tp_gold": 195,
+    "n_gold": 320
+   },
+   "person_partial": {
+    "p": 0.9213973799126638,
+    "r": 0.659375,
+    "f1": 0.7686703096539164,
+    "tp_pred": 211,
+    "n_pred": 229,
+    "tp_gold": 211,
+    "n_gold": 320
+   },
+   "person_cover_recall": 0.646875,
+   "person_precision_pos_only": 1.0,
+   "held_recall": 0.5959595959595959,
+   "seen_recall": 0.6877828054298643,
+   "addr_recall": 0.07272727272727272,
+   "addr_char_cov": 0.029269036193522998,
+   "addr_precision": 0.5333333333333333,
+   "neg_fp_per100": 6.0
+  },
+  "KO": {
+   "counts": {
+    "g": 320,
+    "g_ex": 200,
+    "g_pa": 213,
+    "g_cov": 213,
+    "p_all": 234,
+    "p_ex": 200,
+    "p_pa": 213,
+    "p_pos": 213,
+    "gh": 96,
+    "gh_pa": 69,
+    "gs": 224,
+    "gs_pa": 144,
+    "ag": 110,
+    "ag_any": 32,
+    "a_cov": 15.94659939615446,
+    "ap": 33,
+    "ap_tp": 32,
+    "neg": 300,
+    "neg_fp": 21,
+    "neg_sent": 16,
+    "neg_afp": 0,
+    "amb": 59,
+    "amb_fp": 0,
+    "code": 0,
+    "code_spans": 0
+   },
+   "person_exact": {
+    "p": 0.8547008547008547,
+    "r": 0.625,
+    "f1": 0.7220216606498194,
+    "tp_pred": 200,
+    "n_pred": 234,
+    "tp_gold": 200,
+    "n_gold": 320
+   },
+   "person_partial": {
+    "p": 0.9102564102564102,
+    "r": 0.665625,
+    "f1": 0.7689530685920577,
+    "tp_pred": 213,
+    "n_pred": 234,
+    "tp_gold": 213,
+    "n_gold": 320
+   },
+   "person_cover_recall": 0.665625,
+   "person_precision_pos_only": 1.0,
+   "held_recall": 0.71875,
+   "seen_recall": 0.6428571428571429,
+   "addr_recall": 0.2909090909090909,
+   "addr_char_cov": 0.144969085419586,
+   "addr_precision": 0.9696969696969697,
+   "neg_fp_per100": 7.0
+  },
+  "TR": {
+   "counts": {
+    "g": 320,
+    "g_ex": 174,
+    "g_pa": 227,
+    "g_cov": 227,
+    "p_all": 252,
+    "p_ex": 174,
+    "p_pa": 227,
+    "p_pos": 227,
+    "gh": 101,
+    "gh_pa": 74,
+    "gs": 219,
+    "gs_pa": 153,
+    "ag": 110,
+    "ag_any": 104,
+    "a_cov": 63.03266957044893,
+    "ap": 167,
+    "ap_tp": 159,
+    "neg": 300,
+    "neg_fp": 25,
+    "neg_sent": 17,
+    "neg_afp": 0,
+    "amb": 65,
+    "amb_fp": 0,
+    "code": 0,
+    "code_spans": 0
+   },
+   "person_exact": {
+    "p": 0.6904761904761905,
+    "r": 0.54375,
+    "f1": 0.6083916083916083,
+    "tp_pred": 174,
+    "n_pred": 252,
+    "tp_gold": 174,
+    "n_gold": 320
+   },
+   "person_partial": {
+    "p": 0.9007936507936508,
+    "r": 0.709375,
+    "f1": 0.7937062937062938,
+    "tp_pred": 227,
+    "n_pred": 252,
+    "tp_gold": 227,
+    "n_gold": 320
+   },
+   "person_cover_recall": 0.709375,
+   "person_precision_pos_only": 1.0,
+   "held_recall": 0.7326732673267327,
+   "seen_recall": 0.6986301369863014,
+   "addr_recall": 0.9454545454545454,
+   "addr_char_cov": 0.573024268822263,
+   "addr_precision": 0.9520958083832335,
+   "neg_fp_per100": 8.333333333333334
+  }
+ },
+ "examples_fp": [
+  [
+   "TR",
+   "chore(ci): Yıldız sayısı GitHub'da bini geçti.",
+   [
+    "Yıldız"
+   ]
+  ],
+  [
+   "TR",
+   "# Python ile Vue arasındaki bağlantı zaman aşımına uğruyor.",
+   [
+    "Vue"
+   ]
+  ],
+  [
+   "TR",
+   "// Pazartesi Sabah Toplantısı Notları: Docker Geçişi Ertelendi.",
+   [
+    "Docker"
+   ]
+  ],
+  [
+   "EN",
+   "Baker's dozen of flaky tests remain.",
+   [
+    "Baker"
+   ]
+  ],
+  [
+   "EN",
+   "9005,After upgrading Grafana the build broke.,open",
+   [
+    "Grafana"
+   ]
+  ],
+  [
+   "DE",
+   "{\"level\":\"warn\",\"id\":9260,\"msg\":\"Klein anfangen und dann skalieren.\"}",
+   [
+    "K"
+   ]
+  ],
+  [
+   "DE",
+   "Notizen zum Montagsmeeting: Die Migration auf Kafka wurde verschoben.",
+   [
+    "Kafka"
+   ]
+  ],
+  [
+   "DE",
+   "{\"level\":\"warn\",\"id\":6238,\"msg\":\"Der König der Löwen läuft im Kino.\"}",
+   [
+    "der Löwen"
+   ]
+  ],
+  [
+   "ES",
+   "// Después de actualizar Terraform la compilación falló.",
+   [
+    "Terraform"
+   ]
+  ],
+  [
+   "ES",
+   "{\"level\":\"warn\",\"id\":8073,\"msg\":\"La conexión entre Celery y Ruby agota el tiempo de espera",
+   [
+    "Celery",
+    "Ruby"
+   ]
+  ],
+  [
+   "JA",
+   "{\"level\":\"warn\",\"id\":2053,\"msg\":\"月曜定例メモ：Rubyへの移行は延期されました。\"}",
+   [
+    "Ruby"
+   ]
+  ],
+  [
+   "JA",
+   "# SpringとJenkinsの間の接続がタイムアウトします。",
+   [
+    "Spring",
+    "Jenkins"
+   ]
+  ],
+  [
+   "KO",
+   "5650,월요일 정기 회의 메모: Svelte 마이그레이션이 연기되었습니다.,open",
+   [
+    "Svelte"
+   ]
+  ],
+  [
+   "KO",
+   "# 월요일 정기 회의 메모: Vite 마이그레이션이 연기되었습니다.",
+   [
+    "Vi"
+   ]
+  ],
+  [
+   "KO",
+   "Rust와 Vite 사이의 연결이 타임아웃됩니다.",
+   [
+    "Rust",
+    "Vite"
+   ]
+  ],
+  [
+   "HI",
+   "// Jenkins को अपग्रेड करने के बाद बिल्ड टूट गया।",
+   [
+    "Jenkins"
+   ]
+  ]
+ ],
+ "examples_miss": [
+  [
+   "TR",
+   "Faturayı Sevgi'ye göndermeyi unutma.",
+   []
+  ],
+  [
+   "JA",
+   "2167,山口大翔,premium,2026-03-14,active",
+   [
+    "2167",
+    "山口大翔"
+   ]
+  ],
+  [
+   "KO",
+   "# TODO: 석유진에게 이 함수 재작성 요청",
+   []
+  ],
+  [
+   "KO",
+   "어제 춘자에게 배포 계획을 설명했습니다.",
+   []
+  ]
+ ]
+}
