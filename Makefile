@@ -49,7 +49,12 @@ echo "rust: clippy 0 uyari, deps.allow + yasak liste + lock <= 70, cargo test --
 endef
 export RUST_QA_IN
 
-.PHONY: olc qa
+.PHONY: olc qa data
+
+# Izlenmeyen korpuslari uretir (tests/data/bench_corpus_200k.txt, spike/data/corpus2000.bin). olc/qa bunlari gerektirmez
+# (tek tuketici #[ignore] bench ve spike); tools/olc_m1.sh ve spike/olc.sh betigi kendisi cagirir.
+data:
+	@tools/gen_data.sh
 
 olc:
 	@set -eo pipefail; \

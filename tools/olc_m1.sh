@@ -5,6 +5,7 @@
 set -eo pipefail
 if [ "$1" != --inner ]; then
   R="$(cd "$(dirname "$0")/.." && pwd)"
+  "$R/tools/gen_data.sh"   # tests/data/bench_corpus_200k.txt izlenmez; yoksa uretir
   exec docker run --rm --name kakure-m1b-olc -v "$R":/w -w /w -v spike-cargo-cache:/usr/local/cargo/registry rust:1-slim-bookworm bash tools/olc_m1.sh --inner
 fi
 cd /w

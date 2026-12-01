@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 //! Kucuk benchmark (criterion yok; `#[ignore]`): `cargo test --release --test bench -- --ignored --nocapture`.
 //! Girdiler: tests/data/bench_negatives_200k.txt (experiments/gen.py negatives --seed 1 --kb 200), tests/data/bench_corpus_200k.txt
-//! (gen.corpus(5, 4000) metinleri, >= 200 KB'ye kadar) ve Rust'ta uretilen isabet-yogun govde. Sayaçli global allocator yalniz bu test ikilisinde.
+//! (git'te izlenmez; `make data` = tools/gen_data.sh uretir: gen.corpus(5, 4000) metinleri "\n\n" ile, metin baytlari >= 200 KiB olana dek)
+//! ve Rust'ta uretilen isabet-yogun govde. Sayaçli global allocator yalniz bu test ikilisinde.
 mod common;
 use common::*;
 use kakure::Redactor;
@@ -67,7 +68,7 @@ fn med_min(mut v: Vec<f64>) -> (f64, f64) {
 #[ignore]
 fn bench() {
     let neg = std::fs::read_to_string("tests/data/bench_negatives_200k.txt").unwrap();
-    let corp = std::fs::read_to_string("tests/data/bench_corpus_200k.txt").unwrap();
+    let corp = std::fs::read_to_string("tests/data/bench_corpus_200k.txt").expect("tests/data/bench_corpus_200k.txt yok: `make data`");
     let inputs = [("kod-benzeri (gen.py negatives)", body_of(&neg), 0.85), ("isabet-yogun (Rust uretimi)", body_of(&hit_dense()), 0.0), ("corpus metni (gen.py corpus)", body_of(&corp), 2.5)];
     eprintln!("yuk basta: {}", load());
     eprintln!("| girdi | govde | maske/istek | sicak vault ms/100KB med [min] | soguk vault ms/100KB med [min] | tahsis/istek (sicak) | tahsis/istek (soguk) | butce | isabet/100KB | us/isabet (soguk, taban 0.85 ustune) |");

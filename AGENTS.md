@@ -9,13 +9,14 @@ Her kural: kural + tarihli gerekçe. Gerekçesiz kural silinir.
 - Durum: `research/` (araştırma), `council/` (10 turluk konsey), `docs/SPEC.md` (kesin spec), `experiments/` (Python referansı + rastgele veri ölçümü, `SONUC.md`). Rust ürünü `src/` + `tests/` (M1: çekirdek + `kakure run`; doğrulayıcı düzeltme turu master'da, ölçüm `docs/OLCUM-M1.md`). Sıra SPEC §9 milestone'larıdır (M1→M4; M1'de açık kalanlar §9 (g) ve §10-10), kapı kırmızıyken sonraki milestone'un kodu merge edilmez.
 - Stack: şimdi Python 3.12 referans (yalnız stdlib, `re` yok) → hedef Rust (tokio current-thread, hyper 1.x h1, rustls/ring; kilit liste SPEC §6). Docker var: TÜM komutlar Docker içinde (`python:3.12-slim`; Rust için `rust:1-slim-bookworm` + volume `spike-cargo-cache`, `CARGO_TARGET_DIR=/w/target`), host'ta python/cargo koşulmaz.
 - Proje adı: `kakure` (komut adı da bu; SPEC'teki `<tool>` yer tutucusu = `kakure`).
-- Canlı: domain yok (CLI aracı; sahibi "domain gerekmez" dedi) · deploy: sürümü sabit GitHub Release + `install.sh` (SPEC §6); TODO: repo henüz açılmadı, URL yok
+- Canlı: domain yok (CLI aracı; sahibi "domain gerekmez" dedi) · deploy: sürümü sabit GitHub Release + `install.sh` (SPEC §6); repo: https://github.com/unkownpr/kakure (public; release henüz yok)
 - Lisans: Apache-2.0.
 - Bu projeye YABANCI, önerme: `regex`, `serde`/`serde_json` (yalnız dev-dep), `toml`, `clap`, `h2`, `openssl`/`native-tls`, `tracing`/`log` (SPEC §6 yasak listesi) · MITM/yerel CA · diske vault/key/değer yazma · telemetri · çocuk ajan çalışırken terminale yazma · ölçülmemiş sayıyı README'ye koymak · `gen.py` ile `ref.py` arasında kod paylaşımı (generator bağımsız kalmalı; paylaşılırsa çapraz doğrulama anlamını yitirir).
 
 ## Komutlar (hepsi Docker içinde; `python:3.12-slim`)
 - Hızlı kapı (<30 sn): `make olc` → son satır `OLC: GEÇTİ`. py_compile + `gen.py`/`ref.py selftest` + AGENTS.md ≤200 satır ve ≤15 hata maddesi + `KAKURE_QUICK=1 cargo test` (debug). Hata = çıkış 2.
 - Tam kapı (bitti demeden önce): `make qa` → son satır `QA: GEÇTİ` (olc + clippy `-D warnings` + `deps.allow`/yasak crate + `cargo test --release` + `tools/diff_ref.sh` fark 0 + `experiments/verify.py` ≈7 dk + `SONUC.md` koşu öncesi/sonrası bayt-özdeş; sakin makinede ≈12 dk). Hata = çıkış 2.
+- Üretilmiş korpuslar git'te izlenmez (`tests/data/bench_corpus_200k.txt`, `spike/data/corpus2000.bin`; 2026-12-01: sentetik secret biçimli dizgiler push protection'a takılıyor): `make data` üretir (sha256 sabitli; `--force` yeniden).
 - Tek bileşen: `docker run --rm -e PYTHONDONTWRITEBYTECODE=1 -v "$PWD":/w:ro -w /w python:3.12-slim python experiments/ref.py selftest`
 - Hızlı geliştirme ölçümü: `VERIFY_QUICK=1` örnek sayısını /100 yapar; yalnız geliştirme, sonucu `SONUC.md`'ye işlenmez (verify.py onu üzerine yazar; koştuysan dosyayı geri al).
 - `__pycache__` üretme: `PYTHONDONTWRITEBYTECODE=1`. Docker'da oluşan dosyalar root sahipli kalabilir.

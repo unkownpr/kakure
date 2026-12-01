@@ -4,6 +4,7 @@
 set -eo pipefail
 if [ "$1" != --inner ]; then
   S="$(cd "$(dirname "$0")" && pwd)"
+  "$S/../tools/gen_data.sh"   # data/corpus2000.bin izlenmez; yoksa uretir
   exec docker run --rm -v "$S":/w -w /w -v spike-cargo-cache:/usr/local/cargo/registry rust:1-slim-bookworm bash /w/olc.sh --inner "${1:-all}"
 fi
 PHASE=${2:-all}
