@@ -269,7 +269,7 @@ fn i6_fail_closed_with_anthropic_400() {
         (r#"{"model":"m","messages":[{"role":"user","content":[{"type":"text","type":"image","text":"x"}]}]}"#.into(), Error::DuplicateKey),
         (r#"{"model":"m","messages":[{"role":"user","content":[{"type":"text\u0021","text":"x"}]}]}"#.into(), Error::UnknownBlockType), // escape'li tip (bilinmeyen tip artik 400 degil: tests/block_types.rs)
         (r#"{"model":"m","messages":[{"role":"user","content":[{"text":"x"}]}]}"#.into(), Error::UnknownBlockType),
-        (r#"{"model":"m","messages":[{"role":"system","content":"x"}]}"#.into(), Error::UnknownRole),
+        (r#"{"model":"m","messages":[{"role":"tool","content":"x"}]}"#.into(), Error::UnknownRole), // role:"system" artik taninir: tests/block_types.rs
         (r#"{"model":"m","messages":[{"content":"x"}]}"#.into(), Error::UnknownRole),
         (r#"{"model":"m","system":[{"type":"image"}],"messages":[]}"#.into(), Error::UnknownBlockType), // system'de bilinen ama gecersiz tip
         (r#"[1,2]"#.into(), Error::BadShape),

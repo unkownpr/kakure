@@ -56,8 +56,9 @@ def run(s, kakure, strict_note=""):
 
 
 def tool_turn_ok(rq):
+    # Write tool_result omits is_error on success (Claude Code 2.1.333); Bash sends false. Only an explicit true is a failure.
     t = [r for r in rq if r.get("last_tool_results")]
-    return bool(t) and all(x["is_error"] is False for r in t for x in r["last_tool_results"])
+    return bool(t) and all(x["is_error"] in (None, False) for r in t for x in r["last_tool_results"])
 
 
 def file_of(s, name):

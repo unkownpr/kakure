@@ -64,7 +64,9 @@ def summarize(body, raw):
         t = text_of(b.get("content"))
         res.append({"is_error": b.get("is_error"), "content_len": len(t),
                     "has_placeholder": bool(PH.search(t)), "has_raw": seen(t.encode(), SECRET) or seen(t.encode(), EMAIL)})
-    return {"n_messages": len(msgs), "tools": [t.get("name") for t in body.get("tools") or []], "last_tool_results": res}
+    # roles: position of the in-messages role:"system" entry across turns (unit rule, SPEC 3.10); billing header location.
+    hdr = [i for i, m in enumerate(msgs) if "x-anthropic-billing-header:" in text_of(m.get("content"))]
+    return {"n_messages": len(msgs), "roles": [m.get("role") for m in msgs], "billing_header_in_messages": hdr, "tools": [t.get("name") for t in body.get("tools") or []], "last_tool_results": res}
 
 
 def pick(body):

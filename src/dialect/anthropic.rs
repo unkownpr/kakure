@@ -163,7 +163,7 @@ fn classify_into(w: &Walker, body: &[u8], out: &mut Vec<LeafInfo>, oc: &mut Vec<
                     }
                     let asst = match raw(w, body, ob.role) {
                         b"assistant" => true,
-                        b"user" => false,
+                        b"user" | b"system" => false, // messages ici role:"system" (Claude Code 2.1.332/2.1.333): user ile ayni kural
                         _ => return Err(Error::UnknownRole),
                     };
                     if asst || prev_asst {

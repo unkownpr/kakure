@@ -100,8 +100,106 @@ fn malformed_type_is_400_in_every_mode() {
     }
     // bilinmeyen rol 400 kalir
     for strict in [false, true] {
-        let b = r#"{"model":"m","messages":[{"role":"robot","content":"x"}]}"#;
-        assert_eq!(run(strict, b).err(), Some(Error::UnknownRole));
+        for role in ["robot", "tool", "System", "sy\\u0073tem"] {
+            let b = format!(r#"{{"model":"m","messages":[{{"role":"{role}","content":"x"}}]}}"#);
+            assert_eq!(run(strict, &b).err(), Some(Error::UnknownRole), "{role}");
+        }
+    }
+}
+
+// messages icindeki role:"system" (Claude Code 2.1.332): assistant-disi mesaj; user ile ayni kural (SPEC §3.2, §3.10).
+#[test]
+fn system_role_message_is_scanned_as_text() {
+    let mut rng = Rng::new(21);
+    for strict in [false, true] {
+        let (s, e) = (secret(&mut rng, 2), email(&mut rng));
+        for content in [format!(r#""key {s} mail {e}""#), format!(r#"[{{"type":"text","text":"key {s} mail {e}"}}]"#)] {
+            let b = format!(r#"{{"model":"m","messages":[{{"role":"user","content":"hi"}},{{"role":"system","content":{content}}}]}}"#);
+            let out = run(strict, &b).unwrap_or_else(|e| panic!("{e:?}: {content}")).expect("maske bekleniyordu");
+            assert_eq!(count(&out, s.as_bytes()) + count(&out, e.as_bytes()), 0, "{content}");
+            assert_eq!(placeholders(&out).len(), 2, "{content}");
+        }
+    }
+}
+
+#[test]
+fn system_role_message_units_and_classes() {
+    use kakure::dialect::{anthropic, Class::*};
+    let body = r#"{"model":"m","messages":[
+  {"role":"user","content":"U1-STR"},
+  {"role":"system","content":"S1-STR"},
+  {"role":"assistant","content":[{"type":"text","text":"A-TEXT"}]},
+  {"role":"system","content":[{"type":"text","text":"S2-TEXT"},{"type":"tool_use","id":"t","name":"Write","input":{"p":"S2-ARG"}}]},
+  {"role":"user","content":"U2-STR"}]}"#;
+    let mut w = kakure::walk::Walker::new();
+    w.walk(body.as_bytes()).unwrap();
+    let mut cls = Vec::new();
+    anthropic::classify(&w, body.as_bytes(), &mut cls).unwrap();
+    // S2-ARG Strong: system mesaji assistant degil -> Class::Assistant (gecis B / restore hedefi) acilmaz
+    for (n, c, u) in [("U1-STR", Text, 1), ("S1-STR", Text, 1), ("A-TEXT", Assistant, 2), ("S2-TEXT", Text, 3), ("S2-ARG", Strong, 3), ("U2-STR", Text, 3)] {
+        let i = w.leaves.iter().position(|l| &body.as_bytes()[l.range()] == n.as_bytes()).unwrap_or_else(|| panic!("leaf yok: {n}"));
+        assert_eq!((cls[i].class, cls[i].unit), (c, u), "{n}");
+    }
+}
+
+// Gec tespit: system mesajinda (birim 3) ILK kez gorulen deger onceki assistant'taki (birim 2) kopyayi maskelemez, sonrakini (birim 4) maskeler.
+#[test]
+fn system_role_message_first_unit_is_not_pulled_to_zero() {
+    let mut rng = Rng::new(22);
+    let s = secret(&mut rng, 2);
+    let sys = |t: &str| format!(r#"{{"role":"system","content":{}}}"#, js(t));
+    let b = request(&[user_msg("hi"), asst_msg(&format!("early {s}")), sys(&format!("key {s}")), asst_msg(&format!("echo {s}"))]);
+    let mut r = Redactor::new(KEY);
+    let out = r.redact(b.as_bytes()).unwrap().expect("maske bekleniyordu").to_vec();
+    let m = &serde_json::from_slice::<Value>(&out).unwrap()["messages"];
+    assert_eq!(m[1]["content"][0]["text"], format!("early {s}"), "birim 2: maskelenmez (LATE-DETECT)");
+    assert!(!m[2]["content"].as_str().unwrap().contains(&s), "system mesaji maskeli");
+    assert!(!m[3]["content"][0]["text"].as_str().unwrap().contains(&s), "birim 4: maskeli");
+    assert_eq!(count(&out, s.as_bytes()), 1);
+    assert!(r.stats().late_detect >= 1);
+}
+
+// role:"system" mesajina konan saldiri girdileri: user mesajindaki ile ayni maskeleme (hicbiri upstream'e ham gitmez).
+#[test]
+fn system_role_message_attack_inputs_are_masked() {
+    let mut rng = Rng::new(23);
+    let sys = |content: &str, extra: &str| {
+        format!(r#"{{"model":"m","messages":[{{"role":"user","content":"hi"}},{{"role":"system","content":[{content}]{extra}}}]}}"#)
+    };
+    type Mk = fn(&str) -> (String, String);
+    let cases: [(&str, Mk); 5] = [
+        ("tool_result string", |s| (format!(r#"{{"type":"tool_result","tool_use_id":"toolu_1","content":"key {s}"}}"#), String::new())),
+        ("tool_result text dizisi", |s| {
+            (format!(r#"{{"type":"tool_result","tool_use_id":"toolu_1","content":[{{"type":"text","text":"{s}"}}]}}"#), String::new())
+        }),
+        ("document text source", |s| {
+            (format!(r#"{{"type":"document","source":{{"type":"text","media_type":"text/plain","data":"{s}"}}}}"#), String::new())
+        }),
+        ("mesaj seviyesi output_config", |s| {
+            (r#"{"type":"text","text":"hello there"}"#.into(), format!(r#","output_config":{{"format":{{"schema":{{"description":"{s}"}}}}}}"#))
+        }),
+        ("tool_use input", |s| (format!(r#"{{"type":"tool_use","id":"toolu_1","name":"Write","input":{{"p":"{s}"}}}}"#), String::new())),
+    ];
+    for strict in [false, true] {
+        for (name, mk) in cases {
+            let s = secret(&mut rng, 2);
+            let (content, extra) = mk(&s);
+            let out = run(strict, &sys(&content, &extra)).unwrap_or_else(|e| panic!("{e:?}: strict={strict} {name}")).unwrap_or_else(|| panic!("maske bekleniyordu: strict={strict} {name}"));
+            assert_eq!(count(&out, s.as_bytes()), 0, "strict={strict} {name}");
+        }
+    }
+    // bilinmeyen tipli blok: strict=false'ta maskeli, strict=true'da 400
+    let s = secret(&mut rng, 2);
+    let b = sys(&format!(r#"{{"type":"zzz","x":{{"y":"{s}"}}}}"#), "");
+    let out = run(false, &b).unwrap().expect("maske bekleniyordu: bilinmeyen blok");
+    assert_eq!(count(&out, s.as_bytes()), 0, "bilinmeyen blok");
+    assert_eq!(run(true, &b).err(), Some(Error::UnknownBlockType));
+    // negatif: cache_control altindaki string'e dokunulmaz (ayni mesajdaki text maskelenirken)
+    let (s, cc) = (secret(&mut rng, 2), secret(&mut rng, 2));
+    let b = sys(&format!(r#"{{"type":"text","text":"key {s}"}}"#), &format!(r#","cache_control":{{"type":"ephemeral","note":"{cc}"}}"#));
+    for strict in [false, true] {
+        let out = run(strict, &b).unwrap().expect("maske bekleniyordu: cache_control");
+        assert_eq!((count(&out, s.as_bytes()), count(&out, cc.as_bytes())), (0, 1), "strict={strict} cache_control");
     }
 }
 
